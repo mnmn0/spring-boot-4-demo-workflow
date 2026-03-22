@@ -8,15 +8,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/** Spring Security の認証・認可設定。フォームログイン、ログアウト、BCrypt を構成する。 */
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
 
+  /** BCrypt パスワードエンコーダーを提供する。 */
   @Bean
   PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
   }
 
+  /** セキュリティフィルターチェーンを構成する。 */
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     return http.authorizeHttpRequests(

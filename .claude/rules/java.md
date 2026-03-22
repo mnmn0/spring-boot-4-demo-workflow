@@ -103,6 +103,31 @@ public String search(@RequestParam(required = false) @Nullable String keyword) {
 
 ---
 
+## 依存性注入（DI）
+
+- コンストラクタインジェクションを使う（`@Autowired` は使わない）
+- **Lombok `@RequiredArgsConstructor` でコンストラクタを省略する**（手書きのコンストラクタは書かない）
+- 依存が 1 つでも `@RequiredArgsConstructor` を使い、一貫性を保つ
+
+```java
+@Service
+@RequiredArgsConstructor
+class UserService {
+    private final UserMapper userMapper;  // Lombok が自動でコンストラクタ生成
+}
+```
+
+---
+
+## Javadoc
+
+- **すべての public / package-private クラスに Javadoc を付ける**
+- メソッドレベルの Javadoc は public API や `@Override` で意図が不明な場合に付ける
+- `@param` / `@return` / `@throws` は必要に応じて記載する
+- 自明な getter / setter には不要
+
+---
+
 ## Jackson 3
 
 Spring Boot 4 からパッケージ名が変わった：

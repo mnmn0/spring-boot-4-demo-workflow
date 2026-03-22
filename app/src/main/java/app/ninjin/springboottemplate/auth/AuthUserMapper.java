@@ -4,11 +4,14 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.jspecify.annotations.Nullable;
 
+/** 認証用のユーザーデータアクセス。users テーブルから認証に必要な情報のみ取得する。 */
 @Mapper
 interface AuthUserMapper {
 
+  /** メールアドレスでユーザーを検索する。見つからない場合は {@code null} を返す。 */
   @Nullable AuthUser findByEmail(String email);
 
+  /** ユーザーをパスワードハッシュ付きで登録する。 */
   void insertWithPassword(
       @Param("name") String name,
       @Param("email") String email,
