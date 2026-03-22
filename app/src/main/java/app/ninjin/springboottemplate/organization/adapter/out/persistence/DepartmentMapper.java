@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.jspecify.annotations.Nullable;
 
+/** 部署テーブルに対する MyBatis マッパーインターフェース。 */
 @Mapper
 interface DepartmentMapper {
 

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
+/** {@link PositionRepository} の MyBatis による実装。 */
 @Repository
 class MyBatisPositionRepository implements PositionRepository {
 

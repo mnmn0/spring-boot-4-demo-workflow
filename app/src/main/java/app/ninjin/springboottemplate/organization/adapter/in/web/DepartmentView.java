@@ -4,6 +4,7 @@ import app.ninjin.springboottemplate.organization.application.port.in.Department
 import java.util.ArrayList;
 import java.util.List;
 
+/** 部署ツリーをフラットなリストとして表示するための DTO。 */
 record DepartmentView(Long id, String name, int depth, boolean hasChildren) {
 
   static List<DepartmentView> flatten(List<DepartmentTreeNode> tree) {

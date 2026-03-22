@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 
+/** {@link DepartmentRepository} の MyBatis による実装。 */
 @Repository
 class MyBatisDepartmentRepository implements DepartmentRepository {
 
