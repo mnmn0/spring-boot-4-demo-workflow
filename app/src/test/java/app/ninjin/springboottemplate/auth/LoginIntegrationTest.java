@@ -25,13 +25,13 @@ import org.springframework.transaction.annotation.Transactional;
 class LoginIntegrationTest {
 
   @Autowired MockMvc mockMvc;
-  @Autowired TestUserFixtureMapper testUserFixtureMapper;
+  @Autowired AuthUserMapper authUserMapper;
   @Autowired PasswordEncoder passwordEncoder;
 
   @BeforeEach
   void setUp() {
     var hash = passwordEncoder.encode("password123");
-    testUserFixtureMapper.insertUser("Test User", "test@example.com", hash);
+    authUserMapper.insertWithPassword("Test User", "test@example.com", hash);
   }
 
   @Test

@@ -16,12 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 class AuthUserMapperTest {
 
   @Autowired AuthUserMapper authUserMapper;
-  @Autowired TestUserFixtureMapper testUserFixtureMapper;
 
   @Test
   @DisplayName("メールアドレスでユーザーを取得できること")
   void findByEmail_returns_user_when_found() {
-    testUserFixtureMapper.insertUser("Alice", "alice@example.com", "$2a$10$dummyhash");
+    authUserMapper.insertWithPassword("Alice", "alice@example.com", "$2a$10$dummyhash");
 
     var result = authUserMapper.findByEmail("alice@example.com");
 

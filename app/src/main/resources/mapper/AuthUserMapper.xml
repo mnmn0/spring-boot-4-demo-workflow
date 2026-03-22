@@ -9,5 +9,9 @@
     WHERE email = #{email}
   </select>
 
+  <insert id="insertWithPassword">
+    INSERT INTO users (name, email, password_hash)
+    VALUES (#{name}, #{email}, #{passwordHash})
+  </insert>
 
 </mapper>
