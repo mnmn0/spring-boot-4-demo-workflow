@@ -1,0 +1,30 @@
+name: 機能追加
+description: 新機能のリクエストや提案
+labels: ["feature"]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 目的・背景
+      description: なぜこの機能が必要か
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: やること / やらないこと
+      value: |
+        **やること：**
+        -
+
+        **やらないこと：**
+        -
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      description: 何が満たされれば完了か
+    validations:
+      required: true

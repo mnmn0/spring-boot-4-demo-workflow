@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check formatting
+        run: ./gradlew spotlessCheck
+        working-directory: app
+
+      - name: Build and Test
+        run: ./gradlew build
+        working-directory: app
+
+      - name: Upload coverage report to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          files: app/build/reports/jacoco/test/jacocoTestReport.xml
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: jacoco-report
+          path: app/build/reports/jacoco/
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: spring-boot-template
+          POSTGRES_USER: appuser
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U appuser -d spring-boot-template"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install E2E dependencies
+        run: bun install
+        working-directory: e2e
+
+      - name: Install Playwright browsers
+        run: bunx playwright install chromium --with-deps
+        working-directory: e2e
+
+      - name: Start Spring Boot app
+        run: ./gradlew bootRun &
+        working-directory: app
+        env:
+          SPRING_DOCKER_COMPOSE_ENABLED: false
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/spring-boot-template
+          SPRING_DATASOURCE_USERNAME: appuser
+          SPRING_DATASOURCE_PASSWORD: secret
+
+      - name: Wait for app to start
+        run: |
+          for i in {1..60}; do
+            curl -sf http://localhost:8080/actuator/health && break
+            echo "Waiting... ($i/60)"
+            sleep 5
+          done
+          curl -sf http://localhost:8080/actuator/health || { echo "App failed to start"; exit 1; }
+
+      - name: Run E2E tests
+        run: bun run test
+        working-directory: e2e
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/

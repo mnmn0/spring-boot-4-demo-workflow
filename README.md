@@ -1,0 +1,137 @@
+# spring-boot-template
+
+Spring Boot 4 を使った Web アプリケーションのテンプレートリポジトリです。
+
+## 構成
+
+| ディレクトリ | 内容 |
+|---|---|
+| `app/` | Spring Boot アプリケーション（Java 25 / Gradle） |
+| `docs/` | 設計書サイト（Docusaurus） |
+| `e2e/` | E2E テスト（Playwright / Bun） |
+
+## 技術スタック
+
+- **Java 25** + **Spring Boot 4.0.4**
+- **PostgreSQL**（ローカルは Docker Compose で自動起動）
+- **MyBatis** + **Flyway**
+- **Spring Security** + **Thymeleaf**
+- **JSpecify** + **NullAway**（コンパイル時 Null 安全）
+- **Virtual Threads**
+- **Testcontainers**（結合テスト）
+- **Playwright**（E2E テスト）
+
+## 必要な環境
+
+| ツール | バージョン |
+|---|---|
+| Java | 25 |
+| Docker | 最新 |
+| Bun | 最新 |
+
+## 開発を始める
+
+### 0. Git フックをセットアップする
+
+リポジトリをクローンしたら最初に一度だけ実行してください。コミットメッセージの形式チェックが有効になります。
+
+```sh
+bun install
+```
+
+### 1. アプリを起動する
+
+```sh
+cd app
+./gradlew bootRun
+```
+
+Docker が起動していれば PostgreSQL が自動で立ち上がります。DB 接続設定は不要です。
+
+### 2. テストを実行する
+
+```sh
+cd app
+./gradlew test
+```
+
+### 3. 設計書を確認する
+
+```sh
+cd docs
+bun install
+bun run start
+```
+
+`http://localhost:3000` で設計書が開きます。
+
+---
+
+## Claude Code スキルの使い方
+
+このプロジェクトには Claude Code 向けのスキルが用意されています。機能開発では以下のスキルを組み合わせて使います。
+
+| スキル | 用途 |
+|---|---|
+| `/feature-dev` | 機能開発の全フロー（Issue 起票〜PR まで）をガイドする |
+| `/new-module` | 新しいモジュール（パッケージ）の雛形を生成する |
+| `/add-domain-event` | ドメインイベントを追加する |
+| `/frontend-design` | 画面デザインの設計・実装を行う |
+| `/playwright-skill` | 実装した UI/UX が SaaS レベルの品質を満たしているか確認する |
+
+### context7 による最新ドキュメントの参照
+
+ライブラリの API を調べるときは **context7** MCP ツールを使い、公式ドキュメントを参照してから実装してください。古い情報に基づいた実装を防ぐためです。
+
+---
+
+## ブランチ保護の設定
+
+リポジトリを作成したら、GitHub の **Settings → Branches → Add branch ruleset** で `main` ブランチに以下のルールを設定してください。
+
+| 設定項目 | 値 |
+|---|---|
+| Require status checks to pass | ✅ `build`（CI ワークフロー） |
+| Require a pull request before merging | ✅ |
+| Do not allow bypassing the above settings | ✅ |
+
+これにより `main` への直接プッシュが禁止され、CI が通った PR のみマージできるようになります。
+
+---
+
+## このテンプレートを使い始めるときに変更する箇所
+
+GitHub の **"Use this template"** からリポジトリを作成したあと、以下を自分のプロジェクト用に置き換えてください。
+
+### 1. アプリ名・パッケージ名
+
+| ファイル | 変更箇所 | 例 |
+|---|---|---|
+| `app/settings.gradle` | `rootProject.name` | `'my-app'` |
+| `app/build.gradle` | `group` | `'com.example'` |
+| `app/build.gradle` | `description` | `'my-app'` |
+
+パッケージ名（`app.ninjin.springboottemplate`）はディレクトリごとリネームしてください。
+
+```
+app/src/main/java/
+  app/ninjin/springboottemplate/   ← com/example/myapp/ に変更
+```
+
+あわせて `SpringBootTemplateApplication.java` と `package-info.java` 内のパッケージ宣言も更新してください。
+
+### 2. DB 接続情報
+
+| ファイル | 変更箇所 |
+|---|---|
+| `app/compose.yaml` | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` |
+
+### 3. 設計書サイト
+
+| ファイル | 変更箇所 |
+|---|---|
+| `docs/docusaurus.config.ts` | `title` / `tagline` / `organizationName` / `projectName` / `url` |
+
+### 4. GitHub Template の有効化
+
+リポジトリの **Settings → General → "Template repository"** にチェックを入れると、他のメンバーが "Use this template" でコピーできるようになります。

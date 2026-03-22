@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Repository Structure
+
+This is a monorepo with three sub-projects:
+
+- `app/` — Spring Boot application (Java 25, Spring Boot 4.0.4, Gradle)
+- `docs/` — Docusaurus documentation site (Node.js)
+- `e2e/` — End-to-end tests (Bun + TypeScript)
+
+---
+
+## app/ — Commands (run from `app/`)
+
+```sh
+./gradlew bootRun          # Start the application
+./gradlew build            # Build (compiles + tests + JaCoCo)
+./gradlew test             # Run all tests
+./gradlew test --tests "app.ninjin.springboottemplate.SomeTest"
+./gradlew compileJava      # Compile only (runs NullAway checks)
+./gradlew spotlessApply    # コードフォーマットを自動修正
+./gradlew spotlessCheck    # フォーマットのチェックのみ（CI で使用）
+```
+
+---
+
+## docs/ — Commands (run from `docs/`)
+
+```sh
+npm start        # Dev server (hot reload)
+npm run build    # Production build
+npm run serve    # Serve production build locally
+```
+
+Docusaurus 3.9.2 site. Content lives in `docs/docs/` (sidebar) and `docs/blog/`.
+
+---
+
+## e2e/ — Commands (run from `e2e/`)
+
+```sh
+bun test                    # Run all tests (headless)
+bun run test:headed         # Run with browser visible
+bun run test:ui             # Playwright UI mode (debugging)
+```
+
+テスト実行前に Spring Boot アプリを起動しておくこと。

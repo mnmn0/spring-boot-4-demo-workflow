@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: 'postgres:18.3'
+    environment:
+      POSTGRES_DB: spring-boot-template
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: secret
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U appuser -d spring-boot-template']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

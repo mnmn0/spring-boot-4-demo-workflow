@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.user.UserMapper">
+
+  <select id="findAll" resultType="app.ninjin.springboottemplate.user.User">
+    SELECT id, name, email, created_at
+    FROM users
+    ORDER BY id
+  </select>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.user.User">
+    SELECT id, name, email, created_at
+    FROM users
+    WHERE id = #{id}
+  </select>
+
+  <insert id="insert">
+    INSERT INTO users (name, email)
+    VALUES (#{name}, #{email})
+  </insert>
+
+</mapper>
