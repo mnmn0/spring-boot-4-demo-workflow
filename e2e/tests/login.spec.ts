@@ -54,8 +54,8 @@ test.describe('ログイン機能', () => {
 
     // ログアウト（Spring Security 7 では GET /logout で確認ページが表示される）
     await page.goto('/logout');
-    // 確認ページのログアウトボタンをクリック
-    await page.locator('button[type="submit"]').click();
+    // 確認ページのログアウトフォームを送信
+    await page.locator('[type="submit"]').click();
 
     await expect(page).toHaveURL(/\/login\?logout/);
     await expect(page.locator('body')).toContainText('ログアウトしました');
