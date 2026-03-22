@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン - ワークフローシステム</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H2v7l6.29 6.29c.94.94 2.48.94 3.42 0l3.58-3.58c.94-.94.94-2.48 0-3.42L9 5Z"/>
+            <path d="M6 9.01V9"/>
+            <path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19"/>
+          </svg>
+        </div>
+        <h1>ワークフローシステム</h1>
+        <p>アカウントにログインしてください</p>
+      </div>
+
+      <div class="login-error" th:classappend="${param.error} ? 'show'" th:if="${param.error}">
+        メールアドレスまたはパスワードが正しくありません。
+      </div>
+
+      <div class="login-success show" th:if="${param.logout}">
+        ログアウトしました。
+      </div>
+
+      <form th:action="@{/login}" method="post">
+        <div class="form-group">
+          <label for="username">メールアドレス</label>
+          <input type="email" id="username" name="username" class="form-control" placeholder="example@company.com" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">パスワード</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="パスワードを入力" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-full">ログイン</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
