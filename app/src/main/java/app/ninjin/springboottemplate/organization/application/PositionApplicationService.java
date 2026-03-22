@@ -34,7 +34,7 @@ public class PositionApplicationService implements PositionUseCase {
 
   @Override
   public Position create(String name, int level) {
-    var id = positionRepository.insert(name, level);
+    Long id = positionRepository.insert(name, level);
     return positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
   }
 

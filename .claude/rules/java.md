@@ -5,6 +5,17 @@ paths:
 
 # Java / Spring Boot コーディングルール
 
+## 型推論
+
+- **プロダクトコードで `var` は使用禁止**。明示的な型宣言を使うこと
+- テストコードでは `var` を使用してよい
+
+## メッセージ管理
+
+- UI に表示するメッセージはリテラル文字列で管理しない
+- `messages.properties` にメッセージキーとテンプレートを定義し、`MessageSource` 経由で取得する
+- 例外の `getMessage()` を直接 UI に表示しない
+
 ## Null 安全性：JSpecify + NullAway
 
 ### 基本方針

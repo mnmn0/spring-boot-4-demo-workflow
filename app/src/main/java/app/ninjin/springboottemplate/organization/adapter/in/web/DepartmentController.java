@@ -5,7 +5,10 @@ import app.ninjin.springboottemplate.organization.domain.CircularReferenceExcept
 import app.ninjin.springboottemplate.organization.domain.DepartmentNotFoundException;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;
 import app.ninjin.springboottemplate.organization.domain.MaxDepthExceededException;
+import java.util.Locale;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,9 +24,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class DepartmentController {
 
   private final DepartmentUseCase departmentUseCase;
+  private final MessageSource messageSource;
 
-  DepartmentController(DepartmentUseCase departmentUseCase) {
+  DepartmentController(DepartmentUseCase departmentUseCase, MessageSource messageSource) {
     this.departmentUseCase = departmentUseCase;
+    this.messageSource = messageSource;
   }
 
   @GetMapping
@@ -38,42 +43,64 @@ public class DepartmentController {
   String create(
       @RequestParam String name,
       @RequestParam @Nullable Long parentDepartmentId,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     try {
       departmentUseCase.create(name, parentDepartmentId);
-      redirectAttributes.addFlashAttribute("success", "部署「" + name + "」を作成しました");
-    } catch (DepartmentNotFoundException | MaxDepthExceededException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("department.created", new Object[] {name}, locale));
+    } catch (DepartmentNotFoundException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.notFound", null, locale));
+    } catch (MaxDepthExceededException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.maxDepthExceeded", null, locale));
     }
     return "redirect:/departments";
   }
 
   @PostMapping("/{id}/edit")
   String update(
-      @PathVariable Long id, @RequestParam String name, RedirectAttributes redirectAttributes) {
+      @PathVariable Long id,
+      @RequestParam String name,
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     try {
-      var existing = departmentUseCase.findById(id);
+      Optional<app.ninjin.springboottemplate.organization.domain.Department> existing =
+          departmentUseCase.findById(id);
       if (existing.isEmpty()) {
-        redirectAttributes.addFlashAttribute("error", "部署が見つかりません");
+        redirectAttributes.addFlashAttribute(
+            "error", messageSource.getMessage("department.notFound", null, locale));
         return "redirect:/departments";
       }
       departmentUseCase.update(id, name, existing.get().parentDepartmentId());
-      redirectAttributes.addFlashAttribute("success", "部署「" + name + "」を更新しました");
-    } catch (DepartmentNotFoundException
-        | CircularReferenceException
-        | MaxDepthExceededException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("department.updated", new Object[] {name}, locale));
+    } catch (DepartmentNotFoundException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.notFound", null, locale));
+    } catch (CircularReferenceException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.circularReference", null, locale));
+    } catch (MaxDepthExceededException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.maxDepthExceeded", null, locale));
     }
     return "redirect:/departments";
   }
 
   @PostMapping("/{id}/delete")
-  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
       departmentUseCase.delete(id);
-      redirectAttributes.addFlashAttribute("success", "部署を削除しました");
-    } catch (DepartmentNotFoundException | HasChildDepartmentsException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("department.deleted", null, locale));
+    } catch (DepartmentNotFoundException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.notFound", null, locale));
+    } catch (HasChildDepartmentsException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("department.hasChildren", null, locale));
     }
     return "redirect:/departments";
   }

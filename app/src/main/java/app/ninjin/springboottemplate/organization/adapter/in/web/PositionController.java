@@ -2,6 +2,8 @@ package app.ninjin.springboottemplate.organization.adapter.in.web;
 
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
 import app.ninjin.springboottemplate.organization.domain.PositionNotFoundException;
+import java.util.Locale;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,9 +19,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PositionController {
 
   private final PositionUseCase positionUseCase;
+  private final MessageSource messageSource;
 
-  PositionController(PositionUseCase positionUseCase) {
+  PositionController(PositionUseCase positionUseCase, MessageSource messageSource) {
     this.positionUseCase = positionUseCase;
+    this.messageSource = messageSource;
   }
 
   @GetMapping
@@ -31,9 +35,13 @@ public class PositionController {
 
   @PostMapping
   String create(
-      @RequestParam String name, @RequestParam int level, RedirectAttributes redirectAttributes) {
+      @RequestParam String name,
+      @RequestParam int level,
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     positionUseCase.create(name, level);
-    redirectAttributes.addFlashAttribute("success", "役職「" + name + "」を作成しました");
+    redirectAttributes.addFlashAttribute(
+        "success", messageSource.getMessage("position.created", new Object[] {name}, locale));
     return "redirect:/positions";
   }
 
@@ -42,23 +50,28 @@ public class PositionController {
       @PathVariable Long id,
       @RequestParam String name,
       @RequestParam int level,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     try {
       positionUseCase.update(id, name, level);
-      redirectAttributes.addFlashAttribute("success", "役職「" + name + "」を更新しました");
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("position.updated", new Object[] {name}, locale));
     } catch (PositionNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("position.notFound", null, locale));
     }
     return "redirect:/positions";
   }
 
   @PostMapping("/{id}/delete")
-  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
       positionUseCase.delete(id);
-      redirectAttributes.addFlashAttribute("success", "役職を削除しました");
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("position.deleted", null, locale));
     } catch (PositionNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", e.getMessage());
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("position.notFound", null, locale));
     }
     return "redirect:/positions";
   }
