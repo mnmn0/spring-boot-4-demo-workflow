@@ -3,18 +3,18 @@ paths:
   - "e2e/**"
 ---
 
-# E2E テスト（Playwright / Bun）
+# E2E テスト（Playwright）
 
 Spring Boot アプリ（`http://localhost:8080`）に対する Playwright E2E テスト。ブラウザは Chromium のみ。
 
 ## コマンド（`e2e/` で実行）
 
 ```sh
-bun test                        # ヘッドレスで全テスト実行
-bun run test:headed             # ブラウザを表示して実行
-bun run test:ui                 # Playwright UI モード（デバッグ用）
-bunx playwright test --debug    # ステップ実行デバッグ
-bunx playwright show-report     # 最後のテスト結果レポートを表示
+npm test                        # ヘッドレスで全テスト実行
+npm run test:headed             # ブラウザを表示して実行
+npm run test:ui                 # Playwright UI モード（デバッグ用）
+npx playwright test --debug     # ステップ実行デバッグ
+npx playwright show-report      # 最後のテスト結果レポートを表示
 ```
 
 テスト実行前に Spring Boot アプリを起動しておくこと（`app/` で `./gradlew bootRun`）。
@@ -33,7 +33,7 @@ bunx playwright show-report     # 最後のテスト結果レポートを表示
 
 ## パッケージ管理
 
-`bun install` / `bun add` を使う（`npm` / `yarn` は使わない）。
+`npm install` / `npm install <pkg>` を使う。
 
 ## 注意
 

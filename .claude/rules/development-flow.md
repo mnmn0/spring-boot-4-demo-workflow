@@ -78,7 +78,7 @@ Issue と仕様ドキュメントをユーザーに確認してもらい、**明
 
 ```sh
 cd e2e
-bun test
+npm test
 ```
 
 ## 6. PR を出す

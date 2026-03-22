@@ -66,14 +66,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
       - name: Install E2E dependencies
-        run: bun install
+        run: npm ci
         working-directory: e2e
 
       - name: Install Playwright browsers
-        run: bunx playwright install chromium --with-deps
+        run: npx playwright install chromium --with-deps
         working-directory: e2e
 
       - name: Start Spring Boot app
@@ -95,7 +97,7 @@ jobs:
           curl -sf http://localhost:8080/actuator/health || { echo "App failed to start"; exit 1; }
 
       - name: Run E2E tests
-        run: bun run test
+        run: npm test
         working-directory: e2e
 
       - name: Upload Playwright report

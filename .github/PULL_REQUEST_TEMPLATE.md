@@ -13,7 +13,7 @@ Closes #
 ## 動作確認
 
 - [ ] `./gradlew build` が通る
-- [ ] E2E テスト（`bun test`）が通る
+- [ ] E2E テスト（`npm test`）が通る
 - [ ] 画面がある場合は `/playwright-skill` で UI/UX を確認した
 
 ## その他

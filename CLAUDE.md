@@ -8,7 +8,7 @@ This is a monorepo with three sub-projects:
 
 - `app/` — Spring Boot application (Java 25, Spring Boot 4.0.4, Gradle)
 - `docs/` — Docusaurus documentation site (Node.js)
-- `e2e/` — End-to-end tests (Bun + TypeScript)
+- `e2e/` — End-to-end tests (Playwright + TypeScript)
 
 ---
 
@@ -41,9 +41,9 @@ Docusaurus 3.9.2 site. Content lives in `docs/docs/` (sidebar) and `docs/blog/`.
 ## e2e/ — Commands (run from `e2e/`)
 
 ```sh
-bun test                    # Run all tests (headless)
-bun run test:headed         # Run with browser visible
-bun run test:ui             # Playwright UI mode (debugging)
+npm test                    # Run all tests (headless)
+npm run test:headed         # Run with browser visible
+npm run test:ui             # Playwright UI mode (debugging)
 ```
 
 テスト実行前に Spring Boot アプリを起動しておくこと。
