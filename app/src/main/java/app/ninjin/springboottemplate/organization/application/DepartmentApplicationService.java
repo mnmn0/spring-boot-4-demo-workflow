@@ -60,6 +60,8 @@ public class DepartmentApplicationService implements DepartmentUseCase {
       }
     }
 
+    // path は自身の ID を含むため、INSERT 後に ID を取得してから正式な path を設定する。
+    // @Transactional 内で実行されるため、仮パス "/" が外部から参照されることはない。
     Long id = departmentRepository.insert(name, parentDepartmentId, "/");
     String path = parentPath.isEmpty() ? "/" + id + "/" : parentPath + id + "/";
     departmentRepository.update(id, name, parentDepartmentId, path);

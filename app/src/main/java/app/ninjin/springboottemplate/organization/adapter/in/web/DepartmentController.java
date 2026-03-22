@@ -2,20 +2,21 @@ package app.ninjin.springboottemplate.organization.adapter.in.web;
 
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
+import app.ninjin.springboottemplate.organization.domain.Department;
 import app.ninjin.springboottemplate.organization.domain.DepartmentNotFoundException;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;
 import app.ninjin.springboottemplate.organization.domain.MaxDepthExceededException;
+import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Optional;
-import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** 部署管理画面のコントローラー。 */
@@ -41,14 +42,20 @@ public class DepartmentController {
 
   @PostMapping
   String create(
-      @RequestParam String name,
-      @RequestParam @Nullable Long parentDepartmentId,
+      @Valid CreateDepartmentCommand command,
+      BindingResult bindingResult,
       RedirectAttributes redirectAttributes,
       Locale locale) {
-    try {
-      departmentUseCase.create(name, parentDepartmentId);
+    if (bindingResult.hasErrors()) {
       redirectAttributes.addFlashAttribute(
-          "success", messageSource.getMessage("department.created", new Object[] {name}, locale));
+          "error", messageSource.getMessage("validation.error", null, locale));
+      return "redirect:/departments";
+    }
+    try {
+      departmentUseCase.create(command.name(), command.parentDepartmentId());
+      redirectAttributes.addFlashAttribute(
+          "success",
+          messageSource.getMessage("department.created", new Object[] {command.name()}, locale));
     } catch (DepartmentNotFoundException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("department.notFound", null, locale));
@@ -62,20 +69,26 @@ public class DepartmentController {
   @PostMapping("/{id}/edit")
   String update(
       @PathVariable Long id,
-      @RequestParam String name,
+      @Valid UpdateDepartmentCommand command,
+      BindingResult bindingResult,
       RedirectAttributes redirectAttributes,
       Locale locale) {
+    if (bindingResult.hasErrors()) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("validation.error", null, locale));
+      return "redirect:/departments";
+    }
     try {
-      Optional<app.ninjin.springboottemplate.organization.domain.Department> existing =
-          departmentUseCase.findById(id);
+      Optional<Department> existing = departmentUseCase.findById(id);
       if (existing.isEmpty()) {
         redirectAttributes.addFlashAttribute(
             "error", messageSource.getMessage("department.notFound", null, locale));
         return "redirect:/departments";
       }
-      departmentUseCase.update(id, name, existing.get().parentDepartmentId());
+      departmentUseCase.update(id, command.name(), existing.get().parentDepartmentId());
       redirectAttributes.addFlashAttribute(
-          "success", messageSource.getMessage("department.updated", new Object[] {name}, locale));
+          "success",
+          messageSource.getMessage("department.updated", new Object[] {command.name()}, locale));
     } catch (DepartmentNotFoundException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("department.notFound", null, locale));

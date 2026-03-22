@@ -2,9 +2,11 @@
 sidebar_position: 2
 ---
 
-# 組織管理 API
+# 組織管理画面
 
-## 部署 API
+現在の実装は Thymeleaf による画面（`@Controller`）です。以下は画面が内部的に処理するエンドポイントの仕様です。
+
+## 部署管理（`/departments`）
 
 ### 部署一覧取得
 

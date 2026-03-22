@@ -17,7 +17,7 @@
           <p>役職とその権限レベルを管理します。レベルが大きいほど上位の役職です。</p>
         </div>
         <div class="page-header-actions">
-          <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+          <button class="btn btn-primary" onclick="openAdd()">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             役職を追加
           </button>
@@ -100,6 +100,13 @@
 </div>
 
 <script>
+function openAdd() {
+  document.getElementById('posModalTitle').textContent = '役職を追加';
+  document.getElementById('posName').value = '';
+  document.getElementById('posLevel').value = '';
+  document.getElementById('posForm').action = '/positions';
+  document.getElementById('addModal').style.display = 'flex';
+}
 function openEdit(id, name, level) {
   document.getElementById('posModalTitle').textContent = '役職を編集';
   document.getElementById('posName').value = name;
