@@ -8,16 +8,20 @@ sidebar_position: 2
 
 ### departments（部署）
 
-組織の部署を階層構造で管理する。`parent_department_id` による自己参照で最大10階層まで表現する。
+組織の部署を階層構造で管理する。Materialized Path パターンで階層を表現し、`parent_department_id` で参照整合性を担保する。最大10階層まで。
 
 | カラム名 | 型 | NOT NULL | デフォルト | 説明 |
 |---|---|---|---|---|
-| id | BIGSERIAL | ○ | auto | 主キー |
+| id | BIGINT | ○ | GENERATED ALWAYS | 主キー |
 | name | VARCHAR(255) | ○ | - | 部署名 |
 | parent_department_id | BIGINT | - | NULL | 親部署 ID（NULL = ルート部署） |
-| level | INT | ○ | 1 | 階層レベル（1 = 最上位） |
+| path | VARCHAR(1000) | ○ | '/' | Materialized Path（例: `/1/2/3/`） |
 | created_at | TIMESTAMPTZ | ○ | NOW() | 作成日時 |
 | updated_at | TIMESTAMPTZ | ○ | NOW() | 更新日時 |
+
+- 階層の深さ（depth）は `path` 内の `/` の数 - 1 で算出
+- 子孫の取得: `WHERE path LIKE '/1/2/%'`
+- 循環参照の検出: 新しい親の `path` が自身の `path` で始まっていないか確認
 
 **制約:**
 
@@ -26,18 +30,20 @@ sidebar_position: 2
 
 **インデックス:**
 
+- `idx_departments_path` ON (path)
 - `idx_departments_parent` ON (parent_department_id)
 
 ```sql
 CREATE TABLE departments (
-    id                   BIGSERIAL PRIMARY KEY,
-    name                 VARCHAR(255) NOT NULL,
-    parent_department_id BIGINT REFERENCES departments(id),
-    level                INT NOT NULL DEFAULT 1,
+    id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name                 VARCHAR(255)  NOT NULL,
+    parent_department_id BIGINT        REFERENCES departments(id),
+    path                 VARCHAR(1000) NOT NULL DEFAULT '/',
     created_at           TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at           TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 
+CREATE INDEX idx_departments_path ON departments(path);
 CREATE INDEX idx_departments_parent ON departments(parent_department_id);
 ```
 
