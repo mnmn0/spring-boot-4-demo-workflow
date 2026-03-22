@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('部署管理')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <main class="main">
+    <header th:replace="~{fragments/layout :: topbar('部署管理')}"></header>
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2>部署管理</h2>
+          <p>組織の部署構造を管理します。最大10階層まで設定できます。</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='flex'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            部署を追加
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding: 0;">
+          <ul class="tree">
+            <li class="tree-item" th:each="dept : ${departments}">
+              <div class="tree-row" th:style="'padding-left: ' + ${(dept.depth() - 1) * 24} + 'px;'">
+                <div class="tree-indent">
+                  <span class="tree-indent-space" th:unless="${dept.hasChildren()}"></span>
+                  <button th:if="${dept.hasChildren()}" class="tree-toggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                </div>
+                <div class="tree-icon" th:styleappend="${dept.depth() >= 3} ? 'background: var(--success-light); color: var(--success);' : ''">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+                </div>
+                <span class="tree-label" th:text="${dept.name()}">部署名</span>
+                <span class="tree-meta" th:text="'レベル ' + ${dept.depth()}">レベル 1</span>
+                <div class="tree-actions">
+                  <button class="btn btn-ghost btn-icon btn-sm" title="子部署を追加"
+                          th:data-id="${dept.id()}" th:data-name="${dept.name()}"
+                          onclick="openAddChild(this.dataset.id, this.dataset.name)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <button class="btn btn-ghost btn-icon btn-sm" title="編集"
+                          th:data-id="${dept.id()}" th:data-name="${dept.name()}"
+                          onclick="openEdit(this.dataset.id, this.dataset.name)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </button>
+                  <form th:action="@{/departments/{id}/delete(id=${dept.id()})}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-ghost btn-icon btn-sm" title="削除" style="color: var(--danger);"
+                            onclick="return confirm('この部署を削除してもよろしいですか？')">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <div th:if="${#lists.isEmpty(departments)}" style="padding: 2rem; text-align: center; color: var(--gray-400);">
+            部署が登録されていません。「部署を追加」ボタンから登録してください。
+          </div>
+        </div>
+      </div>
+      <div id="addModal" class="modal-overlay" style="display: none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 id="addModalTitle">部署を追加</h3>
+            <button class="modal-close" onclick="document.getElementById('addModal').style.display='none'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <form id="deptForm" action="/departments" method="post">
+            <div class="modal-body">
+              <div class="form-group">
+                <label for="deptName">部署名 <span class="form-required">*</span></label>
+                <input type="text" id="deptName" name="name" class="form-control" placeholder="例: 営業部" required>
+              </div>
+              <div class="form-group">
+                <label for="parentDeptId">親部署</label>
+                <select id="parentDeptId" name="parentDepartmentId" class="form-control">
+                  <option value="">-- ルート部署 --</option>
+                  <option th:each="d : ${allDepartments}" th:value="${d.id()}" th:text="${'　'.repeat(d.depth() - 1) + d.name()}">部署名</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('addModal').style.display='none'">キャンセル</button>
+              <button type="submit" class="btn btn-primary">追加</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script>
+    (function() {
+      const csrfParam = document.querySelector('meta[name="_csrf_parameter"]').content;
+      const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+      document.querySelectorAll('form[method="post"]').forEach(function(form) {
+        if (!form.querySelector('input[name="' + csrfParam + '"]')) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = csrfParam;
+          input.value = csrfToken;
+          form.prepend(input);
+        }
+      });
+    })();
+    function openAddChild(parentId, parentName) {
+      document.getElementById('addModalTitle').textContent = parentName + ' に子部署を追加';
+      document.getElementById('parentDeptId').value = parentId;
+      document.getElementById('parentDeptId').closest('.form-group').style.display = '';
+      document.getElementById('deptForm').action = '/departments';
+      document.getElementById('addModal').style.display = 'flex';
+    }
+    function openEdit(id, name) {
+      document.getElementById('addModalTitle').textContent = '部署を編集';
+      document.getElementById('deptName').value = name;
+      document.getElementById('parentDeptId').closest('.form-group').style.display = 'none';
+      document.getElementById('deptForm').action = '/departments/' + id + '/edit';
+      document.getElementById('addModal').style.display = 'flex';
+    }
+    </script>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.organization.adapter.out.persistence.PositionMapper">
+
+  <select id="findAll" resultType="app.ninjin.springboottemplate.organization.domain.Position">
+    SELECT id, name, level, created_at, updated_at
+    FROM positions
+    ORDER BY level, id
+  </select>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.organization.domain.Position">
+    SELECT id, name, level, created_at, updated_at
+    FROM positions
+    WHERE id = #{id}
+  </select>
+
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO positions (name, level)
+    VALUES (#{name}, #{level})
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE positions
+    SET name = #{name},
+        level = #{level},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <delete id="delete">
+    DELETE FROM positions
+    WHERE id = #{id}
+  </delete>
+
+</mapper>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' - ワークフローシステム'">ワークフローシステム</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <meta name="_csrf" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+  <meta name="_csrf_parameter" th:content="${_csrf.parameterName}" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" th:fragment="sidebar">
+  <div class="sidebar-header">
+    <h1>ワークフロー</h1>
+    <p>承認管理システム</p>
+  </div>
+  <nav class="sidebar-nav">
+    <a th:href="@{/}" class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? ' active'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      ダッシュボード
+    </a>
+    <div class="sidebar-section">管理</div>
+    <a th:href="@{/departments}" class="sidebar-link" th:classappend="${activeMenu == 'departments'} ? ' active'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+      部署管理
+    </a>
+    <a th:href="@{/positions}" class="sidebar-link" th:classappend="${activeMenu == 'positions'} ? ' active'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+      役職管理
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">U</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">ユーザー</div>
+        <div class="sidebar-user-role">管理者</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Topbar -->
+<header class="topbar" th:fragment="topbar(currentPage)">
+  <div class="topbar-left">
+    <div class="breadcrumb">
+      <a th:href="@{/}">ダッシュボード</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current" th:text="${currentPage}">ページ名</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="topbar-icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Alert Messages -->
+<div th:fragment="alerts">
+  <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+</div>
+
+<!-- Page Header -->
+<div th:fragment="pageHeader(title, description)" class="page-header">
+  <div class="page-header-text">
+    <h2 th:text="${title}">タイトル</h2>
+    <p th:text="${description}">説明文</p>
+  </div>
+  <div class="page-header-actions" th:if="${pageActions}" th:utext="${pageActions}"></div>
+</div>
+
+</body>
+</html>

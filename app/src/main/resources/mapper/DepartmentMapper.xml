@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.organization.adapter.out.persistence.DepartmentMapper">
+
+  <select id="findAll" resultType="app.ninjin.springboottemplate.organization.domain.Department">
+    SELECT id, name, parent_department_id, path, created_at, updated_at
+    FROM departments
+    ORDER BY path
+  </select>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.organization.domain.Department">
+    SELECT id, name, parent_department_id, path, created_at, updated_at
+    FROM departments
+    WHERE id = #{id}
+  </select>
+
+  <select id="findByPathPrefix" resultType="app.ninjin.springboottemplate.organization.domain.Department">
+    SELECT id, name, parent_department_id, path, created_at, updated_at
+    FROM departments
+    WHERE path LIKE #{pathPrefix} || '%'
+    ORDER BY path
+  </select>
+
+  <select id="findByIds" resultType="app.ninjin.springboottemplate.organization.domain.Department">
+    SELECT id, name, parent_department_id, path, created_at, updated_at
+    FROM departments
+    WHERE id IN
+    <foreach item="id" collection="ids" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+    ORDER BY path
+  </select>
+
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO departments (name, parent_department_id, path)
+    VALUES (#{name}, #{parentDepartmentId}, #{path})
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE departments
+    SET name = #{name},
+        parent_department_id = #{parentDepartmentId},
+        path = #{path},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <update id="updatePathPrefix">
+    UPDATE departments
+    SET path = #{newPrefix} || SUBSTRING(path FROM LENGTH(#{oldPrefix}) + 1),
+        updated_at = NOW()
+    WHERE path LIKE #{oldPrefix} || '%'
+  </update>
+
+  <delete id="delete">
+    DELETE FROM departments
+    WHERE id = #{id}
+  </delete>
+
+  <select id="countChildren" resultType="int">
+    SELECT COUNT(*)
+    FROM departments
+    WHERE parent_department_id = #{id}
+  </select>
+
+</mapper>

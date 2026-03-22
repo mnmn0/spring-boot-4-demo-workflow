@@ -1,0 +1,23 @@
+package app.ninjin.springboottemplate.organization.adapter.in.web;
+
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
+import java.util.ArrayList;
+import java.util.List;
+
+record DepartmentView(Long id, String name, int depth, boolean hasChildren) {
+
+  static List<DepartmentView> flatten(List<DepartmentTreeNode> tree) {
+    var result = new ArrayList<DepartmentView>();
+    flattenRecursive(tree, result);
+    return result;
+  }
+
+  private static void flattenRecursive(
+      List<DepartmentTreeNode> nodes, List<DepartmentView> result) {
+    for (var node : nodes) {
+      result.add(
+          new DepartmentView(node.id(), node.name(), node.depth(), !node.children().isEmpty()));
+      flattenRecursive(node.children(), result);
+    }
+  }
+}
