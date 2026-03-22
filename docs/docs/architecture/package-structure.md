@@ -4,42 +4,121 @@ sidebar_position: 2
 
 # パッケージ構成
 
-## ディレクトリ構成
+## Spring Modulith モジュール構成
+
+Spring Modulith により、機能ごとにモジュール（トップレベルパッケージ）を分割する。
+モジュール間の依存はドメインイベントを介して疎結合に保つ。
 
 ```
 app/src/main/java/app/ninjin/springboottemplate/
-├── controller/       # Spring MVC コントローラ
-├── service/          # ビジネスロジック
-├── mapper/           # MyBatis マッパーインターフェース
-├── entity/           # DBテーブルに対応するエンティティ
-├── dto/              # リクエスト/レスポンス DTO
-├── config/           # Spring の設定クラス
-├── exception/        # カスタム例外クラス
-└── package-info.java # @NullMarked 宣言
+├── package-info.java                  # @NullMarked 宣言
+├── SpringBootTemplateApplication.java
+├── SecurityConfig.java
+│
+├── organization/    # 組織管理モジュール (#5)
+│   ├── package-info.java
+│   ├── Department.java           # Record
+│   ├── DepartmentMapper.java     # MyBatis Mapper
+│   ├── DepartmentService.java
+│   ├── DepartmentController.java
+│   ├── Position.java
+│   ├── PositionMapper.java
+│   ├── PositionService.java
+│   └── PositionController.java
+│
+├── user/            # ユーザー管理モジュール (#4, #6)
+│   ├── package-info.java
+│   ├── User.java
+│   ├── UserMapper.java
+│   ├── UserService.java
+│   └── UserController.java
+│
+├── master/          # ワークフロー定義モジュール (#7, #8, #9)
+│   ├── package-info.java
+│   ├── ApplicationType.java
+│   ├── ApplicationTypeMapper.java
+│   ├── ApplicationTypeService.java
+│   ├── ApplicationTypeController.java
+│   ├── FormFieldDefinition.java
+│   ├── FormFieldDefinitionMapper.java
+│   ├── FormFieldDefinitionService.java
+│   ├── FormFieldDefinitionController.java
+│   ├── RouteTemplate.java
+│   ├── RouteTemplateStep.java
+│   ├── RouteTemplateMapper.java
+│   ├── RouteTemplateService.java
+│   └── RouteTemplateController.java
+│
+├── application/     # ワークフロー実行モジュール (#10, #11, #12, #13)
+│   ├── package-info.java
+│   ├── Application.java
+│   ├── ApplicationFormValue.java
+│   ├── ApplicationMapper.java
+│   ├── ApplicationService.java
+│   ├── ApplicationController.java
+│   ├── ApprovalRoute.java
+│   ├── ApprovalStep.java
+│   ├── ApprovalAction.java
+│   ├── ApprovalMapper.java
+│   ├── ApprovalService.java
+│   ├── ApprovalController.java
+│   ├── ProxyApproval.java
+│   ├── ProxyApprovalMapper.java
+│   ├── ProxyApprovalService.java
+│   └── ProxyApprovalController.java
+│
+└── notification/    # 通知モジュール (#14)
+    ├── package-info.java
+    ├── Notification.java
+    ├── NotificationMapper.java
+    ├── NotificationService.java
+    └── NotificationController.java
 
 app/src/main/resources/
-├── application.yaml           # アプリケーション設定
-├── db/migration/              # Flyway マイグレーションファイル
-│   └── V1__create_tables.sql
-└── mapper/                    # MyBatis XMLマッパー（任意）
+├── application.yaml
+├── db/migration/
+│   ├── V1__create_organization_tables.sql
+│   ├── V2__create_users.sql
+│   ├── V3__create_application_types.sql
+│   ├── V4__create_form_field_definitions.sql
+│   ├── V5__create_route_templates.sql
+│   ├── V6__create_applications.sql
+│   ├── V7__create_approval_actions.sql
+│   ├── V8__create_proxy_approvals.sql
+│   └── V9__create_notifications.sql
+└── mapper/
+    ├── DepartmentMapper.xml
+    ├── PositionMapper.xml
+    ├── UserMapper.xml
+    ├── ApplicationTypeMapper.xml
+    ├── FormFieldDefinitionMapper.xml
+    ├── RouteTemplateMapper.xml
+    ├── ApplicationMapper.xml
+    ├── ApprovalMapper.xml
+    ├── ProxyApprovalMapper.xml
+    └── NotificationMapper.xml
 
 app/src/test/java/app/ninjin/springboottemplate/
-├── controller/                # @WebMvcTest
-├── service/                   # POJO + Mockito
-└── mapper/                    # @SpringBootTest + Testcontainers
+├── ArchitectureTest.java          # ArchUnit によるアーキテクチャテスト
+├── organization/
+├── user/
+├── master/
+├── application/
+└── notification/
 ```
 
 ## 命名規則
 
 | 種類 | 接尾辞 | 例 |
 |---|---|---|
-| コントローラ | `Controller` | `UserController` |
-| サービス | `Service` | `UserService` |
+| レコード（エンティティ） | なし | `User`, `Department` |
 | マッパー | `Mapper` | `UserMapper` |
-| エンティティ | `Entity` | `UserEntity` |
-| リクエストDTO | `Request` | `CreateUserRequest` |
-| レスポンスDTO | `Response` | `UserResponse` |
+| サービス | `Service` | `UserService` |
+| コントローラ | `Controller` | `UserController` |
+| リクエスト DTO | `Request` | `CreateUserRequest` |
+| レスポンス DTO | `Response` | `UserResponse` |
 | カスタム例外 | `Exception` | `UserNotFoundException` |
+| ドメインイベント | `Event` | `ApplicationSubmittedEvent` |
 
 ## パッケージへの @NullMarked 追加
 
@@ -47,7 +126,23 @@ app/src/test/java/app/ninjin/springboottemplate/
 
 ```java
 @NullMarked
-package app.ninjin.springboottemplate.your.package;
+package app.ninjin.springboottemplate.your.module;
 
 import org.jspecify.annotations.NullMarked;
 ```
+
+## モジュール間の依存ルール
+
+```
+organization ← user ← application → notification
+                ↑           ↑
+              master ───────┘
+```
+
+- **organization**: 他モジュールに依存しない（基盤）
+- **user**: organization に依存（部署・役職の参照）
+- **master**: organization, user に依存（ルートテンプレートでユーザー・役職を参照）
+- **application**: user, master に依存（申請の作成・承認ルート生成）
+- **notification**: user に依存（通知先ユーザー）。application からはドメインイベント経由で通知を生成
+
+モジュール間の直接依存を最小限にし、特に **application → notification** はドメインイベント（`@ApplicationModuleListener`）で疎結合にする。
