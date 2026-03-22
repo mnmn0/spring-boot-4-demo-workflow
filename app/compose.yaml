@@ -8,6 +8,8 @@ services:
     ports:
       - '5432:5432'
     volumes:
+      # PostgreSQL 18+ はデータを /var/lib/postgresql/data/<major> に配置するため、
+      # /var/lib/postgresql にマウントすることで pg_upgrade --link が使える
       - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U appuser -d spring-boot-template']

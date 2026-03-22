@@ -52,10 +52,23 @@ test.describe('ログイン機能', () => {
     await page.click('button[type="submit"]');
     await expect(page).not.toHaveURL(/\/login/);
 
-    // ログアウト（Spring Security 7 では GET /logout で確認ページが表示される）
-    await page.goto('/logout');
-    // 確認ページのログアウトフォームを送信
-    await page.locator('[type="submit"]').click();
+    // ログイン画面に戻り CSRF トークンを取得して POST /logout を実行
+    await page.goto('/login');
+    await page.evaluate(() => {
+      const csrfInput = document.querySelector('input[name="_csrf"]') as HTMLInputElement;
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/logout';
+      if (csrfInput) {
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '_csrf';
+        csrf.value = csrfInput.value;
+        form.appendChild(csrf);
+      }
+      document.body.appendChild(form);
+      form.submit();
+    });
 
     await expect(page).toHaveURL(/\/login\?logout/);
     await expect(page.locator('body')).toContainText('ログアウトしました');
