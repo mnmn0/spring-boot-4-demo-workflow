@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.master.adapter.out.persistence.ApplicationTypeMapper">
+
+  <select id="findAll" resultType="app.ninjin.springboottemplate.master.domain.ApplicationType">
+    SELECT id, name, description, enabled, created_at, updated_at
+    FROM application_types
+    ORDER BY id
+  </select>
+
+  <select id="findAllEnabled" resultType="app.ninjin.springboottemplate.master.domain.ApplicationType">
+    SELECT id, name, description, enabled, created_at, updated_at
+    FROM application_types
+    WHERE enabled = TRUE
+    ORDER BY id
+  </select>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.master.domain.ApplicationType">
+    SELECT id, name, description, enabled, created_at, updated_at
+    FROM application_types
+    WHERE id = #{id}
+  </select>
+
+  <select id="existsByName" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM application_types WHERE name = #{name})
+  </select>
+
+  <select id="existsByNameExcludingId" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM application_types WHERE name = #{name} AND id != #{id})
+  </select>
+
+  <!-- INSERT ... RETURNING を使うため select タグを利用（record にセッターがないため useGeneratedKeys は使えない） -->
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO application_types (name, description)
+    VALUES (#{name}, #{description})
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE application_types
+    SET name = #{name},
+        description = #{description},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateEnabled">
+    UPDATE application_types
+    SET enabled = #{enabled},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+</mapper>
