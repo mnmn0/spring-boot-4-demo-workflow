@@ -14,4 +14,11 @@
     VALUES (#{name}, #{email}, #{passwordHash}, #{role})
   </insert>
 
+  <update id="updateRole">
+    UPDATE users
+    SET role = #{role},
+        updated_at = NOW()
+    WHERE email = #{email}
+  </update>
+
 </mapper>

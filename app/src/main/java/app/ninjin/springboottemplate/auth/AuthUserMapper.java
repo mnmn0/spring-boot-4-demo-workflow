@@ -17,4 +17,7 @@ interface AuthUserMapper {
       @Param("email") String email,
       @Param("passwordHash") String passwordHash,
       @Param("role") String role);
+
+  /** ユーザーのロールを更新する。 */
+  void updateRole(@Param("email") String email, @Param("role") String role);
 }

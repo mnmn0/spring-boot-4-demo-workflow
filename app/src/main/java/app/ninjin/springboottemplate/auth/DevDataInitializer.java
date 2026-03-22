@@ -27,7 +27,12 @@ class DevDataInitializer implements ApplicationRunner {
   }
 
   private void createUserIfNotExists(String name, String email, String rawPassword, String role) {
-    if (authUserMapper.findByEmail(email) != null) {
+    AuthUser existing = authUserMapper.findByEmail(email);
+    if (existing != null) {
+      if (!existing.role().equals(role)) {
+        authUserMapper.updateRole(email, role);
+        log.info("Dev user role updated: {} (role: {})", email, role);
+      }
       return;
     }
     String hash = passwordEncoder.encode(rawPassword);
