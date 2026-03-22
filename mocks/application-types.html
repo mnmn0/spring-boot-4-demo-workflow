@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>申請種別管理 - ワークフローシステム</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>ワークフロー</h1>
+        <p>承認管理システム</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          ダッシュボード
+        </a>
+        <a href="applications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          申請一覧
+        </a>
+        <a href="approvals.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          承認待ち
+          <span class="sidebar-badge">3</span>
+        </a>
+        <a href="notifications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          通知
+          <span class="sidebar-badge">5</span>
+        </a>
+        <div class="sidebar-section">管理</div>
+        <a href="users.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ユーザー管理
+        </a>
+        <a href="departments.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+          部署管理
+        </a>
+        <a href="positions.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+          役職管理
+        </a>
+        <a href="application-types.html" class="sidebar-link active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+          申請種別管理
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">田</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">田中 太郎</div>
+            <div class="sidebar-user-role">管理者</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumb">
+            <a href="dashboard.html">ダッシュボード</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">申請種別管理</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>申請種別管理</h2>
+            <p>経費精算・稟議・購入申請など、申請の種類を管理します。</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              申請種別を追加
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>種別名</th>
+                  <th>説明</th>
+                  <th>フォーム項目数</th>
+                  <th>承認ルート</th>
+                  <th>ステータス</th>
+                  <th style="width: 160px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-medium">経費精算</td>
+                  <td class="text-sm text-muted">交通費・出張旅費・交際費などの精算申請</td>
+                  <td class="text-sm">6項目</td>
+                  <td><span class="badge badge-success">設定済み</span></td>
+                  <td><span class="badge badge-success">有効</span></td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="form-builder.html" class="btn btn-secondary btn-sm">フォーム</a>
+                      <a href="route-template.html" class="btn btn-secondary btn-sm">ルート</a>
+                      <button class="btn btn-ghost btn-icon btn-sm" title="編集">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-medium">購入申請</td>
+                  <td class="text-sm text-muted">備品・機器・ソフトウェアの購入申請</td>
+                  <td class="text-sm">5項目</td>
+                  <td><span class="badge badge-success">設定済み</span></td>
+                  <td><span class="badge badge-success">有効</span></td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="form-builder.html" class="btn btn-secondary btn-sm">フォーム</a>
+                      <a href="route-template.html" class="btn btn-secondary btn-sm">ルート</a>
+                      <button class="btn btn-ghost btn-icon btn-sm" title="編集">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-medium">稟議</td>
+                  <td class="text-sm text-muted">契約・プロジェクト・予算に関する稟議申請</td>
+                  <td class="text-sm">4項目</td>
+                  <td><span class="badge badge-success">設定済み</span></td>
+                  <td><span class="badge badge-success">有効</span></td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="form-builder.html" class="btn btn-secondary btn-sm">フォーム</a>
+                      <a href="route-template.html" class="btn btn-secondary btn-sm">ルート</a>
+                      <button class="btn btn-ghost btn-icon btn-sm" title="編集">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="font-medium" style="color: var(--gray-400);">休暇申請</td>
+                  <td class="text-sm text-muted">有給・特別休暇の申請</td>
+                  <td class="text-sm">3項目</td>
+                  <td><span class="badge badge-warning">未設定</span></td>
+                  <td><span class="badge badge-danger">無効</span></td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="form-builder.html" class="btn btn-secondary btn-sm">フォーム</a>
+                      <a href="route-template.html" class="btn btn-secondary btn-sm">ルート</a>
+                      <button class="btn btn-ghost btn-icon btn-sm" title="編集">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

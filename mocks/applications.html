@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>申請一覧 - ワークフローシステム</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>ワークフロー</h1>
+        <p>承認管理システム</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          ダッシュボード
+        </a>
+        <a href="applications.html" class="sidebar-link active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          申請一覧
+        </a>
+        <a href="approvals.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          承認待ち
+          <span class="sidebar-badge">3</span>
+        </a>
+        <a href="notifications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          通知
+          <span class="sidebar-badge">5</span>
+        </a>
+
+        <div class="sidebar-section">管理</div>
+        <a href="users.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ユーザー管理
+        </a>
+        <a href="departments.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+          部署管理
+        </a>
+        <a href="positions.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+          役職管理
+        </a>
+        <a href="application-types.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+          申請種別管理
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">田</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">田中 太郎</div>
+            <div class="sidebar-user-role">管理者</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumb">
+            <a href="dashboard.html">ダッシュボード</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">申請一覧</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>申請一覧</h2>
+            <p>自分が作成した申請の一覧です。</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="application-create.html" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              新規申請
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="search-input">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="タイトルで検索...">
+          </div>
+          <select class="filter-select">
+            <option value="">すべてのステータス</option>
+            <option value="draft">下書き</option>
+            <option value="in_progress">申請中</option>
+            <option value="approved">承認済み</option>
+            <option value="rejected">却下</option>
+            <option value="sent_back">差し戻し</option>
+          </select>
+          <select class="filter-select">
+            <option value="">すべての申請種別</option>
+            <option value="expense">経費精算</option>
+            <option value="purchase">購入申請</option>
+            <option value="approval">稟議</option>
+          </select>
+          <input type="date" class="form-control" style="width: 160px;" placeholder="開始日">
+          <input type="date" class="form-control" style="width: 160px;" placeholder="終了日">
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>タイトル</th>
+                  <th>申請種別</th>
+                  <th>ステータス</th>
+                  <th>申請日</th>
+                  <th>更新日</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">出張旅費精算（大阪出張）</a></td>
+                  <td><span class="text-sm text-muted">経費精算</span></td>
+                  <td><span class="badge badge-info">申請中</span></td>
+                  <td class="text-sm text-muted">2026/03/20</td>
+                  <td class="text-sm text-muted">2026/03/21</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">ノートPC購入申請</a></td>
+                  <td><span class="text-sm text-muted">購入申請</span></td>
+                  <td><span class="badge badge-success">承認済み</span></td>
+                  <td class="text-sm text-muted">2026/03/18</td>
+                  <td class="text-sm text-muted">2026/03/20</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">セミナー参加費用</a></td>
+                  <td><span class="text-sm text-muted">経費精算</span></td>
+                  <td><span class="badge badge-warning">差し戻し</span></td>
+                  <td class="text-sm text-muted">2026/03/15</td>
+                  <td class="text-sm text-muted">2026/03/17</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">新規サービス導入稟議</a></td>
+                  <td><span class="text-sm text-muted">稟議</span></td>
+                  <td><span class="badge badge-gray">下書き</span></td>
+                  <td class="text-sm text-muted">2026/03/14</td>
+                  <td class="text-sm text-muted">2026/03/14</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">クライアント接待費</a></td>
+                  <td><span class="text-sm text-muted">経費精算</span></td>
+                  <td><span class="badge badge-success">承認済み</span></td>
+                  <td class="text-sm text-muted">2026/03/10</td>
+                  <td class="text-sm text-muted">2026/03/13</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">外部モニター購入</a></td>
+                  <td><span class="text-sm text-muted">購入申請</span></td>
+                  <td><span class="badge badge-danger">却下</span></td>
+                  <td class="text-sm text-muted">2026/03/08</td>
+                  <td class="text-sm text-muted">2026/03/11</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">年間ライセンス契約稟議</a></td>
+                  <td><span class="text-sm text-muted">稟議</span></td>
+                  <td><span class="badge badge-success">承認済み</span></td>
+                  <td class="text-sm text-muted">2026/03/05</td>
+                  <td class="text-sm text-muted">2026/03/09</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">交通費精算（2月分）</a></td>
+                  <td><span class="text-sm text-muted">経費精算</span></td>
+                  <td><span class="badge badge-success">承認済み</span></td>
+                  <td class="text-sm text-muted">2026/03/01</td>
+                  <td class="text-sm text-muted">2026/03/04</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">社内研修教材購入</a></td>
+                  <td><span class="text-sm text-muted">購入申請</span></td>
+                  <td><span class="badge badge-info">申請中</span></td>
+                  <td class="text-sm text-muted">2026/02/28</td>
+                  <td class="text-sm text-muted">2026/03/01</td>
+                </tr>
+                <tr>
+                  <td><a href="application-detail.html" class="font-medium">新規プロジェクト立上げ稟議</a></td>
+                  <td><span class="text-sm text-muted">稟議</span></td>
+                  <td><span class="badge badge-gray">下書き</span></td>
+                  <td class="text-sm text-muted">2026/02/25</td>
+                  <td class="text-sm text-muted">2026/02/25</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">
+            <div class="pagination">
+              <div class="pagination-info">全24件中 1-10 を表示</div>
+              <div class="pagination-links">
+                <button class="pagination-btn" disabled>&lt;</button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <button class="pagination-btn">&gt;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>通知 - ワークフローシステム</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>ワークフロー</h1>
+        <p>承認管理システム</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          ダッシュボード
+        </a>
+        <a href="applications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          申請一覧
+        </a>
+        <a href="approvals.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          承認待ち
+          <span class="sidebar-badge">3</span>
+        </a>
+        <a href="notifications.html" class="sidebar-link active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          通知
+          <span class="sidebar-badge">5</span>
+        </a>
+
+        <div class="sidebar-section">管理</div>
+        <a href="users.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ユーザー管理
+        </a>
+        <a href="departments.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+          部署管理
+        </a>
+        <a href="positions.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+          役職管理
+        </a>
+        <a href="application-types.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+          申請種別管理
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">田</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">田中 太郎</div>
+            <div class="sidebar-user-role">管理者</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <nav class="breadcrumb">
+            <a href="dashboard.html">ダッシュボード</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">通知</span>
+          </nav>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+          <a href="password-change.html" class="btn btn-ghost btn-sm">パスワード変更</a>
+          <a href="login.html" class="btn btn-ghost btn-sm">ログアウト</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>通知</h2>
+            <p>未読 5件 の通知があります</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              すべて既読にする
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab">すべて</button>
+          <button class="tab active">未読</button>
+          <button class="tab">既読</button>
+        </div>
+
+        <!-- Notification List -->
+        <div class="card">
+          <!-- Notification 1: 承認依頼 (blue, unread) -->
+          <div class="notification-item unread">
+            <div class="notification-icon" style="background: var(--info-light); color: var(--info);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">承認依頼: 交通費精算の承認をお願いします</div>
+              <div class="notification-message">佐藤 花子さんから交通費精算（3月分）の承認依頼が届いています。金額: ¥24,500</div>
+            </div>
+            <div class="notification-time">今日 14:30</div>
+          </div>
+
+          <!-- Notification 2: 承認済み (green, unread) -->
+          <div class="notification-item unread">
+            <div class="notification-icon" style="background: var(--success-light); color: var(--success);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">承認済み: ノートPC購入申請が承認されました</div>
+              <div class="notification-message">鈴木 部長がノートPC購入申請を承認しました。次のステップに進みます。</div>
+            </div>
+            <div class="notification-time">今日 11:15</div>
+          </div>
+
+          <!-- Notification 3: 却下 (red) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--danger-light); color: var(--danger);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">却下: 休暇申請が却下されました</div>
+              <div class="notification-message">山田 課長から却下されました。理由: 「繁忙期のため、日程の変更をお願いします。」</div>
+            </div>
+            <div class="notification-time">昨日 17:45</div>
+          </div>
+
+          <!-- Notification 4: 差し戻し (amber, unread) -->
+          <div class="notification-item unread">
+            <div class="notification-icon" style="background: var(--warning-light); color: var(--warning);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">差し戻し: 出張旅費精算が差し戻されました</div>
+              <div class="notification-message">佐々木 部長から差し戻されました。理由: 「領収書の添付をお願いします。」</div>
+            </div>
+            <div class="notification-time">昨日 14:20</div>
+          </div>
+
+          <!-- Notification 5: 承認依頼 (blue, unread) -->
+          <div class="notification-item unread">
+            <div class="notification-icon" style="background: var(--info-light); color: var(--info);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">承認依頼: モニター購入申請の承認をお願いします</div>
+              <div class="notification-message">鈴木 一郎さんからモニター購入申請の承認依頼が届いています。金額: ¥45,000</div>
+            </div>
+            <div class="notification-time">昨日 10:00</div>
+          </div>
+
+          <!-- Notification 6: 回覧 (gray) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--gray-100); color: var(--gray-500);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">回覧: 新規プロジェクト稟議の回覧です</div>
+              <div class="notification-message">高橋 部長が新規プロジェクト稟議を回覧しています。内容をご確認ください。</div>
+            </div>
+            <div class="notification-time">3日前</div>
+          </div>
+
+          <!-- Notification 7: 代理承認 (indigo) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--primary-light); color: var(--primary);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">代理承認: 山田 美咲の代理として承認を処理しました</div>
+              <div class="notification-message">あなたが山田 美咲さんの代理として年間契約更新稟議の承認を処理しました。</div>
+            </div>
+            <div class="notification-time">3日前</div>
+          </div>
+
+          <!-- Notification 8: 承認済み (green) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--success-light); color: var(--success);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">承認済み: セミナー参加費用が最終承認されました</div>
+              <div class="notification-message">すべての承認ステップが完了しました。経理部門で処理されます。</div>
+            </div>
+            <div class="notification-time">5日前</div>
+          </div>
+
+          <!-- Notification 9: 承認依頼 (blue) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--info-light); color: var(--info);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">承認依頼: 備品購入申請の承認をお願いします</div>
+              <div class="notification-message">中村 健太さんからオフィスチェア購入申請の承認依頼が届いています。金額: ¥89,000</div>
+            </div>
+            <div class="notification-time">1週間前</div>
+          </div>
+
+          <!-- Notification 10: 回覧 (gray) -->
+          <div class="notification-item">
+            <div class="notification-icon" style="background: var(--gray-100); color: var(--gray-500);">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+            </div>
+            <div class="notification-content">
+              <div class="notification-title">回覧: 社内規程改定のお知らせ</div>
+              <div class="notification-message">管理部から社内規程の改定について回覧が届いています。4月1日より適用されます。</div>
+            </div>
+            <div class="notification-time">1週間前</div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+          <div class="pagination-info">全 24件中 1-10件を表示</div>
+          <div class="pagination-links">
+            <button class="pagination-btn" disabled>&lt;</button>
+            <button class="pagination-btn active">1</button>
+            <a href="#" class="pagination-btn">2</a>
+            <a href="#" class="pagination-btn">3</a>
+            <a href="#" class="pagination-btn">&gt;</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
