@@ -85,7 +85,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <form id="appTypeForm" th:action="@{/application-types}" method="post">
+    <form id="appTypeForm" th:action="@{/application-types}" method="post" th:data-base-url="@{/application-types}">
       <div class="modal-body">
         <div class="form-group">
           <label for="appTypeName">種別名 <span class="form-required">*</span></label>
@@ -105,18 +105,19 @@
 </div>
 
 <script>
+const baseUrl = document.getElementById('appTypeForm').dataset.baseUrl;
 function openAdd() {
   document.getElementById('appTypeModalTitle').textContent = '申請種別を追加';
   document.getElementById('appTypeName').value = '';
   document.getElementById('appTypeDescription').value = '';
-  document.getElementById('appTypeForm').action = '/application-types';
+  document.getElementById('appTypeForm').action = baseUrl;
   document.getElementById('addModal').style.display = 'flex';
 }
 function openEdit(id, name, description) {
   document.getElementById('appTypeModalTitle').textContent = '申請種別を編集';
   document.getElementById('appTypeName').value = name;
   document.getElementById('appTypeDescription').value = description || '';
-  document.getElementById('appTypeForm').action = '/application-types/' + id + '/edit';
+  document.getElementById('appTypeForm').action = baseUrl + '/' + id + '/edit';
   document.getElementById('addModal').style.display = 'flex';
 }
 </script>

@@ -22,6 +22,15 @@
     WHERE id = #{id}
   </select>
 
+  <select id="existsByName" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM application_types WHERE name = #{name})
+  </select>
+
+  <select id="existsByNameExcludingId" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM application_types WHERE name = #{name} AND id != #{id})
+  </select>
+
+  <!-- INSERT ... RETURNING を使うため select タグを利用（record にセッターがないため useGeneratedKeys は使えない） -->
   <select id="insert" resultType="java.lang.Long" flushCache="true">
     INSERT INTO application_types (name, description)
     VALUES (#{name}, #{description})

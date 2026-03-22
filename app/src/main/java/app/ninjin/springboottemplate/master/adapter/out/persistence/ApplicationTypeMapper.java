@@ -16,12 +16,16 @@ interface ApplicationTypeMapper {
 
   @Nullable ApplicationType findById(Long id);
 
+  boolean existsByName(@Param("name") String name);
+
+  boolean existsByNameExcludingId(@Param("name") String name, @Param("id") Long id);
+
   Long insert(@Param("name") String name, @Param("description") @Nullable String description);
 
-  void update(
+  int update(
       @Param("id") Long id,
       @Param("name") String name,
       @Param("description") @Nullable String description);
 
-  void updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);
+  int updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);
 }

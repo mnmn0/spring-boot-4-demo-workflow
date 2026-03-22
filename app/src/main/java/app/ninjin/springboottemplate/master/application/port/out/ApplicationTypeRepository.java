@@ -17,12 +17,18 @@ public interface ApplicationTypeRepository {
   /** 指定された ID の申請種別を取得する。 */
   Optional<ApplicationType> findById(Long id);
 
+  /** 指定された名前の申請種別が存在するか確認する。 */
+  boolean existsByName(String name);
+
+  /** 指定された ID を除き、同名の申請種別が存在するか確認する。 */
+  boolean existsByNameExcludingId(String name, Long id);
+
   /** 新しい申請種別を挿入し、生成された ID を返す。 */
   Long insert(String name, @Nullable String description);
 
-  /** 申請種別の情報を更新する。 */
-  void update(Long id, String name, @Nullable String description);
+  /** 申請種別の情報を更新し、更新件数を返す。 */
+  int update(Long id, String name, @Nullable String description);
 
-  /** 申請種別の有効/無効を更新する。 */
-  void updateEnabled(Long id, boolean enabled);
+  /** 申請種別の有効/無効を更新し、更新件数を返す。 */
+  int updateEnabled(Long id, boolean enabled);
 }

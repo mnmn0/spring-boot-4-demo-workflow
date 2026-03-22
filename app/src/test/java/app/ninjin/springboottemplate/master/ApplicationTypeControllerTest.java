@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.ninjin.springboottemplate.master.adapter.in.web.ApplicationTypeController;
 import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
+import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -72,6 +73,20 @@ class ApplicationTypeControllerTest {
   void create_with_validation_error_redirects_with_error() throws Exception {
     mockMvc
         .perform(post("/application-types").with(csrf()).param("name", ""))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/application-types"))
+        .andExpect(flash().attributeExists("error"));
+  }
+
+  @Test
+  @WithMockUser
+  @DisplayName("同名の申請種別が存在する場合、作成時にエラーメッセージ付きでリダイレクトされること")
+  void create_with_duplicate_name_redirects_with_error() throws Exception {
+    given(applicationTypeUseCase.create("経費精算", null))
+        .willThrow(new ApplicationTypeNameAlreadyExistsException("経費精算"));
+
+    mockMvc
+        .perform(post("/application-types").with(csrf()).param("name", "経費精算"))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/application-types"))
         .andExpect(flash().attributeExists("error"));
