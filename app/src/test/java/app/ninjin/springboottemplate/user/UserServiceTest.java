@@ -27,11 +27,11 @@ class UserServiceTest {
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
   private User user(Long id, String name, String email) {
-    return new User(id, name, email, "hashed", null, null, "ROLE_USER", true, NOW, NOW);
+    return new User(id, name, email, "hashed", null, null, "USER", true, NOW, NOW);
   }
 
   private UserListItem listItem(Long id, String name, String email) {
-    return new UserListItem(id, name, email, null, null, null, null, "ROLE_USER", true, NOW);
+    return new UserListItem(id, name, email, null, null, null, null, "USER", true, NOW);
   }
 
   // ---------- findAll ----------
@@ -71,18 +71,16 @@ class UserServiceTest {
   void create_hashes_password_and_returns_user() {
     given(userMapper.existsByEmail("alice@example.com")).willReturn(false);
     given(passwordEncoder.encode("raw")).willReturn("hashed");
-    given(userMapper.insert("Alice", "alice@example.com", "hashed", null, null, "ROLE_USER"))
+    given(userMapper.insert("Alice", "alice@example.com", "hashed", null, null, "USER"))
         .willReturn(1L);
     var created = user(1L, "Alice", "alice@example.com");
     given(userMapper.findById(1L)).willReturn(created);
 
-    var result = userService.create("Alice", "alice@example.com", "raw", null, null, "ROLE_USER");
+    var result = userService.create("Alice", "alice@example.com", "raw", null, null, "USER");
 
     assertThat(result).isEqualTo(created);
     then(passwordEncoder).should().encode("raw");
-    then(userMapper)
-        .should()
-        .insert("Alice", "alice@example.com", "hashed", null, null, "ROLE_USER");
+    then(userMapper).should().insert("Alice", "alice@example.com", "hashed", null, null, "USER");
   }
 
   @Test
@@ -91,7 +89,7 @@ class UserServiceTest {
     given(userMapper.existsByEmail("dup@example.com")).willReturn(true);
 
     assertThatThrownBy(
-            () -> userService.create("Bob", "dup@example.com", "raw", null, null, "ROLE_USER"))
+            () -> userService.create("Bob", "dup@example.com", "raw", null, null, "USER"))
         .isInstanceOf(EmailAlreadyExistsException.class);
   }
 
@@ -107,12 +105,12 @@ class UserServiceTest {
     given(userMapper.existsByEmailExcludingId("newalice@example.com", 1L)).willReturn(false);
 
     var result =
-        userService.update(1L, "Alice Updated", "newalice@example.com", null, null, "ROLE_USER");
+        userService.update(1L, "Alice Updated", "newalice@example.com", null, null, "USER");
 
     assertThat(result).isEqualTo(updated);
     then(userMapper)
         .should()
-        .update(1L, "Alice Updated", "newalice@example.com", null, null, "ROLE_USER");
+        .update(1L, "Alice Updated", "newalice@example.com", null, null, "USER");
   }
 
   @Test
@@ -121,7 +119,7 @@ class UserServiceTest {
     given(userMapper.findById(99L)).willReturn(null);
 
     assertThatThrownBy(
-            () -> userService.update(99L, "Name", "email@example.com", null, null, "ROLE_USER"))
+            () -> userService.update(99L, "Name", "email@example.com", null, null, "USER"))
         .isInstanceOf(UserNotFoundException.class);
   }
 
@@ -133,7 +131,7 @@ class UserServiceTest {
     given(userMapper.existsByEmailExcludingId("taken@example.com", 1L)).willReturn(true);
 
     assertThatThrownBy(
-            () -> userService.update(1L, "Alice", "taken@example.com", null, null, "ROLE_USER"))
+            () -> userService.update(1L, "Alice", "taken@example.com", null, null, "USER"))
         .isInstanceOf(EmailAlreadyExistsException.class);
   }
 

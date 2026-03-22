@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.ninjin.springboottemplate.auth.SecurityConfig;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -12,11 +13,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(UserApiController.class)
+@Import(SecurityConfig.class)
 class UserApiControllerTest {
 
   @Autowired MockMvc mockMvc;
@@ -26,23 +29,14 @@ class UserApiControllerTest {
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
   @Test
-  @WithMockUser
+  @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザー一覧取得で200が返ること")
   void findAll_returns_200() throws Exception {
     given(userService.findAll())
         .willReturn(
             List.of(
                 new UserListItem(
-                    1L,
-                    "Alice",
-                    "alice@example.com",
-                    null,
-                    null,
-                    null,
-                    null,
-                    "ROLE_USER",
-                    true,
-                    NOW)));
+                    1L, "Alice", "alice@example.com", null, null, null, null, "USER", true, NOW)));
 
     mockMvc
         .perform(get("/api/users"))
@@ -51,7 +45,7 @@ class UserApiControllerTest {
   }
 
   @Test
-  @WithMockUser
+  @WithMockUser(roles = "ADMIN")
   @DisplayName("存在するIDを指定した場合、200が返ること")
   void findById_returns_200_when_found() throws Exception {
     given(userService.findById(1L))
@@ -64,7 +58,7 @@ class UserApiControllerTest {
                     "hashed",
                     null,
                     null,
-                    "ROLE_USER",
+                    "USER",
                     true,
                     NOW,
                     NOW)));
@@ -76,11 +70,18 @@ class UserApiControllerTest {
   }
 
   @Test
-  @WithMockUser
+  @WithMockUser(roles = "ADMIN")
   @DisplayName("存在しないIDを指定した場合、404が返ること")
   void findById_returns_404_when_not_found() throws Exception {
     given(userService.findById(99L)).willReturn(Optional.empty());
 
     mockMvc.perform(get("/api/users/99")).andExpect(status().isNotFound());
+  }
+
+  @Test
+  @WithMockUser
+  @DisplayName("ADMIN以外のユーザーはアクセスが拒否されること")
+  void non_admin_user_is_forbidden() throws Exception {
+    mockMvc.perform(get("/api/users")).andExpect(status().isForbidden());
   }
 }

@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,9 @@ public class UserService {
   /**
    * 新規ユーザーを作成する。
    *
+   * <p>事前チェックとDB制約の両方でメール重複を防止する。 事前チェック（{@code existsByEmail}）と INSERT の間にレースコンディションが発生する可能性があるため、
+   * {@link DuplicateKeyException} もキャッチしてフォールバックとする。
+   *
    * @param name ユーザー名
    * @param email メールアドレス
    * @param rawPassword 平文パスワード（ハッシュ化して保存される）
@@ -62,12 +66,19 @@ public class UserService {
       throw new EmailAlreadyExistsException(email);
     }
     String hash = Objects.requireNonNull(passwordEncoder.encode(rawPassword));
-    Long id = userMapper.insert(name, email, hash, departmentId, positionId, role);
-    return requireUser(id);
+    try {
+      Long id = userMapper.insert(name, email, hash, departmentId, positionId, role);
+      return requireUser(id);
+    } catch (DuplicateKeyException e) {
+      throw new EmailAlreadyExistsException(email);
+    }
   }
 
   /**
    * ユーザー情報を更新する。
+   *
+   * <p>事前チェックとDB制約の両方でメール重複を防止する。 事前チェック（{@code existsByEmailExcludingId}）と UPDATE
+   * の間にレースコンディションが発生する可能性があるため、 {@link DuplicateKeyException} もキャッチしてフォールバックとする。
    *
    * @param id ユーザーID
    * @param name ユーザー名
@@ -90,7 +101,11 @@ public class UserService {
     if (userMapper.existsByEmailExcludingId(email, id)) {
       throw new EmailAlreadyExistsException(email);
     }
-    userMapper.update(id, name, email, departmentId, positionId, role);
+    try {
+      userMapper.update(id, name, email, departmentId, positionId, role);
+    } catch (DuplicateKeyException e) {
+      throw new EmailAlreadyExistsException(email);
+    }
     return requireUser(id);
   }
 
