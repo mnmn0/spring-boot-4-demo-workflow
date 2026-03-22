@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ユーザー編集 - ワークフローシステム</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>ワークフロー</h1>
+        <p>承認管理システム</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          ダッシュボード
+        </a>
+        <a href="applications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+          申請一覧
+        </a>
+        <a href="approvals.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          承認待ち
+          <span class="sidebar-badge">3</span>
+        </a>
+        <a href="notifications.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          通知
+          <span class="sidebar-badge">5</span>
+        </a>
+        <div class="sidebar-section">管理</div>
+        <a href="users.html" class="sidebar-link active">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          ユーザー管理
+        </a>
+        <a href="departments.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3"/></svg>
+          部署管理
+        </a>
+        <a href="positions.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+          役職管理
+        </a>
+        <a href="application-types.html" class="sidebar-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>
+          申請種別管理
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">田</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">田中 太郎</div>
+            <div class="sidebar-user-role">管理者</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="breadcrumb">
+            <a href="dashboard.html">ダッシュボード</a>
+            <span class="breadcrumb-separator">/</span>
+            <a href="users.html">ユーザー管理</a>
+            <span class="breadcrumb-separator">/</span>
+            <span class="breadcrumb-current">編集</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>ユーザー編集</h2>
+            <p>ユーザーの基本情報と所属を編集します。</p>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 680px;">
+          <div class="card-body">
+            <form>
+              <!-- Basic Info -->
+              <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--gray-700);">基本情報</h3>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="userName">名前 <span class="form-required">*</span></label>
+                  <input type="text" id="userName" class="form-control" value="佐藤 花子">
+                </div>
+                <div class="form-group">
+                  <label for="userEmail">メールアドレス <span class="form-required">*</span></label>
+                  <input type="email" id="userEmail" class="form-control" value="sato@example.com">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="userPassword">パスワード</label>
+                  <input type="password" id="userPassword" class="form-control" placeholder="変更する場合のみ入力">
+                  <div class="form-help">空欄の場合、パスワードは変更されません。</div>
+                </div>
+                <div class="form-group">
+                  <label for="userRole">ロール <span class="form-required">*</span></label>
+                  <select id="userRole" class="form-control">
+                    <option value="USER" selected>一般ユーザー</option>
+                    <option value="ADMIN">管理者</option>
+                  </select>
+                </div>
+              </div>
+
+              <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 28px 0;">
+
+              <!-- Organization -->
+              <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--gray-700);">所属情報</h3>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="userDept">部署 <span class="form-required">*</span></label>
+                  <select id="userDept" class="form-control">
+                    <option value="">-- 選択してください --</option>
+                    <option value="1">株式会社サンプル</option>
+                    <option value="2">&nbsp;&nbsp;営業本部</option>
+                    <option value="3" selected>&nbsp;&nbsp;&nbsp;&nbsp;第一営業部</option>
+                    <option value="4">&nbsp;&nbsp;&nbsp;&nbsp;第二営業部</option>
+                    <option value="5">&nbsp;&nbsp;開発本部</option>
+                    <option value="6">&nbsp;&nbsp;&nbsp;&nbsp;プロダクト開発部</option>
+                    <option value="7">&nbsp;&nbsp;&nbsp;&nbsp;インフラ部</option>
+                    <option value="8">&nbsp;&nbsp;管理本部</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="userPosition">役職 <span class="form-required">*</span></label>
+                  <select id="userPosition" class="form-control">
+                    <option value="">-- 選択してください --</option>
+                    <option value="1">代表取締役</option>
+                    <option value="2">本部長</option>
+                    <option value="3">部長</option>
+                    <option value="4" selected>課長</option>
+                    <option value="5">主任</option>
+                    <option value="6">一般社員</option>
+                  </select>
+                </div>
+              </div>
+
+              <hr style="border: none; border-top: 1px solid var(--gray-200); margin: 28px 0;">
+
+              <!-- Status -->
+              <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--gray-700);">アカウント設定</h3>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" checked> アカウントを有効にする
+                </label>
+                <div class="form-help">無効にするとユーザーはログインできなくなります。</div>
+              </div>
+
+              <div class="form-actions" style="margin-top: 32px;">
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="users.html" class="btn btn-secondary">キャンセル</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
