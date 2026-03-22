@@ -8,16 +8,33 @@ import org.jspecify.annotations.Nullable;
 @Mapper
 interface AuthUserMapper {
 
-  /** メールアドレスでユーザーを検索する。見つからない場合は {@code null} を返す。 */
+  /**
+   * メールアドレスでユーザーを検索する。見つからない場合は {@code null} を返す。
+   *
+   * @param email 検索するメールアドレス
+   * @return 該当するユーザー情報。見つからない場合は {@code null}
+   */
   @Nullable AuthUser findByEmail(String email);
 
-  /** ユーザーをパスワードハッシュ・ロール付きで登録する。 */
+  /**
+   * ユーザーをパスワードハッシュ・ロール付きで登録する。
+   *
+   * @param name ユーザー名
+   * @param email メールアドレス
+   * @param passwordHash BCrypt でハッシュ化されたパスワード
+   * @param role ユーザーのロール（{@code ADMIN} / {@code USER}）
+   */
   void insertWithPassword(
       @Param("name") String name,
       @Param("email") String email,
       @Param("passwordHash") String passwordHash,
       @Param("role") String role);
 
-  /** ユーザーのロールを更新する。 */
+  /**
+   * ユーザーのロールを更新する。
+   *
+   * @param email 対象ユーザーのメールアドレス
+   * @param role 新しいロール（{@code ADMIN} / {@code USER}）
+   */
   void updateRole(@Param("email") String email, @Param("role") String role);
 }

@@ -26,6 +26,14 @@ class DevDataInitializer implements ApplicationRunner {
     createUserIfNotExists("Test User", "user@example.com", "password", "USER");
   }
 
+  /**
+   * ユーザーが未登録なら新規作成し、既存ユーザーのロールが異なる場合は更新する。
+   *
+   * @param name ユーザー名
+   * @param email メールアドレス
+   * @param rawPassword 平文パスワード（BCrypt でハッシュ化して保存）
+   * @param role ユーザーのロール（{@code ADMIN} / {@code USER}）
+   */
   private void createUserIfNotExists(String name, String email, String rawPassword, String role) {
     AuthUser existing = authUserMapper.findByEmail(email);
     if (existing != null) {

@@ -26,6 +26,7 @@ public class UserController {
   private final PositionUseCase positionUseCase;
   private final MessageSource messageSource;
 
+  /** ユーザー一覧画面を表示する。 */
   @GetMapping
   String index(Model model) {
     model.addAttribute("users", userService.findAll());
@@ -35,6 +36,7 @@ public class UserController {
     return "users";
   }
 
+  /** 新規ユーザーを作成し、一覧画面へリダイレクトする。 */
   @PostMapping
   String create(
       @Valid CreateUserCommand command,
@@ -64,6 +66,7 @@ public class UserController {
     return "redirect:/users";
   }
 
+  /** ユーザー情報を更新し、一覧画面へリダイレクトする。 */
   @PostMapping("/{id}/edit")
   String update(
       @PathVariable Long id,
@@ -97,6 +100,7 @@ public class UserController {
     return "redirect:/users";
   }
 
+  /** パスワードをリセットし、一覧画面へリダイレクトする。 */
   @PostMapping("/{id}/password")
   String resetPassword(
       @PathVariable Long id,
@@ -120,6 +124,7 @@ public class UserController {
     return "redirect:/users";
   }
 
+  /** ユーザーの有効/無効を切り替え、一覧画面へリダイレクトする。 */
   @PostMapping("/{id}/toggle-enabled")
   String toggleEnabled(
       @PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {

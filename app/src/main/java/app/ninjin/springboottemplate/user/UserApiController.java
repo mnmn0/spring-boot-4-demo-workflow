@@ -16,11 +16,18 @@ public class UserApiController {
 
   private final UserService userService;
 
+  /** 全ユーザーを一覧で返す。 */
   @GetMapping
   List<UserListItem> findAll() {
     return userService.findAll();
   }
 
+  /**
+   * IDを指定してユーザーを取得する。
+   *
+   * @param id ユーザーID
+   * @return ユーザー情報。見つからない場合は 404
+   */
   @GetMapping("/{id}")
   ResponseEntity<UserResponse> findById(@PathVariable Long id) {
     return userService

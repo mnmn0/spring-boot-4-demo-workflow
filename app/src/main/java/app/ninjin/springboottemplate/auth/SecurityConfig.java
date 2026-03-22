@@ -19,7 +19,17 @@ public class SecurityConfig {
     return new BCryptPasswordEncoder();
   }
 
-  /** セキュリティフィルターチェーンを構成する。 */
+  /**
+   * セキュリティフィルターチェーンを構成する。
+   *
+   * <p>認可ルール:
+   *
+   * <ul>
+   *   <li>ヘルスチェック・ログイン・静的リソースは未認証でアクセス可
+   *   <li>{@code /users/**} および {@code /api/users/**} は ADMIN ロール必須
+   *   <li>その他は認証済みユーザーのみアクセス可
+   * </ul>
+   */
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     return http.authorizeHttpRequests(
