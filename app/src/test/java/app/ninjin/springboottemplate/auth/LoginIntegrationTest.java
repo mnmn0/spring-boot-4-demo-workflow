@@ -31,7 +31,7 @@ class LoginIntegrationTest {
   @BeforeEach
   void setUp() {
     var hash = passwordEncoder.encode("password123");
-    authUserMapper.insertWithPassword("Test User", "test@example.com", hash);
+    authUserMapper.insertWithPassword("Test User", "test@example.com", hash, "USER");
   }
 
   @Test
