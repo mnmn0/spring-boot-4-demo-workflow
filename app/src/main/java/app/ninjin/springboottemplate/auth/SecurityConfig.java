@@ -11,7 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 /** Spring Security の認証・認可設定。フォームログイン、ログアウト、BCrypt を構成する。 */
 @Configuration
 @EnableWebSecurity
-class SecurityConfig {
+public class SecurityConfig {
 
   /** BCrypt パスワードエンコーダーを提供する。 */
   @Bean
@@ -26,6 +26,8 @@ class SecurityConfig {
             auth ->
                 auth.requestMatchers("/actuator/health", "/login", "/css/**", "/js/**")
                     .permitAll()
+                    .requestMatchers("/users/**", "/api/users/**")
+                    .hasRole("ADMIN")
                     .anyRequest()
                     .authenticated())
         .formLogin(

@@ -11,9 +11,10 @@ interface AuthUserMapper {
   /** メールアドレスでユーザーを検索する。見つからない場合は {@code null} を返す。 */
   @Nullable AuthUser findByEmail(String email);
 
-  /** ユーザーをパスワードハッシュ付きで登録する。 */
+  /** ユーザーをパスワードハッシュ・ロール付きで登録する。 */
   void insertWithPassword(
       @Param("name") String name,
       @Param("email") String email,
-      @Param("passwordHash") String passwordHash);
+      @Param("passwordHash") String passwordHash,
+      @Param("role") String role);
 }

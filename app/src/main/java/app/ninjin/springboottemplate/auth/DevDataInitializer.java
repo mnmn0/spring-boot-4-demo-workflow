@@ -22,14 +22,19 @@ class DevDataInitializer implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    if (authUserMapper.findByEmail("admin@example.com") != null) {
+    createUserIfNotExists("Admin User", "admin@example.com", "password", "ADMIN");
+    createUserIfNotExists("Test User", "user@example.com", "password", "USER");
+  }
+
+  private void createUserIfNotExists(String name, String email, String rawPassword, String role) {
+    if (authUserMapper.findByEmail(email) != null) {
       return;
     }
-    var hash = passwordEncoder.encode("password");
+    String hash = passwordEncoder.encode(rawPassword);
     if (hash == null) {
       throw new IllegalStateException("PasswordEncoder returned null");
     }
-    authUserMapper.insertWithPassword("Admin User", "admin@example.com", hash);
-    log.info("Dev user created: admin@example.com / password");
+    authUserMapper.insertWithPassword(name, email, hash, role);
+    log.info("Dev user created: {} / password (role: {})", email, role);
   }
 }

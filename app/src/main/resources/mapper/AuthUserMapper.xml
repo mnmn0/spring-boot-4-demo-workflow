@@ -4,14 +4,14 @@
 <mapper namespace="app.ninjin.springboottemplate.auth.AuthUserMapper">
 
   <select id="findByEmail" resultType="app.ninjin.springboottemplate.auth.AuthUser">
-    SELECT id, email, password_hash
+    SELECT id, email, password_hash, role, enabled
     FROM users
     WHERE email = #{email}
   </select>
 
   <insert id="insertWithPassword">
-    INSERT INTO users (name, email, password_hash)
-    VALUES (#{name}, #{email}, #{passwordHash})
+    INSERT INTO users (name, email, password_hash, role)
+    VALUES (#{name}, #{email}, #{passwordHash}, #{role})
   </insert>
 
 </mapper>

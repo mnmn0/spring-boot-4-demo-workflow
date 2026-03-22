@@ -3,21 +3,68 @@
     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="app.ninjin.springboottemplate.user.UserMapper">
 
-  <select id="findAll" resultType="app.ninjin.springboottemplate.user.User">
-    SELECT id, name, email, created_at
-    FROM users
-    ORDER BY id
+  <select id="findAllWithOrganization" resultType="app.ninjin.springboottemplate.user.UserListItem">
+    SELECT u.id, u.name, u.email,
+           u.department_id,
+           d.name AS department_name,
+           u.position_id,
+           p.name AS position_name,
+           u.role, u.enabled, u.created_at
+    FROM users u
+    LEFT JOIN departments d ON u.department_id = d.id
+    LEFT JOIN positions p ON u.position_id = p.id
+    ORDER BY u.id
   </select>
 
   <select id="findById" resultType="app.ninjin.springboottemplate.user.User">
-    SELECT id, name, email, created_at
+    SELECT id, name, email, password_hash, department_id, position_id,
+           role, enabled, created_at, updated_at
     FROM users
     WHERE id = #{id}
   </select>
 
-  <insert id="insert">
-    INSERT INTO users (name, email)
-    VALUES (#{name}, #{email})
-  </insert>
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO users (name, email, password_hash, department_id, position_id, role)
+    VALUES (#{name}, #{email}, #{passwordHash}, #{departmentId}, #{positionId}, #{role})
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE users
+    SET name = #{name},
+        email = #{email},
+        department_id = #{departmentId},
+        position_id = #{positionId},
+        role = #{role},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <update id="updatePassword">
+    UPDATE users
+    SET password_hash = #{passwordHash},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateEnabled">
+    UPDATE users
+    SET enabled = #{enabled},
+        updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <select id="existsByEmail" resultType="boolean">
+    SELECT COUNT(*) > 0
+    FROM users
+    WHERE email = #{email}
+  </select>
+
+  <select id="existsByEmailExcludingId" resultType="boolean">
+    SELECT COUNT(*) > 0
+    FROM users
+    WHERE email = #{email}
+      AND id != #{id}
+  </select>
 
 </mapper>

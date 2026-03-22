@@ -1,0 +1,9 @@
+package app.ninjin.springboottemplate.user;
+
+/** 同じメールアドレスのユーザーが既に存在する場合にスローされる例外。 */
+public class EmailAlreadyExistsException extends RuntimeException {
+
+  public EmailAlreadyExistsException(String email) {
+    super("このメールアドレスは既に使用されています: " + email);
+  }
+}

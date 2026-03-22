@@ -20,18 +20,19 @@ class CustomUserDetailsService implements UserDetailsService {
    * メールアドレスでユーザーを検索し、{@link UserDetails} を返す。
    *
    * @param username メールアドレス
-   * @return 認証用ユーザー情報（ROLE_USER 権限付き）
+   * @return 認証用ユーザー情報（DB のロールに基づく権限付き）
    * @throws UsernameNotFoundException ユーザーが見つからない場合
    */
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    var authUser = authUserMapper.findByEmail(username);
+    AuthUser authUser = authUserMapper.findByEmail(username);
     if (authUser == null) {
       throw new UsernameNotFoundException("User not found");
     }
     return User.withUsername(authUser.email())
         .password(authUser.passwordHash())
-        .authorities(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+        .disabled(!authUser.enabled())
+        .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + authUser.role())))
         .build();
   }
 }

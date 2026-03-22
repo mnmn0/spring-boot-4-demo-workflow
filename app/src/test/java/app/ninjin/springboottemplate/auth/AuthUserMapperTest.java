@@ -20,13 +20,15 @@ class AuthUserMapperTest {
   @Test
   @DisplayName("メールアドレスでユーザーを取得できること")
   void findByEmail_returns_user_when_found() {
-    authUserMapper.insertWithPassword("Alice", "alice@example.com", "$2a$10$dummyhash");
+    authUserMapper.insertWithPassword("Alice", "alice@example.com", "$2a$10$dummyhash", "USER");
 
     var result = authUserMapper.findByEmail("alice@example.com");
 
     assertThat(result).isNotNull();
     assertThat(result.email()).isEqualTo("alice@example.com");
     assertThat(result.passwordHash()).isEqualTo("$2a$10$dummyhash");
+    assertThat(result.role()).isEqualTo("USER");
+    assertThat(result.enabled()).isTrue();
   }
 
   @Test

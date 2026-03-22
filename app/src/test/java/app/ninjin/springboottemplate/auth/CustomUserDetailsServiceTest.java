@@ -22,7 +22,7 @@ class CustomUserDetailsServiceTest {
   @Test
   @DisplayName("ユーザーが存在する場合、ROLE_USERを持つUserDetailsを返すこと")
   void loadUserByUsername_returns_user_details_when_found() {
-    var authUser = new AuthUser(1L, "alice@example.com", "$2a$10$hashedpassword");
+    var authUser = new AuthUser(1L, "alice@example.com", "$2a$10$hashedpassword", "USER", true);
     given(authUserMapper.findByEmail("alice@example.com")).willReturn(authUser);
 
     var result = customUserDetailsService.loadUserByUsername("alice@example.com");
