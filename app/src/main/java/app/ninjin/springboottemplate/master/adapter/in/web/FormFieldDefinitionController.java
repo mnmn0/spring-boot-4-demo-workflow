@@ -40,7 +40,13 @@ public class FormFieldDefinitionController {
   private final MessageSource messageSource;
   private final JsonMapper jsonMapper;
 
-  /** フォームフィールド定義一覧ページを表示する。 */
+  /**
+   * フォームフィールド定義一覧ページを表示する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param model ビューモデル
+   * @return ビュー名
+   */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
     ApplicationType applicationType =
@@ -63,7 +69,16 @@ public class FormFieldDefinitionController {
     return "form-field-definitions";
   }
 
-  /** フォームフィールドを新規作成する。 */
+  /**
+   * フォームフィールドを新規作成する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param command 作成コマンド
+   * @param bindingResult バリデーション結果
+   * @param redirectAttributes リダイレクト属性
+   * @param locale ロケール
+   * @return リダイレクト先
+   */
   @PostMapping
   String create(
       @PathVariable Long applicationTypeId,
@@ -104,7 +119,17 @@ public class FormFieldDefinitionController {
     return "redirect:/application-types/" + applicationTypeId + "/form-fields";
   }
 
-  /** フォームフィールドを更新する。 */
+  /**
+   * フォームフィールドを更新する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param id フォームフィールド定義 ID
+   * @param command 更新コマンド
+   * @param bindingResult バリデーション結果
+   * @param redirectAttributes リダイレクト属性
+   * @param locale ロケール
+   * @return リダイレクト先
+   */
   @PostMapping("/{id}/edit")
   String update(
       @PathVariable Long applicationTypeId,
@@ -146,7 +171,15 @@ public class FormFieldDefinitionController {
     return "redirect:/application-types/" + applicationTypeId + "/form-fields";
   }
 
-  /** フォームフィールドを論理削除する。 */
+  /**
+   * フォームフィールドを論理削除する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param id フォームフィールド定義 ID
+   * @param redirectAttributes リダイレクト属性
+   * @param locale ロケール
+   * @return リダイレクト先
+   */
   @PostMapping("/{id}/delete")
   String delete(
       @PathVariable Long applicationTypeId,
@@ -164,7 +197,13 @@ public class FormFieldDefinitionController {
     return "redirect:/application-types/" + applicationTypeId + "/form-fields";
   }
 
-  /** フォームフィールドの並び順を更新する（AJAX）。 */
+  /**
+   * フォームフィールドの並び順を更新する（AJAX）。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param command 並び替えコマンド
+   * @return 200 OK
+   */
   @PostMapping("/reorder")
   ResponseEntity<Void> reorder(
       @PathVariable Long applicationTypeId, @RequestBody @Valid ReorderFormFieldsCommand command) {

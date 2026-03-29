@@ -20,7 +20,12 @@ public class FormFieldPreviewApiController {
   private final FormFieldDefinitionUseCase formFieldDefinitionUseCase;
   private final ApplicationTypeUseCase applicationTypeUseCase;
 
-  /** フォーム定義をプレビュー形式で取得する。 */
+  /**
+   * フォーム定義をプレビュー形式で取得する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @return フォームフィールド定義のリスト（申請種別が存在しない場合は 404）
+   */
   @GetMapping("/preview")
   ResponseEntity<List<FormFieldDefinition>> preview(@PathVariable Long applicationTypeId) {
     if (applicationTypeUseCase.findById(applicationTypeId).isEmpty()) {
