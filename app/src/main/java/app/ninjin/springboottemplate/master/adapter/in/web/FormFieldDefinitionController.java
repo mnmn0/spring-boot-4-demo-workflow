@@ -98,9 +98,9 @@ public class FormFieldDefinitionController {
           command.fieldName(),
           command.label(),
           command.fieldType(),
-          command.required(),
+          command.isRequired(),
           options,
-          command.usedForCondition());
+          command.isUsedForCondition());
       redirectAttributes.addFlashAttribute(
           "success",
           messageSource.getMessage(
@@ -150,9 +150,9 @@ public class FormFieldDefinitionController {
           command.fieldName(),
           command.label(),
           command.fieldType(),
-          command.required(),
+          command.isRequired(),
           options,
-          command.usedForCondition());
+          command.isUsedForCondition());
       redirectAttributes.addFlashAttribute(
           "success",
           messageSource.getMessage(

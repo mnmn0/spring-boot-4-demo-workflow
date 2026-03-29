@@ -119,7 +119,7 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <form id="fieldForm" th:data-base-url="@{/application-types/{id}/form-fields(id=${applicationType.id()})}" method="post">
+    <form id="fieldForm" th:action="@{/application-types/{id}/form-fields(id=${applicationType.id()})}" th:data-base-url="@{/application-types/{id}/form-fields(id=${applicationType.id()})}" method="post">
       <div class="modal-body">
         <div class="form-group">
           <label for="fieldName">フィールド名 <span class="form-required">*</span></label>

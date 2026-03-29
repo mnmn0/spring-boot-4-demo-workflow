@@ -36,4 +36,11 @@
     WHERE id = #{id}
   </select>
 
+  <select id="findAllEnabledUsers" resultType="app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository$UserReference">
+    SELECT id, name, department_id, position_id
+    FROM users
+    WHERE enabled = TRUE
+    ORDER BY name
+  </select>
+
 </mapper>

@@ -22,4 +22,6 @@ interface ApplicantRefMapper {
   @Nullable DepartmentReference findDepartmentById(Long id);
 
   @Nullable PositionReference findPositionById(Long id);
+
+  List<UserReference> findAllEnabledUsers();
 }

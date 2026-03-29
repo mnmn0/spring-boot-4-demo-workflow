@@ -19,11 +19,11 @@
       </div>
 
       <div class="card" style="padding: 1.5rem;">
-        <form th:action="@{/applications/{id}/save-draft(id=${application.id()})}" method="post" id="draftForm">
+        <form th:action="@{/applications/{id}/save-draft(id=${currentApplication.id()})}" method="post" id="draftForm">
           <div class="form-group">
             <label for="title">タイトル <span class="form-required">*</span></label>
             <input type="text" id="title" name="title" class="form-control"
-                   th:value="${application.title()}" required maxlength="255">
+                   th:value="${currentApplication.title()}" required maxlength="255">
           </div>
 
           <div th:each="field : ${formFields}" class="form-group">
@@ -77,10 +77,10 @@
 
           <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
             <a th:href="@{/applications}" class="btn btn-secondary">戻る</a>
-            <th:block th:if="${application.status().name() == 'SENT_BACK'}">
+            <th:block th:if="${currentApplication.status().name() == 'SENT_BACK'}">
               <button type="button" class="btn btn-primary" onclick="resubmitApplication()">再申請</button>
             </th:block>
-            <th:block th:unless="${application.status().name() == 'SENT_BACK'}">
+            <th:block th:unless="${currentApplication.status().name() == 'SENT_BACK'}">
               <button type="submit" class="btn btn-ghost">下書き保存</button>
               <button type="button" class="btn btn-primary" onclick="submitApplication()">提出</button>
             </th:block>
@@ -88,10 +88,10 @@
         </form>
 
         <!-- Submit form (separate to avoid form value re-submission) -->
-        <form th:action="@{/applications/{id}/submit(id=${application.id()})}" method="post" id="submitForm" style="display: none;"></form>
+        <form th:action="@{/applications/{id}/submit(id=${currentApplication.id()})}" method="post" id="submitForm" style="display: none;"></form>
 
         <!-- Resubmit form (copies field values from draft form) -->
-        <form th:action="@{/applications/{id}/resubmit(id=${application.id()})}" method="post" id="resubmitForm" style="display: none;"></form>
+        <form th:action="@{/applications/{id}/resubmit(id=${currentApplication.id()})}" method="post" id="resubmitForm" style="display: none;"></form>
       </div>
     </div>
   </main>

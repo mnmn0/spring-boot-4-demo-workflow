@@ -11,6 +11,15 @@ record CreateFormFieldCommand(
     @NotBlank @Size(max = 255) String fieldName,
     @NotBlank @Size(max = 255) String label,
     @NotNull FieldType fieldType,
-    boolean required,
+    @Nullable Boolean required,
     @Nullable @Size(max = 5000) String optionsJson,
-    boolean usedForCondition) {}
+    @Nullable Boolean usedForCondition) {
+
+  boolean isRequired() {
+    return Boolean.TRUE.equals(required);
+  }
+
+  boolean isUsedForCondition() {
+    return Boolean.TRUE.equals(usedForCondition);
+  }
+}

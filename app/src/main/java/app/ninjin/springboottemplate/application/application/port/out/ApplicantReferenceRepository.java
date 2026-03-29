@@ -60,6 +60,13 @@ public interface ApplicantReferenceRepository {
   Optional<PositionReference> findPositionById(Long positionId);
 
   /**
+   * 有効なユーザーの参照を全件返す（画面の選択肢表示用）。
+   *
+   * @return ユーザー参照のリスト
+   */
+  List<UserReference> findAllEnabledUsers();
+
+  /**
    * ユーザー参照レコード。
    *
    * @param id ユーザー ID
