@@ -42,4 +42,9 @@ class MyBatisApplicantReferenceRepository implements ApplicantReferenceRepositor
   public Optional<PositionReference> findPositionById(Long positionId) {
     return Optional.ofNullable(mapper.findPositionById(positionId));
   }
+
+  @Override
+  public List<UserReference> findAllEnabledUsers() {
+    return mapper.findAllEnabledUsers();
+  }
 }

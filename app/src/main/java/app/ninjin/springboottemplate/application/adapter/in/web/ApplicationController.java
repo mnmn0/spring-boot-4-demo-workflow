@@ -141,7 +141,7 @@ class ApplicationController {
                 }
               });
 
-      model.addAttribute("application", detail.application());
+      model.addAttribute("currentApplication", detail.application());
       model.addAttribute("applicationTypeName", detail.applicationTypeName());
       model.addAttribute("formFields", fields);
       model.addAttribute("formValues", formValueMap);

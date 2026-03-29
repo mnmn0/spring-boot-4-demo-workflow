@@ -41,9 +41,13 @@ class ProxyApprovalController {
   String list(Model model) {
     Long userId = resolveCurrentUserId();
     List<ProxyApproval> proxyApprovals = proxyApprovalUseCase.findByOriginalUserId(userId);
+    List<ApplicantReferenceRepository.UserReference> allUsers =
+        applicantReferenceRepository.findAllEnabledUsers();
 
     model.addAttribute("proxyApprovals", proxyApprovals);
-    model.addAttribute("userNames", buildUserNameMap(proxyApprovals));
+    model.addAttribute("userNames", buildUserNameMap(proxyApprovals, allUsers));
+    model.addAttribute("currentUserId", userId);
+    model.addAttribute("users", allUsers);
     model.addAttribute("activeMenu", "proxyApprovals");
     return "proxy-approvals/list";
   }
@@ -131,15 +135,23 @@ class ProxyApprovalController {
     return auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
   }
 
-  private Map<Long, String> buildUserNameMap(List<ProxyApproval> proxyApprovals) {
+  private Map<Long, String> buildUserNameMap(
+      List<ProxyApproval> proxyApprovals,
+      List<ApplicantReferenceRepository.UserReference> allUsers) {
+    Map<Long, String> userIdToName = new HashMap<>();
+    for (ApplicantReferenceRepository.UserReference user : allUsers) {
+      userIdToName.put(user.id(), user.name());
+    }
     Map<Long, String> nameMap = new HashMap<>();
     for (ProxyApproval pa : proxyApprovals) {
-      applicantReferenceRepository
-          .findUserNameById(pa.originalUserId())
-          .ifPresent(name -> nameMap.put(pa.originalUserId(), name));
-      applicantReferenceRepository
-          .findUserNameById(pa.proxyUserId())
-          .ifPresent(name -> nameMap.put(pa.proxyUserId(), name));
+      String originalName = userIdToName.get(pa.originalUserId());
+      if (originalName != null) {
+        nameMap.put(pa.originalUserId(), originalName);
+      }
+      String proxyName = userIdToName.get(pa.proxyUserId());
+      if (proxyName != null) {
+        nameMap.put(pa.proxyUserId(), proxyName);
+      }
     }
     return nameMap;
   }
