@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.master.adapter.out.persistence.UserReferenceMapper">
+
+  <select id="existsById" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM users WHERE id = #{id} AND enabled = TRUE)
+  </select>
+
+  <select id="findNameById" resultType="java.lang.String">
+    SELECT name FROM users WHERE id = #{id} AND enabled = TRUE
+  </select>
+
+  <select id="findAllEnabled" resultType="app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository$UserReference">
+    SELECT id, name FROM users WHERE enabled = TRUE ORDER BY name
+  </select>
+
+</mapper>
