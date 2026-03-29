@@ -21,4 +21,29 @@ interface ApprovalRouteMapper {
   @Nullable ApprovalRouteRow findRouteByApplicationId(Long applicationId);
 
   List<ApprovalStepRow> findStepsByRouteId(Long approvalRouteId);
+
+  int updateStepStatus(@Param("stepId") Long stepId, @Param("status") String status);
+
+  int updateStepsStatusBetween(
+      @Param("routeId") Long routeId,
+      @Param("fromStepOrder") int fromStepOrder,
+      @Param("toStepOrder") int toStepOrder,
+      @Param("status") String status);
+
+  @Nullable ApprovalStepRow findCurrentStepByRouteId(@Param("routeId") Long routeId);
+
+  @Nullable ApprovalStepRow findStepByRouteIdAndOrder(
+      @Param("routeId") Long routeId, @Param("stepOrder") int stepOrder);
+
+  @Nullable ApprovalStepRow findNextWaitingStep(
+      @Param("routeId") Long routeId, @Param("afterStepOrder") int afterStepOrder);
+
+  List<PendingApprovalSummaryRow> findPendingApprovals(
+      @Param("assigneeIds") List<Long> assigneeIds,
+      @Param("approvalType") String approvalType,
+      @Param("offset") int offset,
+      @Param("limit") int limit);
+
+  long countPendingApprovals(
+      @Param("assigneeIds") List<Long> assigneeIds, @Param("approvalType") String approvalType);
 }

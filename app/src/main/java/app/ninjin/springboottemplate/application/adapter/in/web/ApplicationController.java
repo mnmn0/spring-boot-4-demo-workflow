@@ -122,7 +122,8 @@ class ApplicationController {
       if (!detail.application().applicantId().equals(applicantId)) {
         return "redirect:/applications";
       }
-      if (detail.application().status() != ApplicationStatus.DRAFT) {
+      if (detail.application().status() != ApplicationStatus.DRAFT
+          && detail.application().status() != ApplicationStatus.SENT_BACK) {
         return "redirect:/applications/" + id;
       }
 
@@ -203,14 +204,37 @@ class ApplicationController {
   @GetMapping("/{id}")
   String detail(@PathVariable Long id, Model model) {
     try {
-      Long applicantId = resolveCurrentUserId();
+      Long currentUserId = resolveCurrentUserId();
       ApplicationDetail detail = applicationUseCase.findDetailById(id);
 
-      if (!detail.application().applicantId().equals(applicantId)) {
-        return "redirect:/applications";
+      boolean canApprove = false;
+      boolean canResubmit = false;
+      String currentStepType = null;
+      int currentStepOrder = -1;
+
+      if (detail.application().status() == ApplicationStatus.IN_PROGRESS) {
+        for (var step : detail.approvalSteps()) {
+          if (step.status()
+                  == app.ninjin.springboottemplate.application.domain.ApprovalStepStatus.CURRENT
+              && step.assigneeId().equals(currentUserId)) {
+            canApprove = true;
+            currentStepType = step.approvalType().name();
+            currentStepOrder = step.stepOrder();
+            break;
+          }
+        }
+      }
+
+      if (detail.application().status() == ApplicationStatus.SENT_BACK
+          && detail.application().applicantId().equals(currentUserId)) {
+        canResubmit = true;
       }
 
       model.addAttribute("detail", detail);
+      model.addAttribute("canApprove", canApprove);
+      model.addAttribute("canResubmit", canResubmit);
+      model.addAttribute("currentStepType", currentStepType);
+      model.addAttribute("currentStepOrder", currentStepOrder);
       model.addAttribute("activeMenu", "applications");
       return "applications/detail";
     } catch (ApplicationNotFoundException e) {

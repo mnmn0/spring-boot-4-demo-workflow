@@ -77,13 +77,21 @@
 
           <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
             <a th:href="@{/applications}" class="btn btn-secondary">戻る</a>
-            <button type="submit" class="btn btn-ghost">下書き保存</button>
-            <button type="button" class="btn btn-primary" onclick="submitApplication()">提出</button>
+            <th:block th:if="${application.status().name() == 'SENT_BACK'}">
+              <button type="button" class="btn btn-primary" onclick="resubmitApplication()">再申請</button>
+            </th:block>
+            <th:block th:unless="${application.status().name() == 'SENT_BACK'}">
+              <button type="submit" class="btn btn-ghost">下書き保存</button>
+              <button type="button" class="btn btn-primary" onclick="submitApplication()">提出</button>
+            </th:block>
           </div>
         </form>
 
         <!-- Submit form (separate to avoid form value re-submission) -->
         <form th:action="@{/applications/{id}/submit(id=${application.id()})}" method="post" id="submitForm" style="display: none;"></form>
+
+        <!-- Resubmit form (copies field values from draft form) -->
+        <form th:action="@{/applications/{id}/resubmit(id=${application.id()})}" method="post" id="resubmitForm" style="display: none;"></form>
       </div>
     </div>
   </main>
@@ -92,8 +100,33 @@
 <script>
 function submitApplication() {
   if (confirm('この申請を提出しますか？提出後は編集できません。')) {
-    // First save draft, then submit
     document.getElementById('submitForm').submit();
+  }
+}
+
+function resubmitApplication() {
+  if (confirm('この申請を再申請しますか？')) {
+    const draftForm = document.getElementById('draftForm');
+    const resubmitForm = document.getElementById('resubmitForm');
+    const formData = new FormData(draftForm);
+    resubmitForm.innerHTML = '';
+    // Copy CSRF token
+    const csrfParam = document.querySelector('meta[name="_csrf_parameter"]').content;
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = csrfParam;
+    csrfInput.value = csrfToken;
+    resubmitForm.appendChild(csrfInput);
+    // Copy all form values
+    for (const [key, value] of formData.entries()) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      resubmitForm.appendChild(input);
+    }
+    resubmitForm.submit();
   }
 }
 

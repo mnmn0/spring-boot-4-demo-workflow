@@ -97,6 +97,74 @@
         </div>
       </div>
 
+      <!-- Approval Actions (shown when current user is the assignee of the CURRENT step) -->
+      <div th:if="${canApprove}" class="card" style="margin-top: 1rem;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
+          <h3 style="margin: 0; font-size: 1rem;" th:text="${currentStepType == 'CIRCULATION'} ? '回覧確認' : '承認操作'">承認操作</h3>
+        </div>
+        <div style="padding: 1.5rem;">
+          <!-- Circulation confirm -->
+          <div th:if="${currentStepType == 'CIRCULATION'}">
+            <form th:action="@{/applications/{id}/circulate(id=${detail.application().id()})}" method="post">
+              <button type="submit" class="btn btn-primary">確認済みにする</button>
+            </form>
+          </div>
+
+          <!-- Approve / Reject / Send-back -->
+          <div th:unless="${currentStepType == 'CIRCULATION'}">
+            <!-- Approve -->
+            <form th:action="@{/applications/{id}/approve(id=${detail.application().id()})}" method="post" style="margin-bottom: 1rem;">
+              <div style="margin-bottom: 0.5rem;">
+                <label class="form-label">コメント（任意）</label>
+                <textarea name="comment" class="form-input" rows="2" placeholder="承認コメントを入力"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">承認</button>
+            </form>
+
+            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gray-200);">
+
+            <!-- Reject -->
+            <form th:action="@{/applications/{id}/reject(id=${detail.application().id()})}" method="post" style="margin-bottom: 1rem;">
+              <div style="margin-bottom: 0.5rem;">
+                <label class="form-label">却下理由（必須）</label>
+                <textarea name="comment" class="form-input" rows="2" placeholder="却下理由を入力" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-danger" onclick="return confirm('却下してもよろしいですか？');">却下</button>
+            </form>
+
+            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gray-200);">
+
+            <!-- Send-back -->
+            <form th:action="@{/applications/{id}/send-back(id=${detail.application().id()})}" method="post">
+              <div style="margin-bottom: 0.5rem;">
+                <label class="form-label">差し戻し先</label>
+                <select name="sendBackToStepOrder" class="form-input" required>
+                  <option value="-1">申請者に差し戻す</option>
+                  <option th:each="step : ${detail.approvalSteps()}"
+                          th:if="${step.stepOrder() < currentStepOrder}"
+                          th:value="${step.stepOrder()}"
+                          th:text="'ステップ ' + ${step.stepOrder() + 1} + ': ' + ${detail.stepAssigneeNames().get(step.id())}">
+                  </option>
+                </select>
+              </div>
+              <div style="margin-bottom: 0.5rem;">
+                <label class="form-label">差し戻し理由（必須）</label>
+                <textarea name="comment" class="form-input" rows="2" placeholder="差し戻し理由を入力" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-warning" onclick="return confirm('差し戻してもよろしいですか？');">差し戻し</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resubmit button (shown when application is SENT_BACK and current user is the applicant) -->
+      <div th:if="${canResubmit}" class="card" style="margin-top: 1rem;">
+        <div style="padding: 1rem 1.5rem;">
+          <p style="margin: 0 0 0.5rem 0; color: var(--gray-500);">この申請は差し戻されました。修正して再申請できます。</p>
+          <a th:href="@{/applications/{id}/edit(id=${detail.application().id()})}" class="btn btn-primary">修正して再申請</a>
+        </div>
+      </div>
+
       <div style="margin-top: 1rem;">
         <a th:href="@{/applications}" class="btn btn-secondary">一覧に戻る</a>
       </div>
