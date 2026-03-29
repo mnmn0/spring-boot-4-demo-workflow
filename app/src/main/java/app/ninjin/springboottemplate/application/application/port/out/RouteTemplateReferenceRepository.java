@@ -10,8 +10,20 @@ import org.jspecify.annotations.Nullable;
  */
 public interface RouteTemplateReferenceRepository {
 
+  /**
+   * 指定された申請種別のルートテンプレート ID を取得する。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @return ルートテンプレート ID（存在しない場合は空）
+   */
   Optional<Long> findRouteTemplateIdByApplicationTypeId(Long applicationTypeId);
 
+  /**
+   * 指定されたルートテンプレートのステップ一覧を取得する（step_order 昇順）。
+   *
+   * @param routeTemplateId ルートテンプレート ID
+   * @return ステップ参照のリスト
+   */
   List<RouteTemplateStepReference> findStepsByRouteTemplateId(Long routeTemplateId);
 
   /**

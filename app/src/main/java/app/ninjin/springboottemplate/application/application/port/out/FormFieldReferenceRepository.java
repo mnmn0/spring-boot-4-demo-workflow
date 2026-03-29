@@ -6,6 +6,12 @@ import org.jspecify.annotations.Nullable;
 /** フォームフィールド定義参照のための出力ポート。application モジュールが form_field_definitions テーブルを疎結合で参照するために使用する。 */
 public interface FormFieldReferenceRepository {
 
+  /**
+   * 指定された申請種別のフォームフィールド定義を取得する（論理削除済みを除く）。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @return フォームフィールド定義参照のリスト（field_order 昇順）
+   */
   List<FormFieldReference> findByApplicationTypeId(Long applicationTypeId);
 
   /**

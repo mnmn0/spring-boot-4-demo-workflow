@@ -11,16 +11,52 @@ import org.jspecify.annotations.Nullable;
  */
 public interface ApplicantReferenceRepository {
 
+  /**
+   * メールアドレスからユーザー ID を取得する（有効なユーザーのみ）。
+   *
+   * @param email メールアドレス
+   * @return ユーザー ID（存在しない場合は空）
+   */
   Optional<Long> findUserIdByEmail(String email);
 
+  /**
+   * 指定された ID のユーザー参照を取得する（有効なユーザーのみ）。
+   *
+   * @param userId ユーザー ID
+   * @return ユーザー参照（存在しない場合は空）
+   */
   Optional<UserReference> findUserById(Long userId);
 
+  /**
+   * 指定された ID のユーザー名を取得する。
+   *
+   * @param userId ユーザー ID
+   * @return ユーザー名（存在しない場合は空）
+   */
   Optional<String> findUserNameById(Long userId);
 
+  /**
+   * 指定された部署に所属するユーザー一覧を取得する（有効なユーザーのみ）。
+   *
+   * @param departmentId 部署 ID
+   * @return ユーザー参照のリスト
+   */
   List<UserReference> findUsersByDepartmentId(Long departmentId);
 
+  /**
+   * 指定された ID の部署参照を取得する。
+   *
+   * @param departmentId 部署 ID
+   * @return 部署参照（存在しない場合は空）
+   */
   Optional<DepartmentReference> findDepartmentById(Long departmentId);
 
+  /**
+   * 指定された ID の役職参照を取得する。
+   *
+   * @param positionId 役職 ID
+   * @return 役職参照（存在しない場合は空）
+   */
   Optional<PositionReference> findPositionById(Long positionId);
 
   /**
