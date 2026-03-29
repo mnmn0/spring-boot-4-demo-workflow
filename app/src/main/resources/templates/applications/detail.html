@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('申請詳細')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+  <main class="main">
+    <header th:replace="~{fragments/layout :: topbar('申請詳細')}"></header>
+
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 th:text="${detail.application().title()}">申請タイトル</h2>
+          <p>
+            <span th:text="'申請種別: ' + ${detail.applicationTypeName()}">種別</span>
+            <span style="margin-left: 1rem;" th:text="'申請者: ' + ${detail.applicantName()}">申請者</span>
+          </p>
+        </div>
+        <div class="page-header-actions">
+          <span th:switch="${detail.application().status().name()}">
+            <span th:case="'DRAFT'" class="badge badge-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">下書き</span>
+            <span th:case="'IN_PROGRESS'" class="badge badge-warning" style="font-size: 0.875rem; padding: 0.5rem 1rem;">承認待ち</span>
+            <span th:case="'APPROVED'" class="badge badge-success" style="font-size: 0.875rem; padding: 0.5rem 1rem;">承認済み</span>
+            <span th:case="'REJECTED'" class="badge badge-danger" style="font-size: 0.875rem; padding: 0.5rem 1rem;">却下</span>
+            <span th:case="'SENT_BACK'" class="badge badge-warning" style="font-size: 0.875rem; padding: 0.5rem 1rem;">差し戻し</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Form Values -->
+      <div class="card" style="margin-bottom: 1rem;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
+          <h3 style="margin: 0; font-size: 1rem;">入力内容</h3>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 200px;">項目</th>
+                <th>値</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="fv : ${detail.formValues()}">
+                <td class="font-medium" th:text="${fv.label()}">ラベル</td>
+                <td th:text="${fv.value() != null ? fv.value() : '（未入力）'}">値</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(detail.formValues())}">
+                <td colspan="2" style="text-align: center; color: var(--gray-400); padding: 1rem;">
+                  入力項目がありません。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Approval Route -->
+      <div th:if="${detail.approvalRoute() != null}" class="card">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
+          <h3 style="margin: 0; font-size: 1rem;">承認ルート</h3>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 60px;">順序</th>
+                <th>担当者</th>
+                <th>タイプ</th>
+                <th>ステータス</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="step : ${detail.approvalSteps()}">
+                <td th:text="${step.stepOrder() + 1}">1</td>
+                <td th:text="${detail.stepAssigneeNames().get(step.id())}">担当者名</td>
+                <td>
+                  <span th:if="${step.approvalType().name() == 'APPROVE'}">承認</span>
+                  <span th:if="${step.approvalType().name() == 'CIRCULATION'}">回覧</span>
+                </td>
+                <td>
+                  <span th:switch="${step.status().name()}">
+                    <span th:case="'WAITING'" class="badge badge-secondary">待機中</span>
+                    <span th:case="'CURRENT'" class="badge badge-warning">対応中</span>
+                    <span th:case="'APPROVED'" class="badge badge-success">承認済み</span>
+                    <span th:case="'REJECTED'" class="badge badge-danger">却下</span>
+                    <span th:case="'SENT_BACK'" class="badge badge-warning">差し戻し</span>
+                    <span th:case="'SKIPPED'" class="badge badge-secondary">スキップ</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <a th:href="@{/applications}" class="btn btn-secondary">一覧に戻る</a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
