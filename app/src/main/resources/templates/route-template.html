@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ルートテンプレート管理')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">
+          <a th:href="@{/}">ダッシュボード</a>
+          <span class="breadcrumb-separator">/</span>
+          <a th:href="@{/application-types}">申請種別管理</a>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-current" th:text="${applicationType.name()} + ' のルートテンプレート'">ルートテンプレート</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-icon-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2 th:text="${applicationType.name()} + ' のルートテンプレート'">ルートテンプレート管理</h2>
+          <p>承認ルートのステップを定義します。ドラッグ＆ドロップで並び替えができます。</p>
+        </div>
+        <div class="page-header-actions">
+          <a th:href="@{/application-types}" class="btn btn-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            戻る
+          </a>
+          <button th:if="${routeTemplate != null}" class="btn btn-primary" onclick="openAdd()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            ステップを追加
+          </button>
+        </div>
+      </div>
+
+      <!-- Template not created yet -->
+      <div th:if="${routeTemplate == null}" class="card" style="text-align: center; padding: 3rem;">
+        <p style="color: var(--gray-400); margin-bottom: 1.5rem;">ルートテンプレートが作成されていません。</p>
+        <form th:action="@{/application-types/{id}/route-template(id=${applicationType.id()})}" method="post">
+          <button type="submit" class="btn btn-primary">ルートテンプレートを作成</button>
+        </form>
+      </div>
+
+      <!-- Template exists: show steps -->
+      <div th:if="${routeTemplate != null}" class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px;"></th>
+                <th>順番</th>
+                <th>ステップ種別</th>
+                <th>承認タイプ</th>
+                <th>担当者/役職</th>
+                <th>条件分岐</th>
+                <th style="width: 120px;">アクション</th>
+              </tr>
+            </thead>
+            <tbody id="sortableBody">
+              <tr th:each="step, iterStat : ${steps}" th:data-id="${step.id()}" class="sortable-row">
+                <td class="drag-handle" style="cursor: grab; text-align: center; color: var(--gray-400);">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+                </td>
+                <td th:text="${iterStat.index + 1}">1</td>
+                <td>
+                  <span class="badge badge-info" th:text="${step.stepType()}">APPLICANT_MANAGER</span>
+                </td>
+                <td>
+                  <span th:if="${step.approvalType().name() == 'APPROVE'}" class="badge badge-success">承認</span>
+                  <span th:if="${step.approvalType().name() == 'CIRCULATION'}" class="badge badge-warning">回覧</span>
+                </td>
+                <td>
+                  <span th:if="${step.stepType().name() == 'SPECIFIC_USER' and step.assigneeUserId() != null}"
+                        th:text="${userNameMap.containsKey(step.assigneeUserId()) ? userNameMap.get(step.assigneeUserId()) : 'ID:' + step.assigneeUserId()}">ユーザー名</span>
+                  <span th:if="${step.stepType().name() == 'SPECIFIC_ROLE' and step.assigneePositionId() != null}"
+                        th:text="${positionNameMap.containsKey(step.assigneePositionId()) ? positionNameMap.get(step.assigneePositionId()) : 'ID:' + step.assigneePositionId()}">役職名</span>
+                  <span th:if="${step.stepType().name() != 'SPECIFIC_USER' and step.stepType().name() != 'SPECIFIC_ROLE'}" class="text-sm text-muted">-</span>
+                </td>
+                <td>
+                  <span th:if="${step.condition() != null}" class="badge badge-info"
+                        th:text="${step.condition().fieldName() + ' ' + step.condition().operator() + ' ' + step.condition().value()}">条件</span>
+                  <span th:if="${step.condition() == null}" class="text-sm text-muted">常に実行</span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn btn-ghost btn-icon btn-sm edit-btn" title="編集"
+                            th:data-id="${step.id()}"
+                            th:data-step-type="${step.stepType()}"
+                            th:data-approval-type="${step.approvalType()}"
+                            th:data-assignee-user-id="${step.assigneeUserId()}"
+                            th:data-assignee-position-id="${step.assigneePositionId()}"
+                            th:data-condition-json="${conditionJsonMap.containsKey(step.id()) ? conditionJsonMap.get(step.id()) : ''}"
+                            onclick="openEdit(this.dataset)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    </button>
+                    <form th:action="@{/application-types/{appTypeId}/route-template/steps/{stepId}/delete(appTypeId=${applicationType.id()}, stepId=${step.id()})}" method="post" style="display:inline;">
+                      <button type="submit" class="btn btn-ghost btn-icon btn-sm" title="削除" style="color: var(--danger);"
+                              onclick="return confirm('このステップを削除してもよろしいですか？')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(steps)}">
+                <td colspan="7" style="text-align: center; color: var(--gray-400); padding: 2rem;">
+                  ステップが登録されていません。「ステップを追加」ボタンから登録してください。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Step Modal -->
+<div id="stepModal" class="modal-overlay" style="display: none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="stepModalTitle">ステップを追加</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="stepForm" th:data-base-url="@{/application-types/{id}/route-template/steps(id=${applicationType.id()})}" method="post">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="stepType">ステップ種別 <span class="form-required">*</span></label>
+          <select id="stepType" name="stepType" class="form-control" required onchange="toggleAssignee()">
+            <option th:each="st : ${stepTypes}" th:value="${st}" th:text="${st}"></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="approvalType">承認タイプ <span class="form-required">*</span></label>
+          <select id="approvalType" name="approvalType" class="form-control" required>
+            <option th:each="at : ${approvalTypes}" th:value="${at}" th:text="${at}"></option>
+          </select>
+        </div>
+        <div id="userGroup" class="form-group" style="display: none;">
+          <label for="assigneeUserId">担当ユーザー <span class="form-required">*</span></label>
+          <select id="assigneeUserId" name="assigneeUserId" class="form-control">
+            <option value="">（選択してください）</option>
+            <option th:each="u : ${users}" th:value="${u.id()}" th:text="${u.name()}"></option>
+          </select>
+        </div>
+        <div id="positionGroup" class="form-group" style="display: none;">
+          <label for="assigneePositionId">担当役職 <span class="form-required">*</span></label>
+          <select id="assigneePositionId" name="assigneePositionId" class="form-control">
+            <option value="">（選択してください）</option>
+            <option th:each="p : ${positions}" th:value="${p.id()}" th:text="${p.name()}"></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="conditionJson">条件分岐（JSON）</label>
+          <textarea id="conditionJson" name="conditionJson" class="form-control" rows="3"
+                    placeholder='{"fieldName": "amount", "operator": ">=", "value": "100000"}'></textarea>
+          <small class="form-help">
+            空の場合は常に実行されます。対応演算子: ==, !=, &gt;, &gt;=, &lt;, &lt;=
+          </small>
+          <div th:if="${!#lists.isEmpty(conditionFields)}" style="margin-top: 0.5rem;">
+            <small class="form-help">条件に使用可能なフィールド:
+              <span th:each="cf, stat : ${conditionFields}">
+                <code th:text="${cf.fieldName()}">fieldName</code><span th:unless="${stat.last}">, </span>
+              </span>
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script th:inline="javascript">
+const baseUrl = document.getElementById('stepForm') ? document.getElementById('stepForm').dataset.baseUrl : '';
+const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+function closeModal() {
+  document.getElementById('stepModal').style.display = 'none';
+}
+
+function toggleAssignee() {
+  const stepType = document.getElementById('stepType').value;
+  document.getElementById('userGroup').style.display = stepType === 'SPECIFIC_USER' ? 'block' : 'none';
+  document.getElementById('positionGroup').style.display = stepType === 'SPECIFIC_ROLE' ? 'block' : 'none';
+}
+
+function openAdd() {
+  document.getElementById('stepModalTitle').textContent = 'ステップを追加';
+  document.getElementById('stepType').value = 'APPLICANT_MANAGER';
+  document.getElementById('approvalType').value = 'APPROVE';
+  document.getElementById('assigneeUserId').value = '';
+  document.getElementById('assigneePositionId').value = '';
+  document.getElementById('conditionJson').value = '';
+  document.getElementById('stepForm').action = baseUrl;
+  toggleAssignee();
+  document.getElementById('stepModal').style.display = 'flex';
+}
+
+function openEdit(dataset) {
+  document.getElementById('stepModalTitle').textContent = 'ステップを編集';
+  document.getElementById('stepType').value = dataset.stepType;
+  document.getElementById('approvalType').value = dataset.approvalType;
+  document.getElementById('assigneeUserId').value = dataset.assigneeUserId || '';
+  document.getElementById('assigneePositionId').value = dataset.assigneePositionId || '';
+  document.getElementById('conditionJson').value = dataset.conditionJson || '';
+  document.getElementById('stepForm').action = baseUrl + '/' + dataset.id + '/edit';
+  toggleAssignee();
+  document.getElementById('stepModal').style.display = 'flex';
+}
+
+// Drag & Drop reorder
+const sortableBody = document.getElementById('sortableBody');
+if (sortableBody && sortableBody.children.length > 0 && sortableBody.querySelector('.sortable-row')) {
+  new Sortable(sortableBody, {
+    handle: '.drag-handle',
+    animation: 150,
+    ghostClass: 'sortable-ghost',
+    onEnd: function() {
+      const orderedIds = Array.from(sortableBody.querySelectorAll('.sortable-row'))
+        .map(function(row) { return parseInt(row.dataset.id); });
+      fetch(baseUrl + '/reorder', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [csrfHeader]: csrfToken
+        },
+        body: JSON.stringify({ orderedIds: orderedIds })
+      }).then(function(res) {
+        if (!res.ok) { location.reload(); }
+      }).catch(function() { location.reload(); });
+    }
+  });
+}
+</script>
+</body>
+</html>
