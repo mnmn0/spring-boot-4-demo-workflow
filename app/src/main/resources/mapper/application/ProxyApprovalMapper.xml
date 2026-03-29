@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.application.adapter.out.persistence.ProxyApprovalMapper">
+
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO proxy_approvals (original_user_id, proxy_user_id, start_date, end_date)
+    VALUES (#{originalUserId}, #{proxyUserId}, #{startDate}, #{endDate})
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE proxy_approvals
+    SET proxy_user_id = #{proxyUserId}, start_date = #{startDate}, end_date = #{endDate}, updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <delete id="delete">
+    DELETE FROM proxy_approvals WHERE id = #{id}
+  </delete>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ProxyApprovalRow">
+    SELECT id, original_user_id, proxy_user_id, start_date, end_date, created_at, updated_at
+    FROM proxy_approvals
+    WHERE id = #{id}
+  </select>
+
+  <select id="findByOriginalUserId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ProxyApprovalRow">
+    SELECT id, original_user_id, proxy_user_id, start_date, end_date, created_at, updated_at
+    FROM proxy_approvals
+    WHERE original_user_id = #{originalUserId}
+    ORDER BY start_date
+  </select>
+
+  <select id="findActiveByProxyUserId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ProxyApprovalRow">
+    SELECT id, original_user_id, proxy_user_id, start_date, end_date, created_at, updated_at
+    FROM proxy_approvals
+    WHERE proxy_user_id = #{proxyUserId}
+      AND start_date &lt;= #{date}
+      AND end_date &gt;= #{date}
+  </select>
+
+  <select id="existsOverlap" resultType="boolean">
+    SELECT EXISTS (
+      SELECT 1 FROM proxy_approvals
+      WHERE original_user_id = #{originalUserId}
+        AND id != COALESCE(#{excludeId}, -1)
+        AND NOT (end_date &lt; #{startDate} OR start_date &gt; #{endDate})
+    )
+  </select>
+
+  <select id="existsAsOriginalUser" resultType="boolean">
+    SELECT EXISTS (
+      SELECT 1 FROM proxy_approvals
+      WHERE original_user_id = #{proxyUserId}
+    )
+  </select>
+
+</mapper>

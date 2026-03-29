@@ -44,6 +44,61 @@ class MyBatisApprovalRouteRepository implements ApprovalRouteRepository {
     return mapper.findStepsByRouteId(approvalRouteId).stream().map(this::toStep).toList();
   }
 
+  @Override
+  public int updateStepStatus(Long stepId, ApprovalStepStatus status) {
+    return mapper.updateStepStatus(stepId, status.name());
+  }
+
+  @Override
+  public int updateStepsStatusBetween(
+      Long routeId,
+      int fromStepOrderInclusive,
+      int toStepOrderExclusive,
+      ApprovalStepStatus status) {
+    return mapper.updateStepsStatusBetween(
+        routeId, fromStepOrderInclusive, toStepOrderExclusive, status.name());
+  }
+
+  @Override
+  public Optional<ApprovalStep> findCurrentStepByRouteId(Long routeId) {
+    return Optional.ofNullable(mapper.findCurrentStepByRouteId(routeId)).map(this::toStep);
+  }
+
+  @Override
+  public Optional<ApprovalStep> findStepByRouteIdAndOrder(Long routeId, int stepOrder) {
+    return Optional.ofNullable(mapper.findStepByRouteIdAndOrder(routeId, stepOrder))
+        .map(this::toStep);
+  }
+
+  @Override
+  public Optional<ApprovalStep> findNextWaitingStep(Long routeId, int afterStepOrder) {
+    return Optional.ofNullable(mapper.findNextWaitingStep(routeId, afterStepOrder))
+        .map(this::toStep);
+  }
+
+  @Override
+  public List<PendingApprovalRow> findPendingApprovals(
+      List<Long> assigneeIds, ApprovalStepType approvalType, int offset, int limit) {
+    return mapper.findPendingApprovals(assigneeIds, approvalType.name(), offset, limit).stream()
+        .map(
+            row ->
+                new PendingApprovalRow(
+                    row.stepId(),
+                    row.applicationId(),
+                    row.title(),
+                    row.applicationTypeName(),
+                    row.applicantName(),
+                    row.stepOrder(),
+                    row.assigneeId(),
+                    row.createdAt()))
+        .toList();
+  }
+
+  @Override
+  public long countPendingApprovals(List<Long> assigneeIds, ApprovalStepType approvalType) {
+    return mapper.countPendingApprovals(assigneeIds, approvalType.name());
+  }
+
   private ApprovalStep toStep(ApprovalStepRow row) {
     return new ApprovalStep(
         row.id(),

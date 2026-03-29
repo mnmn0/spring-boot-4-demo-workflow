@@ -1,0 +1,101 @@
+package app.ninjin.springboottemplate.application.application;
+
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.out.ProxyApprovalRepository;
+import app.ninjin.springboottemplate.application.domain.CircularProxyException;
+import app.ninjin.springboottemplate.application.domain.ProxyApproval;
+import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
+import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
+import app.ninjin.springboottemplate.application.domain.SelfProxyException;
+import java.time.LocalDate;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** 代理承認設定に関するユースケースを実装するアプリケーションサービス。 */
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class ProxyApprovalService implements ProxyApprovalUseCase {
+
+  private final ProxyApprovalRepository proxyApprovalRepository;
+
+  @Override
+  public ProxyApproval create(
+      Long originalUserId, Long proxyUserId, LocalDate startDate, LocalDate endDate) {
+    validateProxy(originalUserId, proxyUserId, startDate, endDate, null);
+
+    Long id = proxyApprovalRepository.insert(originalUserId, proxyUserId, startDate, endDate);
+    return proxyApprovalRepository
+        .findById(id)
+        .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+  }
+
+  @Override
+  public void update(
+      Long id,
+      Long proxyUserId,
+      LocalDate startDate,
+      LocalDate endDate,
+      Long requesterId,
+      boolean isAdmin) {
+    ProxyApproval existing =
+        proxyApprovalRepository
+            .findById(id)
+            .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+    assertAuthorized(existing, requesterId, isAdmin);
+
+    validateProxy(existing.originalUserId(), proxyUserId, startDate, endDate, id);
+    proxyApprovalRepository.update(id, proxyUserId, startDate, endDate);
+  }
+
+  @Override
+  public void delete(Long id, Long requesterId, boolean isAdmin) {
+    ProxyApproval existing =
+        proxyApprovalRepository
+            .findById(id)
+            .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+    assertAuthorized(existing, requesterId, isAdmin);
+
+    proxyApprovalRepository.delete(id);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<ProxyApproval> findByOriginalUserId(Long originalUserId) {
+    return proxyApprovalRepository.findByOriginalUserId(originalUserId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public ProxyApproval findById(Long id) {
+    return proxyApprovalRepository
+        .findById(id)
+        .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+  }
+
+  private void validateProxy(
+      Long originalUserId,
+      Long proxyUserId,
+      LocalDate startDate,
+      LocalDate endDate,
+      @Nullable Long excludeId) {
+    if (originalUserId.equals(proxyUserId)) {
+      throw new SelfProxyException();
+    }
+    if (proxyApprovalRepository.existsOverlap(originalUserId, startDate, endDate, excludeId)) {
+      throw new ProxyApprovalOverlapException();
+    }
+    if (proxyApprovalRepository.existsAsOriginalUser(proxyUserId)) {
+      throw new CircularProxyException();
+    }
+  }
+
+  private void assertAuthorized(ProxyApproval proxyApproval, Long requesterId, boolean isAdmin) {
+    if (!isAdmin && !proxyApproval.originalUserId().equals(requesterId)) {
+      throw new IllegalArgumentException("この代理承認設定を操作する権限がありません");
+    }
+  }
+}
