@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.master.adapter.out.persistence.FormFieldDefinitionMapper">
+
+  <select id="findByApplicationTypeId" resultType="app.ninjin.springboottemplate.master.adapter.out.persistence.FormFieldDefinitionRow">
+    SELECT id, application_type_id, field_order, field_name, label, field_type,
+           required, options::TEXT, used_for_condition, deleted, created_at, updated_at
+    FROM form_field_definitions
+    WHERE application_type_id = #{applicationTypeId} AND deleted = FALSE
+    ORDER BY field_order
+  </select>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.master.adapter.out.persistence.FormFieldDefinitionRow">
+    SELECT id, application_type_id, field_order, field_name, label, field_type,
+           required, options::TEXT, used_for_condition, deleted, created_at, updated_at
+    FROM form_field_definitions
+    WHERE id = #{id} AND deleted = FALSE
+  </select>
+
+  <select id="existsByApplicationTypeIdAndFieldName" resultType="boolean">
+    SELECT EXISTS (
+      SELECT 1 FROM form_field_definitions
+      WHERE application_type_id = #{applicationTypeId} AND field_name = #{fieldName} AND deleted = FALSE
+    )
+  </select>
+
+  <select id="existsByApplicationTypeIdAndFieldNameExcludingId" resultType="boolean">
+    SELECT EXISTS (
+      SELECT 1 FROM form_field_definitions
+      WHERE application_type_id = #{applicationTypeId} AND field_name = #{fieldName} AND id != #{id} AND deleted = FALSE
+    )
+  </select>
+
+  <!-- INSERT ... RETURNING を使うため select タグを利用（record にセッターがないため useGeneratedKeys は使えない） -->
+  <!-- field_order は既存の最大値 + 1 を SQL 側で計算し、並行挿入時の重複を防ぐ -->
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO form_field_definitions (application_type_id, field_order, field_name, label, field_type, required, options, used_for_condition)
+    SELECT #{applicationTypeId},
+           COALESCE(MAX(field_order), -1) + 1,
+           #{fieldName}, #{label}, #{fieldType}, #{required}, CAST(#{options} AS JSONB), #{usedForCondition}
+    FROM form_field_definitions
+    WHERE application_type_id = #{applicationTypeId} AND deleted = FALSE
+    RETURNING id
+  </select>
+
+  <update id="update">
+    UPDATE form_field_definitions
+    SET field_name = #{fieldName},
+        label = #{label},
+        field_type = #{fieldType},
+        required = #{required},
+        options = CAST(#{options} AS JSONB),
+        used_for_condition = #{usedForCondition},
+        updated_at = NOW()
+    WHERE id = #{id} AND deleted = FALSE
+  </update>
+
+  <update id="softDelete">
+    UPDATE form_field_definitions
+    SET deleted = TRUE,
+        updated_at = NOW()
+    WHERE id = #{id} AND deleted = FALSE
+  </update>
+
+  <update id="updateOrder">
+    UPDATE form_field_definitions
+    SET field_order = #{fieldOrder},
+        updated_at = NOW()
+    WHERE id = #{id} AND application_type_id = #{applicationTypeId} AND deleted = FALSE
+  </update>
+
+</mapper>
