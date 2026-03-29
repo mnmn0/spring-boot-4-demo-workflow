@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationMapper">
+
+  <select id="insert" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO applications (application_type_id, applicant_id, title)
+    VALUES (#{applicationTypeId}, #{applicantId}, #{title})
+    RETURNING id
+  </select>
+
+  <update id="updateTitleAndStatus">
+    UPDATE applications
+    SET title = #{title}, status = #{status}, updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE applications
+    SET status = #{status}, updated_at = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <select id="findById" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationRow">
+    SELECT id, application_type_id, applicant_id, title, status, created_at, updated_at
+    FROM applications
+    WHERE id = #{id}
+  </select>
+
+  <select id="findByApplicantId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationMapper$ApplicationSummaryRow">
+    SELECT a.id, a.title, at.name AS application_type_name, a.status, a.created_at
+    FROM applications a
+    JOIN application_types at ON a.application_type_id = at.id
+    WHERE a.applicant_id = #{applicantId}
+      AND a.status IN
+      <foreach item="s" collection="statuses" open="(" separator="," close=")">
+        #{s}
+      </foreach>
+    ORDER BY a.updated_at DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countByApplicantId" resultType="long">
+    SELECT COUNT(*)
+    FROM applications
+    WHERE applicant_id = #{applicantId}
+      AND status IN
+      <foreach item="s" collection="statuses" open="(" separator="," close=")">
+        #{s}
+      </foreach>
+  </select>
+
+  <insert id="upsertFormValue">
+    INSERT INTO application_form_values (application_id, form_field_definition_id, value)
+    VALUES (#{applicationId}, #{formFieldDefinitionId}, #{value})
+    ON CONFLICT (application_id, form_field_definition_id)
+    DO UPDATE SET value = EXCLUDED.value
+  </insert>
+
+  <select id="findFormValuesByApplicationId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationFormValueRow">
+    SELECT id, application_id, form_field_definition_id, value, created_at
+    FROM application_form_values
+    WHERE application_id = #{applicationId}
+    ORDER BY form_field_definition_id
+  </select>
+
+</mapper>
