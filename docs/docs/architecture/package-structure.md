@@ -51,21 +51,34 @@ app/src/main/java/app/ninjin/springboottemplate/
 │
 ├── application/     # ワークフロー実行モジュール (#10, #11, #12, #13)
 │   ├── package-info.java
-│   ├── Application.java
-│   ├── ApplicationFormValue.java
-│   ├── ApplicationMapper.java
-│   ├── ApplicationService.java
-│   ├── ApplicationController.java
-│   ├── ApprovalRoute.java
-│   ├── ApprovalStep.java
-│   ├── ApprovalAction.java
-│   ├── ApprovalMapper.java
-│   ├── ApprovalService.java
-│   ├── ApprovalController.java
-│   ├── ProxyApproval.java
-│   ├── ProxyApprovalMapper.java
-│   ├── ProxyApprovalService.java
-│   └── ProxyApprovalController.java
+│   ├── domain/
+│   │   ├── Application.java
+│   │   ├── ApplicationFormValue.java
+│   │   ├── ApprovalRoute.java
+│   │   ├── ApprovalStep.java
+│   │   └── ...（ドメイン例外含む）
+│   ├── application/
+│   │   ├── ApplicationCommandService.java  # 更新系ユースケース
+│   │   ├── ApplicationQueryService.java    # 参照系ユースケース
+│   │   ├── ApprovalService.java
+│   │   ├── ProxyApprovalService.java
+│   │   ├── RouteResolutionService.java
+│   │   ├── port/in/
+│   │   │   ├── ApplicationCommandUseCase.java
+│   │   │   ├── ApplicationQueryUseCase.java
+│   │   │   ├── ApprovalUseCase.java
+│   │   │   ├── ProxyApprovalUseCase.java
+│   │   │   └── FormValueDisplay.java
+│   │   └── port/out/
+│   │       ├── ApplicationRepository.java
+│   │       ├── ApprovalRouteRepository.java
+│   │       └── ...（参照リポジトリ含む）
+│   ├── adapter/in/web/
+│   │   ├── ApplicationController.java
+│   │   ├── ApprovalController.java
+│   │   └── ProxyApprovalController.java
+│   └── adapter/out/persistence/
+│       └── ...（MyBatis 実装）
 │
 └── notification/    # 通知モジュール (#14)
     ├── package-info.java

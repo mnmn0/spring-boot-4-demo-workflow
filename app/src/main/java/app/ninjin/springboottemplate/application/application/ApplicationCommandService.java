@@ -1,7 +1,6 @@
 package app.ninjin.springboottemplate.application.application;
 
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.FormValueDisplay;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
@@ -15,8 +14,6 @@ import app.ninjin.springboottemplate.application.domain.ApplicationFormValue;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
-import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
-import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import app.ninjin.springboottemplate.application.domain.ResolvedStep;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
@@ -26,17 +23,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 申請に関するユースケースを実装するアプリケーションサービス。 */
+/** 申請の更新系ユースケースを実装するアプリケーションサービス。 */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class ApplicationService implements ApplicationUseCase {
-
-  private static final int PAGE_SIZE = 20;
+public class ApplicationCommandService implements ApplicationCommandUseCase {
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
@@ -112,86 +106,6 @@ public class ApplicationService implements ApplicationUseCase {
     applicationRepository.updateStatus(applicationId, ApplicationStatus.IN_PROGRESS);
   }
 
-  @Override
-  @Transactional(readOnly = true)
-  public Application findById(Long id) {
-    return applicationRepository
-        .findById(id)
-        .orElseThrow(() -> new ApplicationNotFoundException(id));
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public ApplicationDetail findDetailById(Long applicationId) {
-    Application app =
-        applicationRepository
-            .findById(applicationId)
-            .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
-
-    String applicationTypeName =
-        applicationTypeReferenceRepository
-            .findById(app.applicationTypeId())
-            .map(t -> t.name())
-            .orElse("不明");
-
-    String applicantName =
-        applicantReferenceRepository.findUserNameById(app.applicantId()).orElse("不明");
-
-    List<FormValueDisplay> formValues =
-        buildFormValueDisplays(applicationId, app.applicationTypeId());
-
-    @Nullable ApprovalRoute approvalRoute =
-        approvalRouteRepository.findRouteByApplicationId(applicationId).orElse(null);
-
-    List<ApprovalStep> approvalSteps =
-        approvalRoute != null
-            ? approvalRouteRepository.findStepsByRouteId(approvalRoute.id())
-            : List.of();
-
-    Map<Long, String> stepAssigneeNames = new HashMap<>();
-    for (ApprovalStep step : approvalSteps) {
-      applicantReferenceRepository
-          .findUserNameById(step.assigneeId())
-          .ifPresent(name -> stepAssigneeNames.put(step.id(), name));
-    }
-
-    return new ApplicationDetail(
-        app,
-        applicationTypeName,
-        applicantName,
-        formValues,
-        approvalRoute,
-        approvalSteps,
-        stepAssigneeNames);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public ApplicationPage listByApplicant(
-      Long applicantId, Set<ApplicationStatus> statuses, int page) {
-    int safePage = Math.max(1, page);
-    int offset = (safePage - 1) * PAGE_SIZE;
-
-    List<ApplicationRepository.ApplicationSummaryRow> rows =
-        applicationRepository.findByApplicantId(applicantId, statuses, offset, PAGE_SIZE);
-    long totalCount = applicationRepository.countByApplicantId(applicantId, statuses);
-    int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
-
-    List<ApplicationSummary> items =
-        rows.stream()
-            .map(
-                r ->
-                    new ApplicationSummary(
-                        r.id(),
-                        r.title(),
-                        r.applicationTypeName(),
-                        ApplicationStatus.valueOf(r.status()),
-                        r.createdAt()))
-            .toList();
-
-    return new ApplicationPage(items, totalCount, safePage, Math.max(1, totalPages));
-  }
-
   private Application findOwnedApplication(Long applicationId, Long applicantId) {
     Application app =
         applicationRepository
@@ -242,26 +156,5 @@ public class ApplicationService implements ApplicationUseCase {
       }
     }
     return result;
-  }
-
-  private List<FormValueDisplay> buildFormValueDisplays(
-      Long applicationId, Long applicationTypeId) {
-    List<ApplicationFormValue> formValues =
-        applicationRepository.findFormValuesByApplicationId(applicationId);
-    List<FormFieldReference> fields =
-        formFieldReferenceRepository.findByApplicationTypeId(applicationTypeId);
-
-    Map<Long, ApplicationFormValue> valueMap =
-        formValues.stream()
-            .collect(Collectors.toMap(ApplicationFormValue::formFieldDefinitionId, v -> v));
-
-    return fields.stream()
-        .map(
-            field -> {
-              ApplicationFormValue fv = valueMap.get(field.id());
-              String value = fv != null ? fv.value() : null;
-              return new FormValueDisplay(field.id(), field.fieldName(), field.label(), value);
-            })
-        .toList();
   }
 }

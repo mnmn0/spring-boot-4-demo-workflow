@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-import app.ninjin.springboottemplate.application.application.ApplicationService;
+import app.ninjin.springboottemplate.application.application.ApplicationCommandService;
 import app.ninjin.springboottemplate.application.application.RouteResolutionService;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
@@ -30,7 +30,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -40,7 +39,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class ApplicationServiceTest {
+@DisplayName("申請コマンドサービス")
+class ApplicationCommandServiceTest {
 
   @Mock ApplicationRepository applicationRepository;
   @Mock ApprovalRouteRepository approvalRouteRepository;
@@ -50,7 +50,7 @@ class ApplicationServiceTest {
   @Mock ApplicantReferenceRepository applicantReferenceRepository;
   @Mock RouteResolutionService routeResolutionService;
 
-  @InjectMocks ApplicationService service;
+  @InjectMocks ApplicationCommandService service;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -184,28 +184,6 @@ class ApplicationServiceTest {
 
       assertThatThrownBy(() -> service.submit(99L, 100L))
           .isInstanceOf(ApplicationNotFoundException.class);
-    }
-  }
-
-  @Nested
-  @DisplayName("申請一覧")
-  class ListByApplicant {
-
-    @Test
-    @DisplayName("ページネーション付きで申請一覧を取得できること")
-    void returns_paginated_list() {
-      var statuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
-      var summaryRow =
-          new ApplicationRepository.ApplicationSummaryRow(1L, "テスト申請", "経費精算", "DRAFT", NOW);
-      given(applicationRepository.findByApplicantId(100L, statuses, 0, 20))
-          .willReturn(List.of(summaryRow));
-      given(applicationRepository.countByApplicantId(100L, statuses)).willReturn(1L);
-
-      var result = service.listByApplicant(100L, statuses, 1);
-
-      assertThat(result.items()).hasSize(1);
-      assertThat(result.currentPage()).isEqualTo(1);
-      assertThat(result.totalPages()).isEqualTo(1);
     }
   }
 }
