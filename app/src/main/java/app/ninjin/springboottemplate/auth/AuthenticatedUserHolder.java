@@ -21,4 +21,34 @@ public class AuthenticatedUserHolder {
     }
     return auth.getName();
   }
+
+  /**
+   * 現在ログイン中のユーザーの DB 上の ID を返す。
+   *
+   * @return ユーザー ID
+   * @throws IllegalStateException 未認証、匿名ユーザー、またはプリンシパルが AuthUserDetails でない場合
+   */
+  public Long getCurrentUserId() {
+    var auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth == null || auth instanceof AnonymousAuthenticationToken) {
+      throw new IllegalStateException("No authenticated user in SecurityContext");
+    }
+    if (!(auth.getPrincipal() instanceof AuthUserDetails details)) {
+      throw new IllegalStateException("Principal is not AuthUserDetails");
+    }
+    return details.getUserId();
+  }
+
+  /**
+   * 現在ログイン中のユーザーが管理者権限を持つかどうかを返す。
+   *
+   * @return 管理者の場合 true
+   */
+  public boolean isCurrentUserAdmin() {
+    var auth = SecurityContextHolder.getContext().getAuthentication();
+    if (auth == null) {
+      return false;
+    }
+    return auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+  }
 }

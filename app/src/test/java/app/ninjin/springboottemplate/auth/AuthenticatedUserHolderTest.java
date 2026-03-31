@@ -46,4 +46,73 @@ class AuthenticatedUserHolderTest {
 
     assertThatThrownBy(holder::getCurrentUserEmail).isInstanceOf(IllegalStateException.class);
   }
+
+  @Test
+  @DisplayName("AuthUserDetailsプリンシパルの場合、ユーザーIDを返すこと")
+  void getCurrentUserId_returns_id_when_auth_user_details() {
+    var details =
+        new AuthUserDetails(
+            42L,
+            "alice@example.com",
+            "hashed",
+            true,
+            List.of(new SimpleGrantedAuthority("ROLE_USER")));
+    var auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
+    SecurityContextHolder.getContext().setAuthentication(auth);
+
+    assertThat(holder.getCurrentUserId()).isEqualTo(42L);
+  }
+
+  @Test
+  @DisplayName("未認証の場合、getCurrentUserIdがIllegalStateExceptionを投げること")
+  void getCurrentUserId_throws_when_not_authenticated() {
+    assertThatThrownBy(holder::getCurrentUserId).isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  @DisplayName("プリンシパルがAuthUserDetailsでない場合、getCurrentUserIdがIllegalStateExceptionを投げること")
+  void getCurrentUserId_throws_when_not_auth_user_details() {
+    var auth = new UsernamePasswordAuthenticationToken("alice@example.com", null);
+    SecurityContextHolder.getContext().setAuthentication(auth);
+
+    assertThatThrownBy(holder::getCurrentUserId).isInstanceOf(IllegalStateException.class);
+  }
+
+  @Test
+  @DisplayName("ROLE_ADMINの場合、isCurrentUserAdminがtrueを返すこと")
+  void isCurrentUserAdmin_returns_true_when_admin() {
+    var details =
+        new AuthUserDetails(
+            1L,
+            "admin@example.com",
+            "hashed",
+            true,
+            List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+    var auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
+    SecurityContextHolder.getContext().setAuthentication(auth);
+
+    assertThat(holder.isCurrentUserAdmin()).isTrue();
+  }
+
+  @Test
+  @DisplayName("ROLE_USERの場合、isCurrentUserAdminがfalseを返すこと")
+  void isCurrentUserAdmin_returns_false_when_not_admin() {
+    var details =
+        new AuthUserDetails(
+            1L,
+            "user@example.com",
+            "hashed",
+            true,
+            List.of(new SimpleGrantedAuthority("ROLE_USER")));
+    var auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
+    SecurityContextHolder.getContext().setAuthentication(auth);
+
+    assertThat(holder.isCurrentUserAdmin()).isFalse();
+  }
+
+  @Test
+  @DisplayName("未認証の場合、isCurrentUserAdminがfalseを返すこと")
+  void isCurrentUserAdmin_returns_false_when_not_authenticated() {
+    assertThat(holder.isCurrentUserAdmin()).isFalse();
+  }
 }
