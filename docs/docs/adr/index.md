@@ -14,7 +14,7 @@ ADR（Architecture Decision Record）は、アーキテクチャに関する重�
 
 | # | タイトル | 状態 |
 |---|---|---|
-| - | *(まだ記録なし)* | - |
+| [ADR-001](./001-module-boundary-and-selective-hexagonal) | Spring Modulith モジュール境界 + 選択的 Hexagonal Architecture の採用 | 採用 |
 
 ## 新しい ADR を追加するには
 
