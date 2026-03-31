@@ -89,7 +89,7 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   ├── ApprovalActionType.java          # Enum
 │   │   ├── ProxyApproval.java
 │   │   ├── ResolvedStep.java
-│   │   └── *Exception.java                  # ドメイン例外（11 クラス）
+│   │   └── *Exception.java                  # ドメイン例外（13 クラス）
 │   │
 │   ├── application/
 │   │   ├── ApplicationService.java
@@ -117,7 +117,7 @@ app/src/main/java/app/ninjin/springboottemplate/
 │       │   ├── ApplicationController.java
 │       │   ├── ApprovalController.java
 │       │   ├── ProxyApprovalController.java
-│       │   └── *Command.java                # 入力 DTO（9 クラス）
+│       │   └── *Command.java                # 入力 DTO（8 クラス）
 │       └── out/persistence/
 │           ├── MyBatis*Repository.java       # Repository 実装（8 クラス）
 │           ├── *Mapper.java                  # MyBatis @Mapper

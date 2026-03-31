@@ -58,12 +58,12 @@ graph LR
     master[master\nワークフロー定義]
     app[application\nワークフロー実行]
 
-    org -->|UseCase API| user
-    org -->|UseCase API| master
-    org -->|Reference Repository| app
-    user -->|Reference Repository| master
-    user -->|Reference Repository| app
-    master -->|Reference Repository| app
+    user -->|UseCase| org
+    master -->|UseCase| org
+    master -->|Reference| user
+    app -->|Reference| org
+    app -->|Reference| user
+    app -->|Reference| master
 ```
 
 ## モジュール内部のレイヤー構成

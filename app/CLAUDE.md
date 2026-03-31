@@ -39,6 +39,15 @@ Spring Modulith による **5 モジュール構成**。モジュール間の依
     out/persistence/          MyBatis*Repository・*Mapper・*Row
 ```
 
+### Flat モジュールの内部構造（auth・user）
+
+```
+<module>/
+  *.java                      全クラスをフラットに配置（サブパッケージなし）
+```
+
+詳細は `docs/docs/architecture/package-structure.md` を参照。
+
 ### 命名ルール
 
 - Controller の入力 DTO は `Command`（`Request` は使わない）
