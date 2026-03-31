@@ -12,10 +12,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.auth.SecurityConfig;
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
-import app.ninjin.springboottemplate.organization.domain.Department;
-import app.ninjin.springboottemplate.organization.domain.Position;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -48,9 +48,8 @@ class UserControllerTest {
             List.of(
                 new UserListItem(
                     1L, "Alice", "alice@example.com", 1L, "開発部", 1L, "部長", "ADMIN", true, NOW)));
-    given(departmentUseCase.findAll())
-        .willReturn(List.of(new Department(1L, "開発部", null, "/1/", NOW, NOW)));
-    given(positionUseCase.findAll()).willReturn(List.of(new Position(1L, "部長", 6, NOW, NOW)));
+    given(departmentUseCase.findAll()).willReturn(List.of(new DepartmentDto(1L, "開発部", null, 1)));
+    given(positionUseCase.findAll()).willReturn(List.of(new PositionDto(1L, "部長", 6, NOW)));
 
     mockMvc
         .perform(get("/users"))

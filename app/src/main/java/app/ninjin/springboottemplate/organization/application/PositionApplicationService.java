@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.organization.application;
 
+import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
 import app.ninjin.springboottemplate.organization.application.port.out.PositionRepository;
 import app.ninjin.springboottemplate.organization.domain.Position;
@@ -22,32 +23,38 @@ public class PositionApplicationService implements PositionUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public List<Position> findAll() {
-    return positionRepository.findAll();
+  public List<PositionDto> findAll() {
+    return positionRepository.findAll().stream().map(PositionApplicationService::toDto).toList();
   }
 
   @Override
   @Transactional(readOnly = true)
-  public Optional<Position> findById(Long id) {
-    return positionRepository.findById(id);
+  public Optional<PositionDto> findById(Long id) {
+    return positionRepository.findById(id).map(PositionApplicationService::toDto);
   }
 
   @Override
-  public Position create(String name, int level) {
+  public PositionDto create(String name, int level) {
     Long id = positionRepository.insert(name, level);
-    return positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
+    return toDto(
+        positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id)));
   }
 
   @Override
-  public Position update(Long id, String name, int level) {
+  public PositionDto update(Long id, String name, int level) {
     positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
     positionRepository.update(id, name, level);
-    return positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
+    return toDto(
+        positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id)));
   }
 
   @Override
   public void delete(Long id) {
     positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
     positionRepository.delete(id);
+  }
+
+  private static PositionDto toDto(Position pos) {
+    return new PositionDto(pos.id(), pos.name(), pos.level(), pos.createdAt());
   }
 }

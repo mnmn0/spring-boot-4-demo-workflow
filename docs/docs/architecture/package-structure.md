@@ -146,3 +146,51 @@ organization ← user ← application → notification
 - **notification**: user に依存（通知先ユーザー）。application からはドメインイベント経由で通知を生成
 
 モジュール間の直接依存を最小限にし、特に **application → notification** はドメインイベント（`@ApplicationModuleListener`）で疎結合にする。
+
+## モジュール公開境界（Named Interface）
+
+Spring Modulith の `@NamedInterface` により、各モジュールの公開 API を `application/port/in/` パッケージに限定している。`@NamedInterface` が宣言されたモジュールでは、宣言されていないサブパッケージは内部実装として外部からアクセスできなくなる。
+
+### 公開面の定義
+
+| モジュール | Named Interface | パッケージ | 公開する型 |
+|---|---|---|---|
+| `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
+| `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
+| `application` | `api` | `application/port/in/` | `ApplicationUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
+| `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
+| `user` | （デフォルト） | ルートパッケージ | `UserService` 等（フラット構造） |
+
+### allowedDependencies
+
+`@ApplicationModule(allowedDependencies = {...})` で許可する依存先を明示し、意図しないモジュール間依存をテストで検出する。
+
+| モジュール | 許可する依存 |
+|---|---|
+| `organization` | なし（基盤モジュール） |
+| `auth` | なし |
+| `user` | `organization :: api` |
+| `application` | `auth` |
+| `master` | なし（Reference Repository パターンで SQL 直接参照） |
+
+### UseCase の戻り値と DTO
+
+UseCase インターフェースの戻り値にはドメインオブジェクトを使わず、`port/in/` に定義した DTO レコードを使用する。これにより、ドメインモデルの変更がモジュール境界を超えて伝播しない。
+
+```java
+// NG: ドメイン型を外部に漏洩
+List<Department> findAll();
+
+// OK: DTO で公開
+List<DepartmentDto> findAll();
+```
+
+### Reference Repository パターン
+
+モジュール間のデータ参照で Java 型の依存を避けたい場合は、参照元モジュール内に Reference Repository（出力ポート）を定義し、SQL で直接他モジュールのテーブルを参照する。
+
+```
+application/application/port/out/ApplicantReferenceRepository  → users, departments テーブル
+master/application/port/out/UserReferenceRepository             → users テーブル
+```
