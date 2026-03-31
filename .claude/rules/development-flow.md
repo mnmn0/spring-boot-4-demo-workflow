@@ -40,6 +40,9 @@ GitHub Issues に以下を記載する：
 
 `docs/docs/` 以下の該当箇所に仕様ドキュメントを追記・作成する。画面仕様・API 仕様・DB 仕様など、実装に必要な情報をすべて記載する。
 
+- パッケージ構成・モジュール境界・公開 API を変える場合は、`docs/docs/architecture/` も同じ変更で更新する
+- 実装だけ先に変えて、アーキテクチャ文書を放置しない
+
 ## 3. ユーザーの許可を得る
 
 Issue と仕様ドキュメントをユーザーに確認してもらい、**明示的に OK をもらってから**実装に進む。
@@ -52,6 +55,7 @@ Issue と仕様ドキュメントをユーザーに確認してもらい、**明
 - 新規パッケージの場合は `/new-module` でモジュール雛形を生成する
 - ドメインイベントが必要な場合は `/add-domain-event` で追加する
 - Spring Modulith モジュール境界を変える場合は `/verify-modules` で検証する
+- モジュール構造や責務分割に触る場合は `.claude/skills/architecture-guard/SKILL.md` のチェックリストに従う
 
 **TDD サイクル（Red → Green → Refactor）を厳守する：**
 
@@ -66,6 +70,7 @@ Issue と仕様ドキュメントをユーザーに確認してもらい、**明
 - `./gradlew spotlessApply` でフォーマットを整えてからコミットする
 - `./gradlew build` でテスト（ArchUnit 含む）と JaCoCo レポートを確認する
 - カバレッジレポートは `app/build/reports/jacoco/test/html/index.html` で確認できる
+- パッケージ移動や構造変更がある場合は、空ディレクトリ・壊れたディレクトリ名・未使用 package を残していないことを確認する
 
 **画面実装がある場合：**
 
