@@ -1,13 +1,12 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationDetail;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
@@ -17,7 +16,6 @@ import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfigur
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -43,9 +41,8 @@ class ApplicationController {
   private static final Set<ApplicationStatus> DEFAULT_STATUSES =
       Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
 
-  private final ApplicationUseCase applicationUseCase;
-  private final ApplicationTypeReferenceRepository applicationTypeReferenceRepository;
-  private final FormFieldReferenceRepository formFieldReferenceRepository;
+  private final ApplicationCommandUseCase applicationCommandUseCase;
+  private final ApplicationQueryUseCase applicationQueryUseCase;
   private final ApplicantReferenceRepository applicantReferenceRepository;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
@@ -58,7 +55,7 @@ class ApplicationController {
     Long applicantId = resolveCurrentUserId();
 
     Set<ApplicationStatus> statuses = parseStatuses(status);
-    ApplicationPage appPage = applicationUseCase.listByApplicant(applicantId, statuses, page);
+    ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, statuses, page);
 
     model.addAttribute("page", appPage);
     model.addAttribute("currentStatus", status);
@@ -68,22 +65,12 @@ class ApplicationController {
 
   @GetMapping("/new")
   String newForm(@RequestParam(required = false) @Nullable Long applicationTypeId, Model model) {
-    List<ApplicationTypeReference> types = applicationTypeReferenceRepository.findAllEnabled();
-    model.addAttribute("applicationTypes", types);
+    NewFormData formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
+
+    model.addAttribute("applicationTypes", formData.applicationTypes());
+    model.addAttribute("formFields", formData.formFields());
+    model.addAttribute("selectedTypeId", formData.selectedTypeId());
     model.addAttribute("activeMenu", "applications");
-
-    if (applicationTypeId != null) {
-      List<FormFieldReference> fields =
-          formFieldReferenceRepository.findByApplicationTypeId(applicationTypeId);
-      model.addAttribute("formFields", fields);
-      model.addAttribute("selectedTypeId", applicationTypeId);
-    } else if (!types.isEmpty()) {
-      List<FormFieldReference> fields =
-          formFieldReferenceRepository.findByApplicationTypeId(types.getFirst().id());
-      model.addAttribute("formFields", fields);
-      model.addAttribute("selectedTypeId", types.getFirst().id());
-    }
-
     return "applications/new";
   }
 
@@ -103,7 +90,7 @@ class ApplicationController {
       Map<Long, String> formValues = extractFormValues(allParams);
 
       Application app =
-          applicationUseCase.create(
+          applicationCommandUseCase.create(
               command.applicationTypeId(), applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute("success", msg("application.created"));
       return "redirect:/applications/" + app.id() + "/edit";
@@ -117,37 +104,22 @@ class ApplicationController {
   String editForm(@PathVariable Long id, Model model) {
     try {
       Long applicantId = resolveCurrentUserId();
-      ApplicationDetail detail = applicationUseCase.findDetailById(id);
+      EditFormData formData = applicationQueryUseCase.getEditFormData(id, applicantId);
 
-      if (!detail.application().applicantId().equals(applicantId)) {
-        return "redirect:/applications";
-      }
-      if (detail.application().status() != ApplicationStatus.DRAFT
-          && detail.application().status() != ApplicationStatus.SENT_BACK) {
+      if (formData.application().status() != ApplicationStatus.DRAFT
+          && formData.application().status() != ApplicationStatus.SENT_BACK) {
         return "redirect:/applications/" + id;
       }
 
-      List<FormFieldReference> fields =
-          formFieldReferenceRepository.findByApplicationTypeId(
-              detail.application().applicationTypeId());
-
-      Map<Long, String> formValueMap = new HashMap<>();
-      detail
-          .formValues()
-          .forEach(
-              fv -> {
-                if (fv.value() != null) {
-                  formValueMap.put(fv.formFieldDefinitionId(), fv.value());
-                }
-              });
-
-      model.addAttribute("currentApplication", detail.application());
-      model.addAttribute("applicationTypeName", detail.applicationTypeName());
-      model.addAttribute("formFields", fields);
-      model.addAttribute("formValues", formValueMap);
+      model.addAttribute("currentApplication", formData.application());
+      model.addAttribute("applicationTypeName", formData.applicationTypeName());
+      model.addAttribute("formFields", formData.formFields());
+      model.addAttribute("formValues", formData.formValueMap());
       model.addAttribute("activeMenu", "applications");
       return "applications/edit";
     } catch (ApplicationNotFoundException e) {
+      return "redirect:/applications";
+    } catch (IllegalArgumentException e) {
       return "redirect:/applications";
     }
   }
@@ -167,7 +139,7 @@ class ApplicationController {
     try {
       Long applicantId = resolveCurrentUserId();
       Map<Long, String> formValues = extractFormValues(allParams);
-      applicationUseCase.saveDraft(id, applicantId, command.title(), formValues);
+      applicationCommandUseCase.saveDraft(id, applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute("success", msg("application.draftSaved"));
       return "redirect:/applications/" + id + "/edit";
     } catch (ApplicationNotFoundException e) {
@@ -183,7 +155,7 @@ class ApplicationController {
   String submit(@PathVariable Long id, RedirectAttributes redirectAttributes) {
     try {
       Long applicantId = resolveCurrentUserId();
-      applicationUseCase.submit(id, applicantId);
+      applicationCommandUseCase.submit(id, applicantId);
       redirectAttributes.addFlashAttribute("success", msg("application.submitted"));
       return "redirect:/applications/" + id;
     } catch (ApplicationNotFoundException e) {
@@ -205,36 +177,13 @@ class ApplicationController {
   String detail(@PathVariable Long id, Model model) {
     try {
       Long currentUserId = resolveCurrentUserId();
-      ApplicationDetail detail = applicationUseCase.findDetailById(id);
-
-      boolean canApprove = false;
-      boolean canResubmit = false;
-      String currentStepType = null;
-      int currentStepOrder = -1;
-
-      if (detail.application().status() == ApplicationStatus.IN_PROGRESS) {
-        for (var step : detail.approvalSteps()) {
-          if (step.status()
-                  == app.ninjin.springboottemplate.application.domain.ApprovalStepStatus.CURRENT
-              && step.assigneeId().equals(currentUserId)) {
-            canApprove = true;
-            currentStepType = step.approvalType().name();
-            currentStepOrder = step.stepOrder();
-            break;
-          }
-        }
-      }
-
-      if (detail.application().status() == ApplicationStatus.SENT_BACK
-          && detail.application().applicantId().equals(currentUserId)) {
-        canResubmit = true;
-      }
+      ApplicationDetail detail = applicationQueryUseCase.findDetailById(id);
 
       model.addAttribute("detail", detail);
-      model.addAttribute("canApprove", canApprove);
-      model.addAttribute("canResubmit", canResubmit);
-      model.addAttribute("currentStepType", currentStepType);
-      model.addAttribute("currentStepOrder", currentStepOrder);
+      model.addAttribute("canApprove", detail.canApprove(currentUserId));
+      model.addAttribute("canResubmit", detail.canResubmit(currentUserId));
+      model.addAttribute("currentStepType", detail.currentStepType(currentUserId));
+      model.addAttribute("currentStepOrder", detail.currentStepOrder(currentUserId));
       model.addAttribute("activeMenu", "applications");
       return "applications/detail";
     } catch (ApplicationNotFoundException e) {

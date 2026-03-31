@@ -70,21 +70,34 @@ app/src/main/java/app/ninjin/springboottemplate/
 │
 ├── application/     # ワークフロー実行モジュール (#10, #11, #12, #13)
 │   ├── package-info.java
-│   ├── Application.java
-│   ├── ApplicationFormValue.java
-│   ├── ApplicationMapper.java
-│   ├── ApplicationService.java
-│   ├── ApplicationController.java
-│   ├── ApprovalRoute.java
-│   ├── ApprovalStep.java
-│   ├── ApprovalAction.java
-│   ├── ApprovalMapper.java
-│   ├── ApprovalService.java
-│   ├── ApprovalController.java
-│   ├── ProxyApproval.java
-│   ├── ProxyApprovalMapper.java
-│   ├── ProxyApprovalService.java
-│   └── ProxyApprovalController.java
+│   ├── domain/
+│   │   ├── Application.java
+│   │   ├── ApplicationFormValue.java
+│   │   ├── ApprovalRoute.java
+│   │   ├── ApprovalStep.java
+│   │   └── ...（ドメイン例外含む）
+│   ├── application/
+│   │   ├── ApplicationCommandService.java  # 更新系ユースケース
+│   │   ├── ApplicationQueryService.java    # 参照系ユースケース
+│   │   ├── ApprovalService.java
+│   │   ├── ProxyApprovalService.java
+│   │   ├── RouteResolutionService.java
+│   │   ├── port/in/
+│   │   │   ├── ApplicationCommandUseCase.java
+│   │   │   ├── ApplicationQueryUseCase.java
+│   │   │   ├── ApprovalUseCase.java
+│   │   │   ├── ProxyApprovalUseCase.java
+│   │   │   └── FormValueDisplay.java
+│   │   └── port/out/
+│   │       ├── ApplicationRepository.java
+│   │       ├── ApprovalRouteRepository.java
+│   │       └── ...（参照リポジトリ含む）
+│   ├── adapter/in/web/
+│   │   ├── ApplicationController.java
+│   │   ├── ApprovalController.java
+│   │   └── ProxyApprovalController.java
+│   └── adapter/out/persistence/
+│       └── ...（MyBatis 実装）
 │
 └── notification/    # 通知モジュール (#14)
     ├── package-info.java
@@ -179,7 +192,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 |---|---|---|---|
 | `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
 | `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
-| `application` | `api` | `application/port/in/` | `ApplicationUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
 | `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
 | `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
 | `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
