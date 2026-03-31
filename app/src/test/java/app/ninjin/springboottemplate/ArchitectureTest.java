@@ -6,11 +6,17 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
+/**
+ * ヘキサゴナルアーキテクチャの依存方向を検証するテスト。
+ *
+ * <p>モジュール境界の検証は {@link ModuleStructureTest}（Spring Modulith）が担う。 本テストはモジュール内部のレイヤー方向を検証する。
+ */
 @AnalyzeClasses(packages = "app.ninjin.springboottemplate")
 class ArchitectureTest {
 
+  /** domain パッケージは Spring / MyBatis / Web フレームワークに依存してはならない。 */
   @ArchTest
-  static final ArchRule domain_should_not_depend_on_spring_or_mybatis =
+  static final ArchRule domain_should_not_depend_on_frameworks =
       noClasses()
           .that()
           .resideInAPackage("..domain..")
@@ -20,11 +26,21 @@ class ArchitectureTest {
               "org.springframework..",
               "org.apache.ibatis..",
               "jakarta.servlet..",
-              "jakarta.validation..")
-          .allowEmptyShould(true);
+              "jakarta.validation..");
 
+  /** domain パッケージは adapter パッケージに依存してはならない。 */
   @ArchTest
-  static final ArchRule application_layer_should_not_depend_on_adapters =
+  static final ArchRule domain_must_not_depend_on_adapters =
+      noClasses()
+          .that()
+          .resideInAPackage("..domain..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..adapter..");
+
+  /** application 層（adapter 以外）は adapter に依存してはならない。 */
+  @ArchTest
+  static final ArchRule application_layer_must_not_depend_on_adapters =
       noClasses()
           .that()
           .resideInAPackage("..application..")
@@ -32,26 +48,25 @@ class ArchitectureTest {
           .resideOutsideOfPackage("..adapter..")
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..adapter..")
-          .allowEmptyShould(true);
+          .resideInAPackage("..adapter..");
 
+  /** adapter.in は adapter.out に依存してはならない。 */
   @ArchTest
-  static final ArchRule adapter_in_should_not_depend_on_adapter_out =
+  static final ArchRule adapter_in_must_not_depend_on_adapter_out =
       noClasses()
           .that()
           .resideInAPackage("..adapter.in..")
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..adapter.out..")
-          .allowEmptyShould(true);
+          .resideInAPackage("..adapter.out..");
 
+  /** adapter.out は adapter.in に依存してはならない。 */
   @ArchTest
-  static final ArchRule adapter_out_should_not_depend_on_adapter_in =
+  static final ArchRule adapter_out_must_not_depend_on_adapter_in =
       noClasses()
           .that()
           .resideInAPackage("..adapter.out..")
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..adapter.in..")
-          .allowEmptyShould(true);
+          .resideInAPackage("..adapter.in..");
 }

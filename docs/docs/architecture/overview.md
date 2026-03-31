@@ -13,7 +13,8 @@ graph TD
     Security[Spring Security]
     MVC[Spring MVC / Controller]
     Thymeleaf[Thymeleaf]
-    Service[Service]
+    Modulith[Spring Modulith\nモジュール境界]
+    Domain[ドメインロジック]
     MyBatis[MyBatis / Mapper]
     Flyway[Flyway]
     DB[(PostgreSQL)]
@@ -22,8 +23,9 @@ graph TD
     App --> Security
     Security --> MVC
     MVC --> Thymeleaf
-    MVC --> Service
-    Service --> MyBatis
+    MVC --> Modulith
+    Modulith --> Domain
+    Domain --> MyBatis
     MyBatis --> DB
     Flyway -->|マイグレーション| DB
 ```
@@ -34,6 +36,7 @@ graph TD
 |---|---|---|
 | 言語 | Java | 25 |
 | フレームワーク | Spring Boot | 4.0.4 |
+| モジュール管理 | Spring Modulith | Spring Boot管理 |
 | ビルドツール | Gradle | 9.4 |
 | データベース | PostgreSQL | latest |
 | O/Rマッパー | MyBatis | 4.0.1 |
@@ -42,22 +45,73 @@ graph TD
 | テンプレートエンジン | Thymeleaf | Spring Boot管理 |
 | 観測性 | Micrometer (OTLP / Prometheus) | Spring Boot管理 |
 
-## レイヤー構成
+## モジュール構成
+
+アプリケーション全体を Spring Modulith で 5 つのモジュールに分割する。
+モジュール間の依存は UseCase インターフェースまたは Reference Repository を経由し、ドメインオブジェクトの直接受け渡しを避ける。
+
+```mermaid
+graph LR
+    auth[auth\n認証]
+    org[organization\n組織管理]
+    user[user\nユーザー管理]
+    master[master\nワークフロー定義]
+    app[application\nワークフロー実行]
+
+    user -->|UseCase| org
+    master -->|Reference| org
+    master -->|Reference| user
+    app -->|Reference| org
+    app -->|Reference| user
+    app -->|Reference| master
+```
+
+## モジュール内部のレイヤー構成
+
+モジュールの複雑度に応じて内部構造が異なる（[パッケージ構成](./package-structure)参照）。
+
+主要モジュール（`organization`・`master`・`application`）は **Hexagonal Architecture（Template A）** を採用している。
 
 ```mermaid
 flowchart LR
-    C[Controller\nHTTP入出力・バリデーション]
-    S[Service\nビジネスロジック]
-    M[Mapper\nDB アクセス]
-    DB[(PostgreSQL)]
+    subgraph "Template A（Hexagonal）"
+        direction LR
+        C["adapter/in/web\nController"]
+        UC["port/in\nUseCase"]
+        S["application\nService"]
+        RP["port/out\nRepository"]
+        MA["adapter/out/persistence\nMyBatis実装"]
+        DB[(PostgreSQL)]
 
-    C --> S --> M --> DB
+        C -->|呼び出し| UC
+        UC -.->|実装| S
+        S -->|呼び出し| RP
+        RP -.->|実装| MA
+        MA --> DB
+    end
+```
+
+`auth`（Template C）はシンプルな Flat 構成を採用している。
+
+```mermaid
+flowchart LR
+    subgraph "Template C（Flat）"
+        direction LR
+        C2[Controller]
+        S2[Service]
+        M2[Mapper]
+        DB2[(PostgreSQL)]
+
+        C2 --> S2 --> M2 --> DB2
+    end
 ```
 
 各レイヤーの責務：
 
 | レイヤー | 責務 | 持ってはいけないもの |
 |---|---|---|
-| Controller | HTTPリクエスト/レスポンス・バリデーション | ビジネスロジック |
-| Service | ビジネスルール・トランザクション管理 | HTTPの知識・SQL |
-| Mapper | SQLの実行・結果マッピング | ビジネスロジック |
+| Controller（adapter/in/web） | HTTP 入出力・バリデーション・認証ユーザー解決 | ビジネスロジック |
+| UseCase（port/in） | ビジネス操作のインターフェース定義 | 実装・SQL |
+| Service（application） | ビジネスルール・トランザクション管理 | HTTP の知識・SQL |
+| Repository（port/out） | 永続化操作のインターフェース定義 | 実装・SQL |
+| MyBatis 実装（adapter/out/persistence） | SQL の実行・結果マッピング | ビジネスロジック |
