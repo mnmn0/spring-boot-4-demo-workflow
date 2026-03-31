@@ -79,22 +79,6 @@ class AuthenticatedUserHolderTest {
   }
 
   @Test
-  @DisplayName("無効化されたユーザーの場合、getCurrentUserIdがIllegalStateExceptionを投げること")
-  void getCurrentUserId_throws_when_user_disabled() {
-    var details =
-        new AuthUserDetails(
-            42L,
-            "disabled@example.com",
-            "hashed",
-            false,
-            List.of(new SimpleGrantedAuthority("ROLE_USER")));
-    var auth = new UsernamePasswordAuthenticationToken(details, null, details.getAuthorities());
-    SecurityContextHolder.getContext().setAuthentication(auth);
-
-    assertThatThrownBy(holder::getCurrentUserId).isInstanceOf(IllegalStateException.class);
-  }
-
-  @Test
   @DisplayName("ROLE_ADMINの場合、isCurrentUserAdminがtrueを返すこと")
   void isCurrentUserAdmin_returns_true_when_admin() {
     var details =

@@ -26,8 +26,10 @@ public class AuthenticatedUserHolder {
   /**
    * 現在ログイン中のユーザーの DB 上の ID を返す。
    *
+   * <p>無効化ユーザーの拒否は {@link ActiveUserCheckFilter} が担うため、ここでは enabled チェックを行わない。
+   *
    * @return ユーザー ID
-   * @throws IllegalStateException 未認証、匿名ユーザー、無効化済みユーザー、またはプリンシパルが AuthUserDetails でない場合
+   * @throws IllegalStateException 未認証、匿名ユーザー、またはプリンシパルが AuthUserDetails でない場合
    */
   public Long getCurrentUserId() {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -36,9 +38,6 @@ public class AuthenticatedUserHolder {
     }
     if (!(auth.getPrincipal() instanceof AuthUserDetails details)) {
       throw new IllegalStateException("Principal is not AuthUserDetails");
-    }
-    if (!details.isEnabled()) {
-      throw new IllegalStateException("ユーザーアカウントが無効化されています: " + details.getUsername());
     }
     return details.getUserId();
   }
