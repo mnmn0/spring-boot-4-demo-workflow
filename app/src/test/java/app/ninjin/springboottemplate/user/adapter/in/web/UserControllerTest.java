@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -16,6 +16,9 @@ import app.ninjin.springboottemplate.organization.application.port.in.Department
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
 import app.ninjin.springboottemplate.organization.domain.Department;
 import app.ninjin.springboottemplate.organization.domain.Position;
+import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
+import app.ninjin.springboottemplate.user.domain.User;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +36,7 @@ class UserControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean UserService userService;
+  @MockitoBean UserUseCase userUseCase;
   @MockitoBean DepartmentUseCase departmentUseCase;
   @MockitoBean PositionUseCase positionUseCase;
 
@@ -43,7 +46,7 @@ class UserControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザー一覧ページが表示され、モデルにusers/departments/positionsが含まれること")
   void index_returns_view_with_model_attributes() throws Exception {
-    given(userService.findAll())
+    given(userUseCase.findAll())
         .willReturn(
             List.of(
                 new UserListItem(
@@ -65,7 +68,7 @@ class UserControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザーを作成して成功フラッシュ付きでリダイレクトされること")
   void create_redirects_with_success() throws Exception {
-    given(userService.create("Alice", "alice@example.com", "password123", null, null, "USER"))
+    given(userUseCase.create("Alice", "alice@example.com", "password123", null, null, "USER"))
         .willReturn(
             new User(1L, "Alice", "alice@example.com", "hash", null, null, "USER", true, NOW, NOW));
 
@@ -103,7 +106,7 @@ class UserControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザーを更新してリダイレクトされること")
   void update_redirects_with_success() throws Exception {
-    given(userService.update(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN"))
+    given(userUseCase.update(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN"))
         .willReturn(
             new User(1L, "Bob", "bob@example.com", "hash", 1L, 1L, "ADMIN", true, NOW, NOW));
 
@@ -131,7 +134,7 @@ class UserControllerTest {
         .andExpect(redirectedUrl("/users"))
         .andExpect(flash().attributeExists("success"));
 
-    then(userService).should().resetPassword(1L, "newpassword123");
+    then(userUseCase).should().resetPassword(1L, "newpassword123");
   }
 
   @Test
@@ -144,7 +147,7 @@ class UserControllerTest {
         .andExpect(redirectedUrl("/users"))
         .andExpect(flash().attributeExists("success"));
 
-    then(userService).should().toggleEnabled(1L);
+    then(userUseCase).should().toggleEnabled(1L);
   }
 
   @Test

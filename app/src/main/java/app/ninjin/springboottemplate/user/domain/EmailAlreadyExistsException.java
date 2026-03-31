@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.domain;
 
 /** 同じメールアドレスのユーザーが既に存在する場合にスローされる例外。 */
 public class EmailAlreadyExistsException extends RuntimeException {
