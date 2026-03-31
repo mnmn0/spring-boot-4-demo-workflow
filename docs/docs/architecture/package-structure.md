@@ -74,13 +74,15 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   └── *Exception.java                  # ドメイン例外（13 クラス）
 │   │
 │   ├── application/
-│   │   ├── ApplicationService.java
+│   │   ├── ApplicationCommandService.java   # 更新系ユースケース
+│   │   ├── ApplicationQueryService.java     # 参照系ユースケース
 │   │   ├── ApprovalService.java
 │   │   ├── ProxyApprovalService.java
 │   │   ├── RouteResolutionService.java
 │   │   ├── port/
 │   │   │   ├── in/                          # @NamedInterface("api")
-│   │   │   │   ├── ApplicationUseCase.java
+│   │   │   │   ├── ApplicationCommandUseCase.java
+│   │   │   │   ├── ApplicationQueryUseCase.java
 │   │   │   │   ├── ApprovalUseCase.java
 │   │   │   │   ├── ProxyApprovalUseCase.java
 │   │   │   │   └── FormValueDisplay.java
@@ -244,7 +246,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
 | `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
 | `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
-| `application` | `api` | `application/port/in/` | `ApplicationUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
 | `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
 
 新しいモジュール間参照を追加する際は、参照先パッケージに `@NamedInterface` を付けてから依存を宣言する。
