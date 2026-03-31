@@ -96,7 +96,14 @@ public interface ApplicationUseCase {
       List<FormValueDisplay> formValues,
       @Nullable ApprovalRoute approvalRoute,
       List<ApprovalStep> approvalSteps,
-      Map<Long, String> stepAssigneeNames) {}
+      Map<Long, String> stepAssigneeNames) {
+
+    public ApplicationDetail {
+      formValues = List.copyOf(formValues);
+      approvalSteps = List.copyOf(approvalSteps);
+      stepAssigneeNames = Map.copyOf(stepAssigneeNames);
+    }
+  }
 
   /**
    * ページネーション付き申請一覧を表す値オブジェクト。
@@ -107,7 +114,12 @@ public interface ApplicationUseCase {
    * @param totalPages 全ページ数
    */
   record ApplicationPage(
-      List<ApplicationSummary> items, long totalCount, int currentPage, int totalPages) {}
+      List<ApplicationSummary> items, long totalCount, int currentPage, int totalPages) {
+
+    public ApplicationPage {
+      items = List.copyOf(items);
+    }
+  }
 
   /**
    * 申請一覧の表示用サマリー。

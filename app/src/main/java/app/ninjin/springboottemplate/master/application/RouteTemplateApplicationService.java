@@ -59,21 +59,22 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
 
   @Override
   public RouteTemplate create(Long applicationTypeId) {
-    applicationTypeRepository
-        .findById(applicationTypeId)
-        .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
+    var applicationType =
+        applicationTypeRepository
+            .findById(applicationTypeId)
+            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
 
-    if (routeTemplateRepository.existsByApplicationTypeId(applicationTypeId)) {
-      throw new RouteTemplateAlreadyExistsException(applicationTypeId);
+    if (routeTemplateRepository.existsByApplicationTypeId(applicationType.id())) {
+      throw new RouteTemplateAlreadyExistsException(applicationType.id());
     }
 
     try {
-      routeTemplateRepository.insert(applicationTypeId);
+      routeTemplateRepository.insert(applicationType.id());
       return routeTemplateRepository
-          .findByApplicationTypeId(applicationTypeId)
-          .orElseThrow(() -> new RouteTemplateNotFoundException(applicationTypeId));
+          .findByApplicationTypeId(applicationType.id())
+          .orElseThrow(() -> new RouteTemplateNotFoundException(applicationType.id()));
     } catch (DuplicateKeyException e) {
-      throw new RouteTemplateAlreadyExistsException(applicationTypeId);
+      throw new RouteTemplateAlreadyExistsException(applicationType.id());
     }
   }
 

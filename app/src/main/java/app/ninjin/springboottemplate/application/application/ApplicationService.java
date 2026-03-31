@@ -49,14 +49,15 @@ public class ApplicationService implements ApplicationUseCase {
   @Override
   public Application create(
       Long applicationTypeId, Long applicantId, String title, Map<Long, String> formValues) {
-    applicationTypeReferenceRepository
-        .findById(applicationTypeId)
-        .filter(t -> t.enabled())
-        .orElseThrow(
-            () -> new IllegalArgumentException("有効な申請種別が見つかりません: ID=" + applicationTypeId));
+    var applicationType =
+        applicationTypeReferenceRepository
+            .findById(applicationTypeId)
+            .filter(t -> t.enabled())
+            .orElseThrow(
+                () -> new IllegalArgumentException("有効な申請種別が見つかりません: ID=" + applicationTypeId));
 
-    Long applicationId = applicationRepository.insert(applicationTypeId, applicantId, title);
-    saveFormValues(applicationId, applicationTypeId, formValues);
+    Long applicationId = applicationRepository.insert(applicationType.id(), applicantId, title);
+    saveFormValues(applicationId, applicationType.id(), formValues);
 
     return applicationRepository
         .findById(applicationId)

@@ -115,13 +115,14 @@ public class DepartmentApplicationService implements DepartmentUseCase {
 
   @Override
   public void delete(Long id) {
-    departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
+    Department existing =
+        departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
 
-    if (departmentRepository.hasChildren(id)) {
-      throw new HasChildDepartmentsException(id);
+    if (departmentRepository.hasChildren(existing.id())) {
+      throw new HasChildDepartmentsException(existing.id());
     }
 
-    departmentRepository.delete(id);
+    departmentRepository.delete(existing.id());
   }
 
   @Override
