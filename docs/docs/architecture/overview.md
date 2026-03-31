@@ -91,7 +91,7 @@ flowchart LR
     end
 ```
 
-`user`（現在 Flat、Template B 移行予定）・`auth`（Template C）はシンプルな構成を採用している。
+`auth`（Template C）はシンプルな Flat 構成を採用している。
 
 ```mermaid
 flowchart LR

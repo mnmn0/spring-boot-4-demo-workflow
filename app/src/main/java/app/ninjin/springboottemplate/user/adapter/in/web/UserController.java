@@ -1,7 +1,10 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
+import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
+import app.ninjin.springboottemplate.user.domain.EmailAlreadyExistsException;
+import app.ninjin.springboottemplate.user.domain.UserNotFoundException;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class UserController {
 
-  private final UserService userService;
+  private final UserUseCase userUseCase;
   private final DepartmentUseCase departmentUseCase;
   private final PositionUseCase positionUseCase;
   private final MessageSource messageSource;
@@ -29,7 +32,7 @@ public class UserController {
   /** ユーザー一覧画面を表示する。 */
   @GetMapping
   String index(Model model) {
-    model.addAttribute("users", userService.findAll());
+    model.addAttribute("users", userUseCase.findAll());
     model.addAttribute("departments", departmentUseCase.findAll());
     model.addAttribute("positions", positionUseCase.findAll());
     model.addAttribute("activeMenu", "users");
@@ -49,7 +52,7 @@ public class UserController {
       return "redirect:/users";
     }
     try {
-      userService.create(
+      userUseCase.create(
           command.name(),
           command.email(),
           command.password(),
@@ -80,7 +83,7 @@ public class UserController {
       return "redirect:/users";
     }
     try {
-      userService.update(
+      userUseCase.update(
           id,
           command.name(),
           command.email(),
@@ -114,7 +117,7 @@ public class UserController {
       return "redirect:/users";
     }
     try {
-      userService.resetPassword(id, command.password());
+      userUseCase.resetPassword(id, command.password());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("user.passwordReset", null, locale));
     } catch (UserNotFoundException e) {
@@ -129,7 +132,7 @@ public class UserController {
   String toggleEnabled(
       @PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      userService.toggleEnabled(id);
+      userUseCase.toggleEnabled(id);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("user.toggledEnabled", null, locale));
     } catch (UserNotFoundException e) {

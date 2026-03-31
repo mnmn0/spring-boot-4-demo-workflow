@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -6,6 +6,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.ninjin.springboottemplate.auth.SecurityConfig;
+import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
+import app.ninjin.springboottemplate.user.domain.User;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +27,7 @@ class UserApiControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean UserService userService;
+  @MockitoBean UserUseCase userUseCase;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -32,7 +35,7 @@ class UserApiControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザー一覧取得で200が返ること")
   void findAll_returns_200() throws Exception {
-    given(userService.findAll())
+    given(userUseCase.findAll())
         .willReturn(
             List.of(
                 new UserListItem(
@@ -48,7 +51,7 @@ class UserApiControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("存在するIDを指定した場合、200が返ること")
   void findById_returns_200_when_found() throws Exception {
-    given(userService.findById(1L))
+    given(userUseCase.findById(1L))
         .willReturn(
             Optional.of(
                 new User(
@@ -73,7 +76,7 @@ class UserApiControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("存在しないIDを指定した場合、404が返ること")
   void findById_returns_404_when_not_found() throws Exception {
-    given(userService.findById(99L)).willReturn(Optional.empty());
+    given(userUseCase.findById(99L)).willReturn(Optional.empty());
 
     mockMvc.perform(get("/api/users/99")).andExpect(status().isNotFound());
   }

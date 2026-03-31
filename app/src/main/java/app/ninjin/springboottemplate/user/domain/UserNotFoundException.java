@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.domain;
 
 /** 指定されたユーザーが存在しない場合にスローされる例外。 */
 public class UserNotFoundException extends RuntimeException {

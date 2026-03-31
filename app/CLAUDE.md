@@ -21,7 +21,7 @@ Spring Modulith による **5 モジュール構成**。モジュール間の依
 |---|---|---|
 | `auth` | Flat | 認証（Spring Security に直結） |
 | `organization` | Hexagonal | 組織管理（部署・役職） |
-| `user` | Flat（Template B 移行予定） | ユーザー管理 |
+| `user` | Hexagonal | ユーザー管理 |
 | `master` | Hexagonal | ワークフロー定義（申請種別・フォーム・承認ルート） |
 | `application` | Hexagonal | ワークフロー実行（申請・承認・代理承認） |
 

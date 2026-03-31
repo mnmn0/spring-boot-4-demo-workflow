@@ -10,21 +10,18 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 各モジュールはトップレベルの `package-info.java` に `@ApplicationModule` を付けることで境界を宣言し、
 `ModuleStructureTest`（`ApplicationModules.verify()`）がモジュール間の不正な依存を検出する。
 
-このプロジェクトはモジュールの複雑度に応じて **3 種類の内部構造テンプレート** を使い分ける（[ADR-001](../adr/001-module-boundary-and-selective-hexagonal) 参照）。
+このプロジェクトはモジュールの複雑度に応じて内部構造を使い分ける（[ADR-001](../adr/001-module-boundary-and-selective-hexagonal) 参照）。
 
-| テンプレート | 適用基準 | 適用モジュール |
+| 内部構造 | 適用基準 | 適用モジュール |
 |---|---|---|
-| **Template A**（Hexagonal） | 複数モジュールから参照される API を持ち、ドメインロジックが複雑 | `organization`, `master`, `application` |
-| **Template B**（Middle-Ground） | ドメインモデルはあるが公開 API が少なく、ポート抽象化が不要 | `user`（移行予定） |
-| **Template C**（Flat） | ドメインロジックを持たない横断的関心事 | `auth` |
-
-現時点では `user` は Template C 相当の Flat 構造だが、Template B への移行を予定している。
+| **Hexagonal**（Template A） | ドメインロジックが複雑、または他モジュールから参照される API を持つ | `organization`, `master`, `application`, `user` |
+| **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth` |
 
 ---
 
 ## Template A: Hexagonal Architecture
 
-`organization`・`master`・`application` モジュールが採用する 5 層構造。
+`organization`・`master`・`application`・`user` モジュールが採用する 5 層構造。
 
 ```
 {module}/
@@ -38,21 +35,6 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 └── adapter/
     ├── in/web/                          # Controller・Command DTO
     └── out/persistence/                 # MyBatis*Repository・*Mapper・*Row
-```
-
-### Template B: Middle-Ground
-
-ドメインモデルを持つが、UseCase インターフェースやポート層を設けないモジュール向け。
-
-```
-{module}/
-├── package-info.java                    # @NullMarked @ApplicationModule
-├── domain/                              # ドメインモデル（Record）・例外
-├── application/                         # サービス（UseCase インターフェースなし）
-│   └── {Name}Service.java
-├── adapter/
-│   ├── in/web/                          # Controller・Command DTO
-│   └── out/persistence/                 # MyBatis Mapper
 ```
 
 ### Template C: Flat
@@ -126,23 +108,34 @@ app/src/main/java/app/ninjin/springboottemplate/
 
 `organization`・`master` モジュールも同一構造。
 
-### user（現在 Flat → Template B 移行予定）
+### user（Template A — ユーザー管理）
 
 ```
 ├── user/
 │   ├── package-info.java
-│   ├── User.java
-│   ├── UserListItem.java
-│   ├── UserResponse.java
-│   ├── UserService.java
-│   ├── UserMapper.java
-│   ├── UserController.java
-│   ├── UserApiController.java
-│   ├── CreateUserCommand.java
-│   ├── UpdateUserCommand.java
-│   ├── ResetPasswordCommand.java
-│   ├── UserNotFoundException.java
-│   └── EmailAlreadyExistsException.java
+│   ├── domain/
+│   │   ├── User.java
+│   │   ├── UserNotFoundException.java
+│   │   └── EmailAlreadyExistsException.java
+│   ├── application/
+│   │   ├── UserApplicationService.java
+│   │   └── port/
+│   │       ├── in/                          # @NamedInterface("api")
+│   │       │   ├── UserUseCase.java
+│   │       │   └── UserListItem.java
+│   │       └── out/
+│   │           └── UserRepository.java
+│   └── adapter/
+│       ├── in/web/
+│       │   ├── UserController.java
+│       │   ├── UserApiController.java
+│       │   ├── UserResponse.java
+│       │   ├── CreateUserCommand.java
+│       │   ├── UpdateUserCommand.java
+│       │   └── ResetPasswordCommand.java
+│       └── out/persistence/
+│           ├── MyBatisUserRepository.java
+│           └── UserMapper.java
 ```
 
 ### auth（Template C — 認証）
@@ -220,36 +213,74 @@ app/src/test/java/app/ninjin/springboottemplate/
 
 ## 命名規則
 
-| 種類 | 接尾辞 | 配置先 | 例 |
+| 種類 | 接尾辞 / パターン | 配置先 | 例 |
 |---|---|---|---|
-| ドメインモデル（Record） | なし | `domain/` | `Application`, `Department` |
-| ドメイン例外 | `Exception` | `domain/` | `ApplicationNotFoundException` |
-| 駆動ポート | `UseCase` | `application/port/in/` | `ApplicationUseCase` |
-| 被駆動ポート | `Repository` | `application/port/out/` | `ApplicationRepository` |
-| アプリケーションサービス | `Service` or `ApplicationService` | `application/` | `ApprovalService` |
-| Controller | `Controller` | `adapter/in/web/` | `ApplicationController` |
-| 入力 DTO（書き込み操作） | `Command` | `adapter/in/web/` | `CreateApplicationCommand` |
+| ドメインレコード | なし | `domain/` | `User`, `Department` |
+| ドメイン例外 | `Exception` | `domain/` | `UserNotFoundException` |
+| 入力ポート | `UseCase` | `application/port/in/` | `UserUseCase` |
+| 出力ポート | `Repository` | `application/port/out/` | `UserRepository` |
+| アプリケーションサービス | `ApplicationService` | `application/` | `UserApplicationService` |
+| コントローラ | `Controller` | `adapter/in/web/` | `UserController` |
+| コマンド DTO | `Command` | `adapter/in/web/` | `CreateUserCommand` |
+| レスポンス DTO | `Response` | `adapter/in/web/` | `UserResponse` |
 | 表示用 DTO | `View` | `adapter/in/web/` | `DepartmentView` |
-| API レスポンス DTO | `Response` | モジュール直下 | `UserResponse` |
-| 永続化アダプター | `MyBatis*Repository` | `adapter/out/persistence/` | `MyBatisApplicationRepository` |
-| MyBatis Mapper | `Mapper` | `adapter/out/persistence/` | `ApplicationMapper` |
+| 永続化アダプタ | `MyBatis*Repository` | `adapter/out/persistence/` | `MyBatisUserRepository` |
+| マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
 | DB 行マッピング | `Row` | `adapter/out/persistence/` | `ApplicationRow` |
 | 参照ポート（他モジュール DB） | `*ReferenceRepository` | `application/port/out/` | `ApplicantReferenceRepository` |
+| ドメインイベント | `Event` | `domain/` | `ApplicationSubmittedEvent` |
 
 ---
 
-## `@NamedInterface` ポリシー
+## モジュール公開境界（Named Interface）
 
-`@NamedInterface` を付けたパッケージは他モジュールからの参照を許可する公開 API となる。
+Spring Modulith の `@NamedInterface` により、各モジュールの公開 API を `application/port/in/` パッケージに限定している。`@NamedInterface` が宣言されたモジュールでは、宣言されていないサブパッケージは内部実装として外部からアクセスできなくなる。
 
-| モジュール | パッケージ | `@NamedInterface` | 用途 |
+### 公開面の定義
+
+| モジュール | Named Interface | パッケージ | 公開する型 |
 |---|---|---|---|
-| `organization` | `application/port/in` | `"api"` | `user`, `master` が UseCase を参照 |
-| `organization` | `application/event` | `"events"` | ドメインイベント（将来用） |
-| `master` | `application/port/in` | `"api"` | 将来のモジュール間参照用 |
-| `application` | `application/port/in` | `"api"` | 将来のモジュール間参照用 |
+| `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
+| `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
+| `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
+| `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
+| `application` | `api` | `application/port/in/` | `ApplicationUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
 
 新しいモジュール間参照を追加する際は、参照先パッケージに `@NamedInterface` を付けてから依存を宣言する。
+
+### allowedDependencies
+
+`@ApplicationModule(allowedDependencies = {...})` で許可する依存先を明示し、意図しないモジュール間依存をテストで検出する。
+
+| モジュール | 許可する依存 |
+|---|---|
+| `organization` | なし（基盤モジュール） |
+| `auth` | なし |
+| `user` | `organization :: api` |
+| `application` | `auth` |
+| `master` | なし（Reference Repository パターンで SQL 直接参照） |
+
+### UseCase の戻り値と DTO
+
+UseCase インターフェースの戻り値にはドメインオブジェクトを使わず、`port/in/` に定義した DTO レコードを使用する。これにより、ドメインモデルの変更がモジュール境界を超えて伝播しない。
+
+```java
+// NG: ドメイン型を外部に漏洩
+List<Department> findAll();
+
+// OK: DTO で公開
+List<DepartmentDto> findAll();
+```
+
+### Reference Repository パターン
+
+モジュール間のデータ参照で Java 型の依存を避けたい場合は、参照元モジュール内に Reference Repository（出力ポート）を定義し、SQL で直接他モジュールのテーブルを参照する。
+
+```
+application/application/port/out/ApplicantReferenceRepository  → users, departments テーブル
+master/application/port/out/UserReferenceRepository             → users テーブル
+```
 
 ---
 
@@ -278,9 +309,9 @@ app/src/test/java/app/ninjin/springboottemplate/
 
 - **auth**: 他モジュールに依存しない。`AuthenticatedUserHolder` を各モジュールの Controller が参照
 - **organization**: 他モジュールに依存しない。`@NamedInterface("api")` で UseCase を公開
-- **user**: `organization` の UseCase に依存
-- **master**: `organization` の UseCase に依存。`user` テーブルを Reference Repository 経由で参照
-- **application**: `master`・`user`・`organization` のデータを Reference Repository 経由で参照。モジュール間でドメインオブジェクトを直接受け渡さず、ID + Reference Repository で疎結合を保つ
+- **user**: `organization :: api` に依存
+- **master**: Reference Repository パターンで `user`・`organization` のテーブルを参照
+- **application**: `auth` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照
 
 ---
 
