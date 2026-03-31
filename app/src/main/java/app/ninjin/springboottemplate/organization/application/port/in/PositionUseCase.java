@@ -1,6 +1,5 @@
 package app.ninjin.springboottemplate.organization.application.port.in;
 
-import app.ninjin.springboottemplate.organization.domain.Position;
 import java.util.List;
 import java.util.Optional;
 
@@ -8,16 +7,16 @@ import java.util.Optional;
 public interface PositionUseCase {
 
   /** すべての役職を取得する。 */
-  List<Position> findAll();
+  List<PositionDto> findAll();
 
   /** 指定された ID の役職を取得する。 */
-  Optional<Position> findById(Long id);
+  Optional<PositionDto> findById(Long id);
 
   /** 新しい役職を作成する。 */
-  Position create(String name, int level);
+  PositionDto create(String name, int level);
 
   /** 役職の情報を更新する。 */
-  Position update(Long id, String name, int level);
+  PositionDto update(Long id, String name, int level);
 
   /** 指定された ID の役職を削除する。 */
   void delete(Long id);

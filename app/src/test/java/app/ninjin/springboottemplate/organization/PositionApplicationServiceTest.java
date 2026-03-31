@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.organization.application.PositionApplicationService;
+import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.out.PositionRepository;
 import app.ninjin.springboottemplate.organization.domain.Position;
 import app.ninjin.springboottemplate.organization.domain.PositionNotFoundException;
@@ -33,21 +34,29 @@ class PositionApplicationServiceTest {
   }
 
   @Test
-  @DisplayName("全件取得でリポジトリの結果を返すこと")
+  @DisplayName("全件取得でリポジトリの結果を DTO に変換して返すこと")
   void findAll_returns_all() {
     var positions = List.of(pos(1L, "社長", 1));
     given(positionRepository.findAll()).willReturn(positions);
 
-    assertThat(positionService.findAll()).isEqualTo(positions);
+    var result = positionService.findAll();
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().name()).isEqualTo("社長");
+    assertThat(result.getFirst()).isInstanceOf(PositionDto.class);
   }
 
   @Test
-  @DisplayName("IDで役職を取得できること")
+  @DisplayName("IDで役職を DTO に変換して取得できること")
   void findById_returns_position() {
     var position = pos(1L, "部長", 2);
     given(positionRepository.findById(1L)).willReturn(Optional.of(position));
 
-    assertThat(positionService.findById(1L)).hasValue(position);
+    var result = positionService.findById(1L);
+
+    assertThat(result).isPresent();
+    assertThat(result.get().name()).isEqualTo("部長");
+    assertThat(result.get()).isInstanceOf(PositionDto.class);
   }
 
   @Test
