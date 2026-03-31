@@ -103,7 +103,7 @@ class ApplicationControllerTest {
   void editForm_returns_view_with_edit_data() throws Exception {
     var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
     var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L, TEST_USER_ID)).willReturn(editData);
+    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
 
     mockMvc
         .perform(get("/applications/10/edit"))
@@ -159,7 +159,7 @@ class ApplicationControllerTest {
   void editForm_redirects_when_not_owner() throws Exception {
     var app = new Application(10L, 1L, 999L, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
     var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L, TEST_USER_ID)).willReturn(editData);
+    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
 
     mockMvc
         .perform(get("/applications/10/edit"))
@@ -173,7 +173,7 @@ class ApplicationControllerTest {
     var app =
         new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
     var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L, TEST_USER_ID)).willReturn(editData);
+    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
 
     mockMvc
         .perform(get("/applications/10/edit"))

@@ -257,7 +257,7 @@ class ApplicationServiceTest {
               List.of(new FormFieldReference(10L, "amount", "金額", "NUMBER", false, null, false)));
       given(applicationRepository.findFormValuesByApplicationId(1L)).willReturn(List.of());
 
-      var result = service.loadEditFormData(1L, 100L);
+      var result = service.loadEditFormData(1L);
 
       assertThat(result.application().id()).isEqualTo(1L);
       assertThat(result.applicationTypeName()).isEqualTo("経費精算");

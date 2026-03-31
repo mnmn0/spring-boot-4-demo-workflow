@@ -148,15 +148,14 @@ public interface ApplicationUseCase {
       @Nullable Long selectedTypeId) {}
 
   /**
-   * 申請編集フォーム用のデータを取得する。
+   * 申請編集フォーム用のデータを取得する。所有権チェックは呼び出し元で行うこと。
    *
    * @param applicationId 申請 ID
-   * @param applicantId 申請者のユーザー ID（所有権チェック用）
    * @return 編集フォームデータ
    * @throws app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException
    *     申請が見つからない場合
    */
-  EditFormData loadEditFormData(Long applicationId, Long applicantId);
+  EditFormData loadEditFormData(Long applicationId);
 
   /**
    * 申請編集フォーム用データ。

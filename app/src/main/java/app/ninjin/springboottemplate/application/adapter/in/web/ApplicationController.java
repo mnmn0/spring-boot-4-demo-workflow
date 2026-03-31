@@ -107,7 +107,7 @@ class ApplicationController {
   String editForm(@PathVariable Long id, Model model, Locale locale) {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
-      EditFormData data = applicationUseCase.loadEditFormData(id, applicantId);
+      EditFormData data = applicationUseCase.loadEditFormData(id);
 
       if (!data.application().applicantId().equals(applicantId)) {
         return "redirect:/applications";

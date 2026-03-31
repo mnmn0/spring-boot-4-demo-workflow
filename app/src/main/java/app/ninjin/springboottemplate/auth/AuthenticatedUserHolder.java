@@ -1,6 +1,7 @@
 package app.ninjin.springboottemplate.auth;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,7 @@ public class AuthenticatedUserHolder {
    * @throws IllegalStateException 未認証または匿名ユーザーの場合
    */
   public String getCurrentUserEmail() {
-    var auth = SecurityContextHolder.getContext().getAuthentication();
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || auth instanceof AnonymousAuthenticationToken) {
       throw new IllegalStateException("No authenticated user in SecurityContext");
     }
@@ -29,7 +30,7 @@ public class AuthenticatedUserHolder {
    * @throws IllegalStateException 未認証、匿名ユーザー、またはプリンシパルが AuthUserDetails でない場合
    */
   public Long getCurrentUserId() {
-    var auth = SecurityContextHolder.getContext().getAuthentication();
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null || auth instanceof AnonymousAuthenticationToken) {
       throw new IllegalStateException("No authenticated user in SecurityContext");
     }
@@ -45,7 +46,7 @@ public class AuthenticatedUserHolder {
    * @return 管理者の場合 true
    */
   public boolean isCurrentUserAdmin() {
-    var auth = SecurityContextHolder.getContext().getAuthentication();
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (auth == null) {
       return false;
     }

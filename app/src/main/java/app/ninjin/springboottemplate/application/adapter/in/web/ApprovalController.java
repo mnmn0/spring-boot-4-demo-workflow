@@ -172,6 +172,10 @@ class ApprovalController {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("approval.notSentBack", null, locale));
       return "redirect:/applications/" + id;
+    } catch (IllegalArgumentException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notFound", null, locale));
+      return "redirect:/applications";
     }
   }
 

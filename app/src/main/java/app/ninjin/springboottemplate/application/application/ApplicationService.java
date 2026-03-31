@@ -211,7 +211,7 @@ public class ApplicationService implements ApplicationUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public EditFormData loadEditFormData(Long applicationId, Long applicantId) {
+  public EditFormData loadEditFormData(Long applicationId) {
     Application app =
         applicationRepository
             .findById(applicationId)
