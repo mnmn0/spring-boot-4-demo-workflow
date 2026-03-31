@@ -1,5 +1,7 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
+import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
+import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
@@ -124,4 +126,76 @@ public interface ApplicationUseCase {
       String applicationTypeName,
       ApplicationStatus status,
       java.time.OffsetDateTime createdAt) {}
+
+  /**
+   * 新規申請フォーム用のデータを取得する。
+   *
+   * @param applicationTypeId 選択中の申請種別 ID（null の場合は最初の種別を選択）
+   * @return 新規フォームデータ
+   */
+  NewFormData loadNewFormData(@Nullable Long applicationTypeId);
+
+  /**
+   * 新規申請フォーム用データ。
+   *
+   * @param applicationTypes 有効な申請種別のリスト
+   * @param formFields 選択中の申請種別のフォームフィールド
+   * @param selectedTypeId 選択中の申請種別 ID
+   */
+  record NewFormData(
+      List<ApplicationTypeReference> applicationTypes,
+      List<FormFieldReference> formFields,
+      @Nullable Long selectedTypeId) {}
+
+  /**
+   * 申請編集フォーム用のデータを取得する。
+   *
+   * @param applicationId 申請 ID
+   * @param applicantId 申請者のユーザー ID（所有権チェック用）
+   * @return 編集フォームデータ
+   * @throws app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException
+   *     申請が見つからない場合
+   */
+  EditFormData loadEditFormData(Long applicationId, Long applicantId);
+
+  /**
+   * 申請編集フォーム用データ。
+   *
+   * @param application 申請
+   * @param applicationTypeName 申請種別名
+   * @param formFields フォームフィールド定義
+   * @param formValues フォーム入力値（フォームフィールド定義 ID → 値）
+   */
+  record EditFormData(
+      Application application,
+      String applicationTypeName,
+      List<FormFieldReference> formFields,
+      Map<Long, String> formValues) {}
+
+  /**
+   * ユーザーの視点から申請詳細を取得する（承認可否フラグ付き）。
+   *
+   * @param applicationId 申請 ID
+   * @param currentUserId 閲覧中のユーザー ID
+   * @return 承認可否フラグ付き申請詳細
+   * @throws app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException
+   *     申請が見つからない場合
+   */
+  ApplicationDetailView findDetailForUser(Long applicationId, Long currentUserId);
+
+  /**
+   * ユーザー視点の申請詳細。承認・再申請の可否フラグを含む。
+   *
+   * @param detail 申請詳細
+   * @param canApprove 現在ユーザーが承認可能か
+   * @param canResubmit 現在ユーザーが再申請可能か
+   * @param currentStepType 現在ステップの承認タイプ（承認不可の場合は null）
+   * @param currentStepOrder 現在ステップの順序（承認不可の場合は -1）
+   */
+  record ApplicationDetailView(
+      ApplicationDetail detail,
+      boolean canApprove,
+      boolean canResubmit,
+      @Nullable String currentStepType,
+      int currentStepOrder) {}
 }

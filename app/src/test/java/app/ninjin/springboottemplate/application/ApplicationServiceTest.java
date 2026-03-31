@@ -22,6 +22,8 @@ import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
+import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
 import app.ninjin.springboottemplate.application.domain.ResolvedStep;
@@ -184,6 +186,132 @@ class ApplicationServiceTest {
 
       assertThatThrownBy(() -> service.submit(99L, 100L))
           .isInstanceOf(ApplicationNotFoundException.class);
+    }
+  }
+
+  @Nested
+  @DisplayName("新規フォームデータ取得")
+  class LoadNewFormData {
+
+    @Test
+    @DisplayName("申請種別IDが指定された場合、そのフィールドを返すこと")
+    void returns_fields_for_specified_type() {
+      var types =
+          List.of(
+              new ApplicationTypeReference(1L, "経費精算", null, true),
+              new ApplicationTypeReference(2L, "出張申請", null, true));
+      given(applicationTypeReferenceRepository.findAllEnabled()).willReturn(types);
+      given(formFieldReferenceRepository.findByApplicationTypeId(2L))
+          .willReturn(
+              List.of(
+                  new FormFieldReference(10L, "destination", "出張先", "TEXT", true, null, false)));
+
+      var result = service.loadNewFormData(2L);
+
+      assertThat(result.applicationTypes()).hasSize(2);
+      assertThat(result.formFields()).hasSize(1);
+      assertThat(result.selectedTypeId()).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("申請種別IDがnullの場合、最初の申請種別のフィールドを返すこと")
+    void returns_first_type_fields_when_no_id() {
+      var types = List.of(new ApplicationTypeReference(1L, "経費精算", null, true));
+      given(applicationTypeReferenceRepository.findAllEnabled()).willReturn(types);
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L))
+          .willReturn(
+              List.of(new FormFieldReference(10L, "amount", "金額", "NUMBER", false, null, false)));
+
+      var result = service.loadNewFormData(null);
+
+      assertThat(result.selectedTypeId()).isEqualTo(1L);
+      assertThat(result.formFields()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("申請種別が空の場合、空のフィールドを返すこと")
+    void returns_empty_fields_when_no_types() {
+      given(applicationTypeReferenceRepository.findAllEnabled()).willReturn(List.of());
+
+      var result = service.loadNewFormData(null);
+
+      assertThat(result.applicationTypes()).isEmpty();
+      assertThat(result.formFields()).isEmpty();
+      assertThat(result.selectedTypeId()).isNull();
+    }
+  }
+
+  @Nested
+  @DisplayName("編集フォームデータ取得")
+  class LoadEditFormData {
+
+    @Test
+    @DisplayName("申請者の申請の場合、編集データを返すこと")
+    void returns_edit_data_for_owner() {
+      var app = draftApp(1L, 100L);
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(app));
+      given(applicationTypeReferenceRepository.findById(1L))
+          .willReturn(Optional.of(new ApplicationTypeReference(1L, "経費精算", null, true)));
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L))
+          .willReturn(
+              List.of(new FormFieldReference(10L, "amount", "金額", "NUMBER", false, null, false)));
+      given(applicationRepository.findFormValuesByApplicationId(1L)).willReturn(List.of());
+
+      var result = service.loadEditFormData(1L, 100L);
+
+      assertThat(result.application().id()).isEqualTo(1L);
+      assertThat(result.applicationTypeName()).isEqualTo("経費精算");
+      assertThat(result.formFields()).hasSize(1);
+    }
+  }
+
+  @Nested
+  @DisplayName("ユーザー向け詳細取得")
+  class FindDetailForUser {
+
+    @Test
+    @DisplayName("承認待ちステップの担当者の場合、canApproveがtrueになること")
+    void can_approve_when_current_step_assignee() {
+      var app = inProgressApp(1L, 100L);
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(app));
+      given(applicationTypeReferenceRepository.findById(1L))
+          .willReturn(Optional.of(new ApplicationTypeReference(1L, "経費精算", null, true)));
+      given(applicantReferenceRepository.findUserNameById(100L)).willReturn(Optional.of("申請者"));
+      given(applicationRepository.findFormValuesByApplicationId(1L)).willReturn(List.of());
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L)).willReturn(List.of());
+      given(approvalRouteRepository.findRouteByApplicationId(1L)).willReturn(Optional.empty());
+
+      var step =
+          new ApprovalStep(
+              10L, 1L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
+      var route = new ApprovalRoute(1L, 1L, NOW);
+      given(approvalRouteRepository.findRouteByApplicationId(1L)).willReturn(Optional.of(route));
+      given(approvalRouteRepository.findStepsByRouteId(1L)).willReturn(List.of(step));
+      given(applicantReferenceRepository.findUserNameById(200L)).willReturn(Optional.of("承認者"));
+
+      var result = service.findDetailForUser(1L, 200L);
+
+      assertThat(result.canApprove()).isTrue();
+      assertThat(result.currentStepType()).isEqualTo("APPROVE");
+      assertThat(result.currentStepOrder()).isEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("差し戻し状態の申請者の場合、canResubmitがtrueになること")
+    void can_resubmit_when_sent_back_and_applicant() {
+      var app = new Application(1L, 1L, 100L, "テスト申請", ApplicationStatus.SENT_BACK, NOW, NOW);
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(app));
+      given(applicationTypeReferenceRepository.findById(1L))
+          .willReturn(Optional.of(new ApplicationTypeReference(1L, "経費精算", null, true)));
+      given(applicantReferenceRepository.findUserNameById(100L)).willReturn(Optional.of("申請者"));
+      given(applicationRepository.findFormValuesByApplicationId(1L)).willReturn(List.of());
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L)).willReturn(List.of());
+      given(approvalRouteRepository.findRouteByApplicationId(1L)).willReturn(Optional.empty());
+
+      var result = service.findDetailForUser(1L, 100L);
+
+      assertThat(result.canResubmit()).isTrue();
+      assertThat(result.canApprove()).isFalse();
     }
   }
 

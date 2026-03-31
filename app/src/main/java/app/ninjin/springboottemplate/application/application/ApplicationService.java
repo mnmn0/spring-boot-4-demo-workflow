@@ -192,6 +192,83 @@ public class ApplicationService implements ApplicationUseCase {
     return new ApplicationPage(items, totalCount, safePage, Math.max(1, totalPages));
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public NewFormData loadNewFormData(@Nullable Long applicationTypeId) {
+    List<ApplicationTypeReferenceRepository.ApplicationTypeReference> types =
+        applicationTypeReferenceRepository.findAllEnabled();
+
+    if (types.isEmpty()) {
+      return new NewFormData(types, List.of(), null);
+    }
+
+    Long selectedId = applicationTypeId != null ? applicationTypeId : types.getFirst().id();
+    List<FormFieldReferenceRepository.FormFieldReference> fields =
+        formFieldReferenceRepository.findByApplicationTypeId(selectedId);
+
+    return new NewFormData(types, fields, selectedId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public EditFormData loadEditFormData(Long applicationId, Long applicantId) {
+    Application app =
+        applicationRepository
+            .findById(applicationId)
+            .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+
+    String applicationTypeName =
+        applicationTypeReferenceRepository
+            .findById(app.applicationTypeId())
+            .map(t -> t.name())
+            .orElse("不明");
+
+    List<FormFieldReferenceRepository.FormFieldReference> fields =
+        formFieldReferenceRepository.findByApplicationTypeId(app.applicationTypeId());
+
+    List<ApplicationFormValue> formValueList =
+        applicationRepository.findFormValuesByApplicationId(applicationId);
+    Map<Long, String> formValueMap = new HashMap<>();
+    for (ApplicationFormValue fv : formValueList) {
+      if (fv.value() != null) {
+        formValueMap.put(fv.formFieldDefinitionId(), fv.value());
+      }
+    }
+
+    return new EditFormData(app, applicationTypeName, fields, formValueMap);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public ApplicationDetailView findDetailForUser(Long applicationId, Long currentUserId) {
+    ApplicationDetail detail = findDetailById(applicationId);
+
+    boolean canApprove = false;
+    boolean canResubmit = false;
+    @Nullable String currentStepType = null;
+    int currentStepOrder = -1;
+
+    if (detail.application().status() == ApplicationStatus.IN_PROGRESS) {
+      for (ApprovalStep step : detail.approvalSteps()) {
+        if (step.status() == ApprovalStepStatus.CURRENT
+            && step.assigneeId().equals(currentUserId)) {
+          canApprove = true;
+          currentStepType = step.approvalType().name();
+          currentStepOrder = step.stepOrder();
+          break;
+        }
+      }
+    }
+
+    if (detail.application().status() == ApplicationStatus.SENT_BACK
+        && detail.application().applicantId().equals(currentUserId)) {
+      canResubmit = true;
+    }
+
+    return new ApplicationDetailView(
+        detail, canApprove, canResubmit, currentStepType, currentStepOrder);
+  }
+
   private Application findOwnedApplication(Long applicationId, Long applicantId) {
     Application app =
         applicationRepository
