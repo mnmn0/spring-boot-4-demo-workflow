@@ -7,6 +7,7 @@
 - **Java 25**, Spring Boot 4.0.4, Gradle
 - **Database**: PostgreSQL / MyBatis / Flyway
 - **Web**: Spring MVC / Thymeleaf / Spring Security
+- **Modulith**: Spring Modulith（モジュール境界の強制）
 - **Null safety**: JSpecify + NullAway（コンパイル時 Null 安全）
 - **Testing**: JUnit 5, Testcontainers, ArchUnit, RestTestClient
 - **Code quality**: Spotless（フォーマット）、JaCoCo（カバレッジ）、OWASP Dependency-Check
@@ -14,7 +15,38 @@
 
 ## Architecture
 
-レイヤードアーキテクチャ：Controller → Service → Repository (MyBatis Mapper)
+Spring Modulith による **5 モジュール構成**。モジュール間の依存は UseCase インターフェースまたは Reference Repository 経由で疎結合を保つ。
+
+| モジュール | 内部構造 | 説明 |
+|---|---|---|
+| `auth` | Flat | 認証（Spring Security に直結） |
+| `organization` | Hexagonal | 組織管理（部署・役職） |
+| `user` | Flat（Template B 移行予定） | ユーザー管理 |
+| `master` | Hexagonal | ワークフロー定義（申請種別・フォーム・承認ルート） |
+| `application` | Hexagonal | ワークフロー実行（申請・承認・代理承認） |
+
+### Hexagonal モジュールの内部構造
+
+```
+<module>/
+  domain/                     ドメインモデル（Record）・例外
+  application/
+    port/in/                  駆動ポート（*UseCase インターフェース）
+    port/out/                 被駆動ポート（*Repository インターフェース）
+    *Service.java             ビジネスロジック実装
+  adapter/
+    in/web/                   Controller・*Command
+    out/persistence/          MyBatis*Repository・*Mapper・*Row
+```
+
+### 命名ルール
+
+- Controller の入力 DTO は `Command`（`Request` は使わない）
+- DB 行マッピングは `Row`（例: `ApplicationRow`）
+- 駆動ポートは `*UseCase`、被駆動ポートは `*Repository`
+- MyBatis 永続化実装は `MyBatis*Repository`
+
+### その他
 
 - 新規パッケージは `package-info.java` に `@NullMarked` を必ず付ける
 - Virtual Threads：`spring.threads.virtual.enabled: true` — Virtual Thread をプールしない
