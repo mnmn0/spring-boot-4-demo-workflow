@@ -156,6 +156,7 @@ class MessageControllerTest {
 `private` を直接テストしたい場合は、ロジックを別クラスに切り出すか `package-private` に変更する。
 
 - リフレクションによる `private` メソッドへのアクセスは**原則禁止**
+- `private` メソッドを増やして対応するのではなく、まず責務分割で解決する
 - テストしたいロジックが `private` になっているなら設計を見直すサイン
 
 ---
