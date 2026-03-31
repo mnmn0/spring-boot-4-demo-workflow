@@ -24,6 +24,7 @@ import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
 import app.ninjin.springboottemplate.application.domain.NotCurrentStepAssigneeException;
 import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -44,6 +45,7 @@ public class ApprovalService implements ApprovalUseCase {
 
   private static final int SEND_BACK_TO_APPLICANT = -1;
   private static final int PAGE_SIZE = 20;
+  private static final ZoneId DEFAULT_ZONE_ID = ZoneId.systemDefault();
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
@@ -245,7 +247,7 @@ public class ApprovalService implements ApprovalUseCase {
     assigneeIds.add(userId);
 
     List<ProxyApproval> activeProxies =
-        proxyApprovalRepository.findActiveByProxyUserId(userId, LocalDate.now());
+        proxyApprovalRepository.findActiveByProxyUserId(userId, LocalDate.now(DEFAULT_ZONE_ID));
     for (ProxyApproval proxy : activeProxies) {
       assigneeIds.add(proxy.originalUserId());
     }
@@ -283,7 +285,9 @@ public class ApprovalService implements ApprovalUseCase {
     }
     if (proxyOriginalUserId != null && step.assigneeId().equals(proxyOriginalUserId)) {
       boolean validProxy =
-          proxyApprovalRepository.findActiveByProxyUserId(actorId, LocalDate.now()).stream()
+          proxyApprovalRepository
+              .findActiveByProxyUserId(actorId, LocalDate.now(DEFAULT_ZONE_ID))
+              .stream()
               .anyMatch(p -> p.originalUserId().equals(proxyOriginalUserId));
       if (validProxy) {
         return;

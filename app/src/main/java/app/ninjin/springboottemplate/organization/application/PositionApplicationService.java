@@ -42,16 +42,18 @@ public class PositionApplicationService implements PositionUseCase {
 
   @Override
   public PositionDto update(Long id, String name, int level) {
-    positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
-    positionRepository.update(id, name, level);
+    Position existing =
+        positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
+    positionRepository.update(existing.id(), name, level);
     return toDto(
         positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id)));
   }
 
   @Override
   public void delete(Long id) {
-    positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
-    positionRepository.delete(id);
+    Position existing =
+        positionRepository.findById(id).orElseThrow(() -> new PositionNotFoundException(id));
+    positionRepository.delete(existing.id());
   }
 
   private static PositionDto toDto(Position pos) {

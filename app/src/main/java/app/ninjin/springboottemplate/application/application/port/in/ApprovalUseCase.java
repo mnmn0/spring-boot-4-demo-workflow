@@ -118,5 +118,10 @@ public interface ApprovalUseCase {
    * @param totalPages 全ページ数
    */
   record PendingApprovalPage(
-      List<PendingApprovalSummary> items, long totalCount, int currentPage, int totalPages) {}
+      List<PendingApprovalSummary> items, long totalCount, int currentPage, int totalPages) {
+
+    public PendingApprovalPage {
+      items = List.copyOf(items);
+    }
+  }
 }
