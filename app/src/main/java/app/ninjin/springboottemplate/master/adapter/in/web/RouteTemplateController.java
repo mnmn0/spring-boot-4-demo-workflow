@@ -1,29 +1,19 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
-import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import app.ninjin.springboottemplate.master.domain.ApprovalType;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplate;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateNotFoundException;
-import app.ninjin.springboottemplate.master.domain.RouteTemplateStep;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepLimitExceededException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepNotFoundException;
 import app.ninjin.springboottemplate.master.domain.StepType;
 import jakarta.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -35,7 +25,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import tools.jackson.databind.json.JsonMapper;
 
 /** ルートテンプレート管理画面のコントローラー。 */
 @Controller
@@ -44,12 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class RouteTemplateController {
 
   private final RouteTemplateUseCase routeTemplateUseCase;
-  private final ApplicationTypeUseCase applicationTypeUseCase;
-  private final FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-  private final UserReferenceRepository userReferenceRepository;
-  private final PositionReferenceRepository positionReferenceRepository;
   private final MessageSource messageSource;
-  private final JsonMapper jsonMapper;
 
   /**
    * ルートテンプレート管理ページを表示する。
@@ -60,52 +44,17 @@ public class RouteTemplateController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    ApplicationType applicationType =
-        applicationTypeUseCase
-            .findById(applicationTypeId)
-            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
+    RouteTemplateIndexData data = routeTemplateUseCase.loadIndexData(applicationTypeId);
 
-    @Nullable RouteTemplate routeTemplate =
-        routeTemplateUseCase.findByApplicationTypeId(applicationTypeId).orElse(null);
-
-    List<RouteTemplateStep> steps =
-        routeTemplate != null
-            ? routeTemplateUseCase.findStepsByRouteTemplateId(routeTemplate.id())
-            : List.of();
-
-    List<FormFieldDefinition> conditionFields =
-        formFieldDefinitionUseCase.findByApplicationTypeId(applicationTypeId).stream()
-            .filter(FormFieldDefinition::usedForCondition)
-            .toList();
-
-    Map<Long, String> userNameMap = new HashMap<>();
-    Map<Long, String> positionNameMap = new HashMap<>();
-    Map<Long, String> conditionJsonMap = new HashMap<>();
-    for (RouteTemplateStep step : steps) {
-      if (step.assigneeUserId() != null) {
-        userReferenceRepository
-            .findNameById(step.assigneeUserId())
-            .ifPresent(name -> userNameMap.put(step.assigneeUserId(), name));
-      }
-      if (step.assigneePositionId() != null) {
-        positionReferenceRepository
-            .findNameById(step.assigneePositionId())
-            .ifPresent(name -> positionNameMap.put(step.assigneePositionId(), name));
-      }
-      if (step.condition() != null) {
-        conditionJsonMap.put(step.id(), jsonMapper.writeValueAsString(step.condition()));
-      }
-    }
-
-    model.addAttribute("applicationType", applicationType);
-    model.addAttribute("routeTemplate", routeTemplate);
-    model.addAttribute("steps", steps);
-    model.addAttribute("conditionFields", conditionFields);
-    model.addAttribute("conditionJsonMap", conditionJsonMap);
-    model.addAttribute("userNameMap", userNameMap);
-    model.addAttribute("positionNameMap", positionNameMap);
-    model.addAttribute("users", userReferenceRepository.findAllEnabled());
-    model.addAttribute("positions", positionReferenceRepository.findAll());
+    model.addAttribute("applicationType", data.applicationType());
+    model.addAttribute("routeTemplate", data.routeTemplate());
+    model.addAttribute("steps", data.steps());
+    model.addAttribute("conditionFields", data.conditionFields());
+    model.addAttribute("conditionJsonMap", data.conditionJsonMap());
+    model.addAttribute("userNameMap", data.userNameMap());
+    model.addAttribute("positionNameMap", data.positionNameMap());
+    model.addAttribute("users", data.users());
+    model.addAttribute("positions", data.positions());
     model.addAttribute("stepTypes", StepType.values());
     model.addAttribute("approvalTypes", ApprovalType.values());
     model.addAttribute("activeMenu", "applicationTypes");

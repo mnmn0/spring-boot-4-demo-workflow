@@ -1,21 +1,16 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase.FormFieldIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FieldOption;
 import app.ninjin.springboottemplate.master.domain.FieldType;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
 import jakarta.validation.Valid;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -27,7 +22,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import tools.jackson.databind.json.JsonMapper;
 
 /** フォームフィールド定義管理画面のコントローラー。 */
 @Controller
@@ -36,9 +30,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class FormFieldDefinitionController {
 
   private final FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-  private final ApplicationTypeUseCase applicationTypeUseCase;
+  private final OptionsJsonParser optionsJsonParser;
   private final MessageSource messageSource;
-  private final JsonMapper jsonMapper;
 
   /**
    * フォームフィールド定義一覧ページを表示する。
@@ -49,21 +42,11 @@ public class FormFieldDefinitionController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    ApplicationType applicationType =
-        applicationTypeUseCase
-            .findById(applicationTypeId)
-            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
-    List<FormFieldDefinition> formFields =
-        formFieldDefinitionUseCase.findByApplicationTypeId(applicationTypeId);
-    Map<Long, String> optionsJsonMap = new HashMap<>();
-    for (FormFieldDefinition field : formFields) {
-      if (!field.options().isEmpty()) {
-        optionsJsonMap.put(field.id(), jsonMapper.writeValueAsString(field.options()));
-      }
-    }
-    model.addAttribute("applicationType", applicationType);
-    model.addAttribute("formFields", formFields);
-    model.addAttribute("optionsJsonMap", optionsJsonMap);
+    FormFieldIndexData data = formFieldDefinitionUseCase.loadIndexData(applicationTypeId);
+
+    model.addAttribute("applicationType", data.applicationType());
+    model.addAttribute("formFields", data.formFields());
+    model.addAttribute("optionsJsonMap", data.optionsJsonMap());
     model.addAttribute("fieldTypes", FieldType.values());
     model.addAttribute("activeMenu", "applicationTypes");
     return "form-field-definitions";
@@ -92,7 +75,7 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = parseOptions(command.optionsJson());
+      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
       formFieldDefinitionUseCase.create(
           applicationTypeId,
           command.fieldName(),
@@ -144,7 +127,7 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = parseOptions(command.optionsJson());
+      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
       formFieldDefinitionUseCase.update(
           id,
           command.fieldName(),
@@ -209,14 +192,5 @@ public class FormFieldDefinitionController {
       @PathVariable Long applicationTypeId, @RequestBody @Valid ReorderFormFieldsCommand command) {
     formFieldDefinitionUseCase.reorder(applicationTypeId, command.orderedIds());
     return ResponseEntity.ok().build();
-  }
-
-  private List<FieldOption> parseOptions(@Nullable String optionsJson) {
-    if (optionsJson == null || optionsJson.isBlank()) {
-      return List.of();
-    }
-    return jsonMapper.readValue(
-        optionsJson,
-        jsonMapper.getTypeFactory().constructCollectionType(List.class, FieldOption.class));
   }
 }
