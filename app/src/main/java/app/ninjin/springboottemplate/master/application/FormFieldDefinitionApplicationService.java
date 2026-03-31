@@ -74,12 +74,13 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       boolean required,
       List<FieldOption> options,
       boolean usedForCondition) {
-    applicationTypeRepository
-        .findById(applicationTypeId)
-        .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
+    var applicationType =
+        applicationTypeRepository
+            .findById(applicationTypeId)
+            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
 
     if (formFieldDefinitionRepository.existsByApplicationTypeIdAndFieldName(
-        applicationTypeId, fieldName)) {
+        applicationType.id(), fieldName)) {
       throw new FormFieldNameAlreadyExistsException(fieldName);
     }
 
@@ -87,7 +88,7 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       String optionsJson = serializeOptions(options);
       Long id =
           formFieldDefinitionRepository.insert(
-              applicationTypeId,
+              applicationType.id(),
               fieldName,
               label,
               fieldType,

@@ -1,10 +1,11 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationDetailView;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationPage;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.EditFormData;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.NewFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
@@ -38,7 +39,8 @@ class ApplicationController {
   private static final Set<ApplicationStatus> DEFAULT_STATUSES =
       Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
 
-  private final ApplicationUseCase applicationUseCase;
+  private final ApplicationCommandUseCase applicationCommandUseCase;
+  private final ApplicationQueryUseCase applicationQueryUseCase;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
@@ -51,7 +53,7 @@ class ApplicationController {
     Long applicantId = authenticatedUserHolder.getCurrentUserId();
 
     Set<ApplicationStatus> statuses = parseStatuses(status);
-    ApplicationPage appPage = applicationUseCase.listByApplicant(applicantId, statuses, page);
+    ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, statuses, page);
 
     model.addAttribute("page", appPage);
     model.addAttribute("currentStatus", status);
@@ -64,11 +66,11 @@ class ApplicationController {
       @RequestParam(required = false) @Nullable Long applicationTypeId,
       Model model,
       Locale locale) {
-    NewFormData data = applicationUseCase.loadNewFormData(applicationTypeId);
+    NewFormData formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
 
-    model.addAttribute("applicationTypes", data.applicationTypes());
-    model.addAttribute("formFields", data.formFields());
-    model.addAttribute("selectedTypeId", data.selectedTypeId());
+    model.addAttribute("applicationTypes", formData.applicationTypes());
+    model.addAttribute("formFields", formData.formFields());
+    model.addAttribute("selectedTypeId", formData.selectedTypeId());
     model.addAttribute("activeMenu", "applications");
     return "applications/new";
   }
@@ -91,7 +93,7 @@ class ApplicationController {
       Map<Long, String> formValues = FormValueExtractor.extract(allParams);
 
       Application app =
-          applicationUseCase.create(
+          applicationCommandUseCase.create(
               command.applicationTypeId(), applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("application.created", null, locale));
@@ -107,23 +109,22 @@ class ApplicationController {
   String editForm(@PathVariable Long id, Model model, Locale locale) {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
-      EditFormData data = applicationUseCase.loadEditFormData(id);
+      EditFormData formData = applicationQueryUseCase.getEditFormData(id, applicantId);
 
-      if (!data.application().applicantId().equals(applicantId)) {
-        return "redirect:/applications";
-      }
-      if (data.application().status() != ApplicationStatus.DRAFT
-          && data.application().status() != ApplicationStatus.SENT_BACK) {
+      if (formData.application().status() != ApplicationStatus.DRAFT
+          && formData.application().status() != ApplicationStatus.SENT_BACK) {
         return "redirect:/applications/" + id;
       }
 
-      model.addAttribute("currentApplication", data.application());
-      model.addAttribute("applicationTypeName", data.applicationTypeName());
-      model.addAttribute("formFields", data.formFields());
-      model.addAttribute("formValues", data.formValues());
+      model.addAttribute("currentApplication", formData.application());
+      model.addAttribute("applicationTypeName", formData.applicationTypeName());
+      model.addAttribute("formFields", formData.formFields());
+      model.addAttribute("formValues", formData.formValueMap());
       model.addAttribute("activeMenu", "applications");
       return "applications/edit";
     } catch (ApplicationNotFoundException e) {
+      return "redirect:/applications";
+    } catch (IllegalArgumentException e) {
       return "redirect:/applications";
     }
   }
@@ -145,7 +146,7 @@ class ApplicationController {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
       Map<Long, String> formValues = FormValueExtractor.extract(allParams);
-      applicationUseCase.saveDraft(id, applicantId, command.title(), formValues);
+      applicationCommandUseCase.saveDraft(id, applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("application.draftSaved", null, locale));
       return "redirect:/applications/" + id + "/edit";
@@ -164,7 +165,7 @@ class ApplicationController {
   String submit(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
-      applicationUseCase.submit(id, applicantId);
+      applicationCommandUseCase.submit(id, applicantId);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("application.submitted", null, locale));
       return "redirect:/applications/" + id;
@@ -191,13 +192,13 @@ class ApplicationController {
   String detail(@PathVariable Long id, Model model, Locale locale) {
     try {
       Long currentUserId = authenticatedUserHolder.getCurrentUserId();
-      ApplicationDetailView view = applicationUseCase.findDetailForUser(id, currentUserId);
+      ApplicationDetail detail = applicationQueryUseCase.findDetailById(id);
 
-      model.addAttribute("detail", view.detail());
-      model.addAttribute("canApprove", view.canApprove());
-      model.addAttribute("canResubmit", view.canResubmit());
-      model.addAttribute("currentStepType", view.currentStepType());
-      model.addAttribute("currentStepOrder", view.currentStepOrder());
+      model.addAttribute("detail", detail);
+      model.addAttribute("canApprove", detail.canApprove(currentUserId));
+      model.addAttribute("canResubmit", detail.canResubmit(currentUserId));
+      model.addAttribute("currentStepType", detail.currentStepType(currentUserId));
+      model.addAttribute("currentStepOrder", detail.currentStepOrder(currentUserId));
       model.addAttribute("activeMenu", "applications");
       return "applications/detail";
     } catch (ApplicationNotFoundException e) {

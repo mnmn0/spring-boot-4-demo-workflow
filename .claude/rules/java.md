@@ -134,6 +134,11 @@ class UserService {
 
 - **すべての public / package-private クラスに Javadoc を付ける**
 - メソッドレベルの Javadoc は public API や `@Override` で意図が不明な場合に付ける
+- `private` メソッドは原則追加しない
+- 抽出したいロジックがある場合は、まず package-private な別クラスや値オブジェクトへ切り出せないか検討する
+- どうしても `private` メソッドが必要な場合は、その理由が明確であること
+- 例外的に `private` メソッドを追加した場合は Javadoc を付ける
+- その場合も、コメントでごまかさず、まずメソッド名・引数・分割で意図が伝わる形に直す
 - `@param` / `@return` / `@throws` は必要に応じて記載する
 - 自明な getter / setter には不要
 

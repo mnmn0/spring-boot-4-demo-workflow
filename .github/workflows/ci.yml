@@ -39,6 +39,15 @@ jobs:
           name: jacoco-report
           path: app/build/reports/jacoco/
 
+      - name: Upload static analysis reports
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: static-analysis-reports
+          path: |
+            app/build/reports/checkstyle/
+            app/build/reports/spotbugs/
+
   e2e:
     runs-on: ubuntu-latest
     needs: build

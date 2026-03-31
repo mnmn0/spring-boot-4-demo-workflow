@@ -13,12 +13,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationDetail;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationDetailView;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.ApplicationPage;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.EditFormData;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationUseCase.NewFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
@@ -41,7 +41,8 @@ class ApplicationControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean ApplicationUseCase applicationUseCase;
+  @MockitoBean ApplicationCommandUseCase applicationCommandUseCase;
+  @MockitoBean ApplicationQueryUseCase applicationQueryUseCase;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -56,7 +57,7 @@ class ApplicationControllerTest {
   @DisplayName("申請一覧ページが表示されること")
   void list_returns_view_with_page_data() throws Exception {
     var page = new ApplicationPage(List.of(), 0L, 1, 0);
-    given(applicationUseCase.listByApplicant(eq(TEST_USER_ID), any(), eq(1))).willReturn(page);
+    given(applicationQueryUseCase.listByApplicant(eq(TEST_USER_ID), any(), eq(1))).willReturn(page);
 
     mockMvc
         .perform(get("/applications"))
@@ -71,7 +72,7 @@ class ApplicationControllerTest {
   void newForm_returns_view_with_form_data() throws Exception {
     var types = List.of(new ApplicationTypeReference(1L, "経費精算", null, true));
     var data = new NewFormData(types, List.of(), 1L);
-    given(applicationUseCase.loadNewFormData(1L)).willReturn(data);
+    given(applicationQueryUseCase.getNewFormData(1L)).willReturn(data);
 
     mockMvc
         .perform(get("/applications/new").param("applicationTypeId", "1"))
@@ -85,7 +86,8 @@ class ApplicationControllerTest {
   @DisplayName("申請を作成して編集画面にリダイレクトされること")
   void create_redirects_on_success() throws Exception {
     var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
-    given(applicationUseCase.create(eq(1L), eq(TEST_USER_ID), eq("テスト申請"), any())).willReturn(app);
+    given(applicationCommandUseCase.create(eq(1L), eq(TEST_USER_ID), eq("テスト申請"), any()))
+        .willReturn(app);
 
     mockMvc
         .perform(
@@ -103,7 +105,7 @@ class ApplicationControllerTest {
   void editForm_returns_view_with_edit_data() throws Exception {
     var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
     var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
 
     mockMvc
         .perform(get("/applications/10/edit"))
@@ -119,8 +121,7 @@ class ApplicationControllerTest {
     var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
     var detail =
         new ApplicationDetail(app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of());
-    var detailView = new ApplicationDetailView(detail, false, false, null, -1);
-    given(applicationUseCase.findDetailForUser(10L, TEST_USER_ID)).willReturn(detailView);
+    given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
 
     mockMvc
         .perform(get("/applications/10"))
@@ -139,7 +140,7 @@ class ApplicationControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(applicationUseCase).should().submit(10L, TEST_USER_ID);
+    then(applicationCommandUseCase).should().submit(10L, TEST_USER_ID);
   }
 
   @Test
@@ -151,15 +152,16 @@ class ApplicationControllerTest {
         .andExpect(redirectedUrl("/applications/10/edit"))
         .andExpect(flash().attributeExists("success"));
 
-    then(applicationUseCase).should().saveDraft(eq(10L), eq(TEST_USER_ID), eq("更新タイトル"), any());
+    then(applicationCommandUseCase)
+        .should()
+        .saveDraft(eq(10L), eq(TEST_USER_ID), eq("更新タイトル"), any());
   }
 
   @Test
   @DisplayName("他のユーザーの申請を編集しようとすると一覧にリダイレクトされること")
   void editForm_redirects_when_not_owner() throws Exception {
-    var app = new Application(10L, 1L, 999L, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
-    var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID))
+        .willThrow(new IllegalArgumentException("この申請を操作する権限がありません"));
 
     mockMvc
         .perform(get("/applications/10/edit"))
@@ -173,7 +175,7 @@ class ApplicationControllerTest {
     var app =
         new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
     var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
-    given(applicationUseCase.loadEditFormData(10L)).willReturn(editData);
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
 
     mockMvc
         .perform(get("/applications/10/edit"))

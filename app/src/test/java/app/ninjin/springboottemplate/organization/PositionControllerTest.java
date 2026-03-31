@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.organization.adapter.in.web.PositionController;
+import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
-import app.ninjin.springboottemplate.organization.domain.Position;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -37,7 +37,7 @@ class PositionControllerTest {
   @WithMockUser
   @DisplayName("役職一覧ページが表示されること")
   void index_returns_view() throws Exception {
-    given(positionUseCase.findAll()).willReturn(List.of(new Position(1L, "部長", 6, NOW, NOW)));
+    given(positionUseCase.findAll()).willReturn(List.of(new PositionDto(1L, "部長", 6, NOW)));
 
     mockMvc
         .perform(get("/positions"))
@@ -50,7 +50,7 @@ class PositionControllerTest {
   @WithMockUser
   @DisplayName("役職を作成してリダイレクトされること")
   void create_redirects() throws Exception {
-    given(positionUseCase.create("課長", 4)).willReturn(new Position(1L, "課長", 4, NOW, NOW));
+    given(positionUseCase.create("課長", 4)).willReturn(new PositionDto(1L, "課長", 4, NOW));
 
     mockMvc
         .perform(post("/positions").with(csrf()).param("name", "課長").param("level", "4"))
@@ -63,7 +63,7 @@ class PositionControllerTest {
   @WithMockUser
   @DisplayName("役職を更新してリダイレクトされること")
   void update_redirects() throws Exception {
-    given(positionUseCase.update(1L, "新名", 5)).willReturn(new Position(1L, "新名", 5, NOW, NOW));
+    given(positionUseCase.update(1L, "新名", 5)).willReturn(new PositionDto(1L, "新名", 5, NOW));
 
     mockMvc
         .perform(post("/positions/1/edit").with(csrf()).param("name", "新名").param("level", "5"))
