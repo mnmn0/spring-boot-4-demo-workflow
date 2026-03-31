@@ -26,12 +26,31 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   ├── PositionService.java
 │   └── PositionController.java
 │
-├── user/            # ユーザー管理モジュール (#4, #6)
+├── user/            # ユーザー管理モジュール (#4, #6, #43)
 │   ├── package-info.java
-│   ├── User.java
-│   ├── UserMapper.java
-│   ├── UserService.java
-│   └── UserController.java
+│   ├── domain/
+│   │   ├── User.java
+│   │   ├── UserNotFoundException.java
+│   │   └── EmailAlreadyExistsException.java
+│   ├── application/
+│   │   ├── UserApplicationService.java
+│   │   └── port/
+│   │       ├── in/
+│   │       │   ├── UserUseCase.java
+│   │       │   └── UserListItem.java
+│   │       └── out/
+│   │           └── UserRepository.java
+│   └── adapter/
+│       ├── in/web/
+│       │   ├── UserController.java
+│       │   ├── UserApiController.java
+│       │   ├── UserResponse.java
+│       │   ├── CreateUserCommand.java
+│       │   ├── UpdateUserCommand.java
+│       │   └── ResetPasswordCommand.java
+│       └── out/persistence/
+│           ├── MyBatisUserRepository.java
+│           └── UserMapper.java
 │
 ├── master/          # ワークフロー定義モジュール (#7, #8, #9)
 │   ├── package-info.java
@@ -122,16 +141,19 @@ app/src/test/java/app/ninjin/springboottemplate/
 
 ## 命名規則
 
-| 種類 | 接尾辞 | 例 |
-|---|---|---|
-| レコード（エンティティ） | なし | `User`, `Department` |
-| マッパー | `Mapper` | `UserMapper` |
-| サービス | `Service` | `UserService` |
-| コントローラ | `Controller` | `UserController` |
-| リクエスト DTO | `Request` | `CreateUserRequest` |
-| レスポンス DTO | `Response` | `UserResponse` |
-| カスタム例外 | `Exception` | `UserNotFoundException` |
-| ドメインイベント | `Event` | `ApplicationSubmittedEvent` |
+| 種類 | 接尾辞 / パターン | 配置先 | 例 |
+|---|---|---|---|
+| ドメインレコード | なし | `domain/` | `User`, `Department` |
+| ドメイン例外 | `Exception` | `domain/` | `UserNotFoundException` |
+| 入力ポート | `UseCase` | `application/port/in/` | `UserUseCase` |
+| 出力ポート | `Repository` | `application/port/out/` | `UserRepository` |
+| アプリケーションサービス | `ApplicationService` | `application/` | `UserApplicationService` |
+| コントローラ | `Controller` | `adapter/in/web/` | `UserController` |
+| コマンド DTO | `Command` | `adapter/in/web/` | `CreateUserCommand` |
+| レスポンス DTO | `Response` | `adapter/in/web/` | `UserResponse` |
+| 永続化アダプタ | `MyBatis*Repository` | `adapter/out/persistence/` | `MyBatisUserRepository` |
+| マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
+| ドメインイベント | `Event` | `domain/` | `ApplicationSubmittedEvent` |
 
 ## パッケージへの @NullMarked 追加
 
@@ -159,3 +181,51 @@ organization ← user ← application → notification
 - **notification**: user に依存（通知先ユーザー）。application からはドメインイベント経由で通知を生成
 
 モジュール間の直接依存を最小限にし、特に **application → notification** はドメインイベント（`@ApplicationModuleListener`）で疎結合にする。
+
+## モジュール公開境界（Named Interface）
+
+Spring Modulith の `@NamedInterface` により、各モジュールの公開 API を `application/port/in/` パッケージに限定している。`@NamedInterface` が宣言されたモジュールでは、宣言されていないサブパッケージは内部実装として外部からアクセスできなくなる。
+
+### 公開面の定義
+
+| モジュール | Named Interface | パッケージ | 公開する型 |
+|---|---|---|---|
+| `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
+| `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
+| `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
+| `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
+| `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
+
+### allowedDependencies
+
+`@ApplicationModule(allowedDependencies = {...})` で許可する依存先を明示し、意図しないモジュール間依存をテストで検出する。
+
+| モジュール | 許可する依存 |
+|---|---|
+| `organization` | なし（基盤モジュール） |
+| `auth` | なし |
+| `user` | `organization :: api` |
+| `application` | `auth` |
+| `master` | なし（Reference Repository パターンで SQL 直接参照） |
+
+### UseCase の戻り値と DTO
+
+UseCase インターフェースの戻り値にはドメインオブジェクトを使わず、`port/in/` に定義した DTO レコードを使用する。これにより、ドメインモデルの変更がモジュール境界を超えて伝播しない。
+
+```java
+// NG: ドメイン型を外部に漏洩
+List<Department> findAll();
+
+// OK: DTO で公開
+List<DepartmentDto> findAll();
+```
+
+### Reference Repository パターン
+
+モジュール間のデータ参照で Java 型の依存を避けたい場合は、参照元モジュール内に Reference Repository（出力ポート）を定義し、SQL で直接他モジュールのテーブルを参照する。
+
+```
+application/application/port/out/ApplicantReferenceRepository  → users, departments テーブル
+master/application/port/out/UserReferenceRepository             → users テーブル
+```

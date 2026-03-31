@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

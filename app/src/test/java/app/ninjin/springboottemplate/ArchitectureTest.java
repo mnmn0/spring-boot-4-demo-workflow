@@ -10,22 +10,48 @@ import com.tngtech.archunit.lang.ArchRule;
 class ArchitectureTest {
 
   @ArchTest
-  static final ArchRule services_should_not_depend_on_controllers =
+  static final ArchRule domain_should_not_depend_on_spring_or_mybatis =
       noClasses()
           .that()
-          .resideInAPackage("..service..")
+          .resideInAPackage("..domain..")
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..controller..")
+          .resideInAnyPackage(
+              "org.springframework..",
+              "org.apache.ibatis..",
+              "jakarta.servlet..",
+              "jakarta.validation..")
           .allowEmptyShould(true);
 
   @ArchTest
-  static final ArchRule repositories_should_not_depend_on_services_or_controllers =
+  static final ArchRule application_layer_should_not_depend_on_adapters =
       noClasses()
           .that()
-          .resideInAPackage("..repository..")
+          .resideInAPackage("..application..")
+          .and()
+          .resideOutsideOfPackage("..adapter..")
           .should()
           .dependOnClassesThat()
-          .resideInAnyPackage("..service..", "..controller..")
+          .resideInAPackage("..adapter..")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule adapter_in_should_not_depend_on_adapter_out =
+      noClasses()
+          .that()
+          .resideInAPackage("..adapter.in..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..adapter.out..")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule adapter_out_should_not_depend_on_adapter_in =
+      noClasses()
+          .that()
+          .resideInAPackage("..adapter.out..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..adapter.in..")
           .allowEmptyShould(true);
 }

@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

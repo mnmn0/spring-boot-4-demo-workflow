@@ -1,5 +1,7 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
+import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,12 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UserApiController {
 
-  private final UserService userService;
+  private final UserUseCase userUseCase;
 
   /** 全ユーザーを一覧で返す。 */
   @GetMapping
   List<UserListItem> findAll() {
-    return userService.findAll();
+    return userUseCase.findAll();
   }
 
   /**
@@ -30,7 +32,7 @@ public class UserApiController {
    */
   @GetMapping("/{id}")
   ResponseEntity<UserResponse> findById(@PathVariable Long id) {
-    return userService
+    return userUseCase
         .findById(id)
         .map(UserResponse::from)
         .map(ResponseEntity::ok)
