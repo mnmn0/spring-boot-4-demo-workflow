@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 import app.ninjin.springboottemplate.organization.application.DepartmentApplicationService;
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.out.DepartmentRepository;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
 import app.ninjin.springboottemplate.organization.domain.Department;
@@ -42,12 +43,16 @@ class DepartmentApplicationServiceTest {
   @DisplayName("findAll")
   class FindAll {
     @Test
-    @DisplayName("全件取得でリポジトリの結果を返すこと")
+    @DisplayName("全件取得でリポジトリの結果を DTO に変換して返すこと")
     void returns_all_departments() {
       var departments = List.of(dept(1L, "本社", null, "/1/"));
       given(departmentRepository.findAll()).willReturn(departments);
 
-      assertThat(departmentService.findAll()).isEqualTo(departments);
+      var result = departmentService.findAll();
+
+      assertThat(result).hasSize(1);
+      assertThat(result.getFirst().name()).isEqualTo("本社");
+      assertThat(result.getFirst()).isInstanceOf(DepartmentDto.class);
     }
   }
 
@@ -55,12 +60,16 @@ class DepartmentApplicationServiceTest {
   @DisplayName("findById")
   class FindById {
     @Test
-    @DisplayName("存在するIDでOptionalに包んで返すこと")
+    @DisplayName("存在するIDで DTO に変換して Optional に包んで返すこと")
     void returns_department_when_found() {
       var department = dept(1L, "本社", null, "/1/");
       given(departmentRepository.findById(1L)).willReturn(Optional.of(department));
 
-      assertThat(departmentService.findById(1L)).hasValue(department);
+      var result = departmentService.findById(1L);
+
+      assertThat(result).isPresent();
+      assertThat(result.get().name()).isEqualTo("本社");
+      assertThat(result.get()).isInstanceOf(DepartmentDto.class);
     }
 
     @Test
@@ -245,7 +254,7 @@ class DepartmentApplicationServiceTest {
   @DisplayName("getAncestors")
   class GetAncestors {
     @Test
-    @DisplayName("祖先部署をルートから順に返すこと")
+    @DisplayName("祖先部署を DTO に変換してルートから順に返すこと")
     void returns_ancestors_from_root() {
       var child = dept(3L, "営業1課", 2L, "/1/2/3/");
       given(departmentRepository.findById(3L)).willReturn(Optional.of(child));
@@ -257,6 +266,7 @@ class DepartmentApplicationServiceTest {
       assertThat(result).hasSize(2);
       assertThat(result.get(0).name()).isEqualTo("本社");
       assertThat(result.get(1).name()).isEqualTo("営業部");
+      assertThat(result.getFirst()).isInstanceOf(DepartmentDto.class);
     }
 
     @Test
