@@ -26,12 +26,31 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   ├── PositionService.java
 │   └── PositionController.java
 │
-├── user/            # ユーザー管理モジュール (#4, #6)
+├── user/            # ユーザー管理モジュール (#4, #6, #43)
 │   ├── package-info.java
-│   ├── User.java
-│   ├── UserMapper.java
-│   ├── UserService.java
-│   └── UserController.java
+│   ├── domain/
+│   │   ├── User.java
+│   │   ├── UserNotFoundException.java
+│   │   └── EmailAlreadyExistsException.java
+│   ├── application/
+│   │   ├── UserApplicationService.java
+│   │   └── port/
+│   │       ├── in/
+│   │       │   ├── UserUseCase.java
+│   │       │   └── UserListItem.java
+│   │       └── out/
+│   │           └── UserRepository.java
+│   └── adapter/
+│       ├── in/web/
+│       │   ├── UserController.java
+│       │   ├── UserApiController.java
+│       │   ├── UserResponse.java
+│       │   ├── CreateUserCommand.java
+│       │   ├── UpdateUserCommand.java
+│       │   └── ResetPasswordCommand.java
+│       └── out/persistence/
+│           ├── MyBatisUserRepository.java
+│           └── UserMapper.java
 │
 ├── master/          # ワークフロー定義モジュール (#7, #8, #9)
 │   ├── package-info.java
@@ -109,16 +128,19 @@ app/src/test/java/app/ninjin/springboottemplate/
 
 ## 命名規則
 
-| 種類 | 接尾辞 | 例 |
-|---|---|---|
-| レコード（エンティティ） | なし | `User`, `Department` |
-| マッパー | `Mapper` | `UserMapper` |
-| サービス | `Service` | `UserService` |
-| コントローラ | `Controller` | `UserController` |
-| リクエスト DTO | `Request` | `CreateUserRequest` |
-| レスポンス DTO | `Response` | `UserResponse` |
-| カスタム例外 | `Exception` | `UserNotFoundException` |
-| ドメインイベント | `Event` | `ApplicationSubmittedEvent` |
+| 種類 | 接尾辞 / パターン | 配置先 | 例 |
+|---|---|---|---|
+| ドメインレコード | なし | `domain/` | `User`, `Department` |
+| ドメイン例外 | `Exception` | `domain/` | `UserNotFoundException` |
+| 入力ポート | `UseCase` | `application/port/in/` | `UserUseCase` |
+| 出力ポート | `Repository` | `application/port/out/` | `UserRepository` |
+| アプリケーションサービス | `ApplicationService` | `application/` | `UserApplicationService` |
+| コントローラ | `Controller` | `adapter/in/web/` | `UserController` |
+| コマンド DTO | `Command` | `adapter/in/web/` | `CreateUserCommand` |
+| レスポンス DTO | `Response` | `adapter/in/web/` | `UserResponse` |
+| 永続化アダプタ | `MyBatis*Repository` | `adapter/out/persistence/` | `MyBatisUserRepository` |
+| マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
+| ドメインイベント | `Event` | `domain/` | `ApplicationSubmittedEvent` |
 
 ## パッケージへの @NullMarked 追加
 
@@ -160,7 +182,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `application` | `api` | `application/port/in/` | `ApplicationUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
 | `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
 | `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
-| `user` | （デフォルト） | ルートパッケージ | `UserService` 等（フラット構造） |
+| `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
 
 ### allowedDependencies
 

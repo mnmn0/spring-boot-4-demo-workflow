@@ -1,5 +1,6 @@
-package app.ninjin.springboottemplate.user;
+package app.ninjin.springboottemplate.user.adapter.in.web;
 
+import app.ninjin.springboottemplate.user.domain.User;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * @param createdAt 作成日時
  * @param updatedAt 更新日時
  */
-public record UserResponse(
+record UserResponse(
     Long id,
     String name,
     String email,
