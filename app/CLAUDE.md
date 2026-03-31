@@ -39,7 +39,7 @@ Spring Modulith による **5 モジュール構成**。モジュール間の依
     out/persistence/          MyBatis*Repository・*Mapper・*Row
 ```
 
-### Flat モジュールの内部構造（auth・user）
+### Flat モジュールの内部構造（auth）
 
 ```
 <module>/

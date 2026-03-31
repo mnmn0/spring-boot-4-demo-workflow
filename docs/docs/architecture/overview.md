@@ -59,7 +59,7 @@ graph LR
     app[application\nワークフロー実行]
 
     user -->|UseCase| org
-    master -->|UseCase| org
+    master -->|Reference| org
     master -->|Reference| user
     app -->|Reference| org
     app -->|Reference| user
