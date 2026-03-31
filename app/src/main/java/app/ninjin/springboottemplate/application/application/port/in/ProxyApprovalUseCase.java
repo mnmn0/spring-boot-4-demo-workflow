@@ -1,11 +1,35 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
+import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /** 代理承認設定に関するユースケースを定義するインターフェース。 */
 public interface ProxyApprovalUseCase {
+
+  /**
+   * 代理承認設定一覧画面の表示に必要なデータを取得する。
+   *
+   * @param currentUserId 現在のユーザー ID
+   * @return 一覧表示データ
+   */
+  ProxyApprovalListData loadListData(Long currentUserId);
+
+  /**
+   * 代理承認設定一覧画面の表示データ。
+   *
+   * @param proxyApprovals 代理承認設定のリスト
+   * @param userNames ユーザー ID → ユーザー名のマップ
+   * @param currentUserId 現在のユーザー ID
+   * @param users ユーザー選択肢のリスト
+   */
+  record ProxyApprovalListData(
+      List<ProxyApproval> proxyApprovals,
+      Map<Long, String> userNames,
+      Long currentUserId,
+      List<ApplicantReferenceRepository.UserReference> users) {}
 
   /**
    * 代理承認設定を新規作成する。
