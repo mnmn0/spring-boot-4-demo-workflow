@@ -38,7 +38,7 @@ class MagicLinkService {
 
   private final MagicLinkTokenMapper magicLinkTokenMapper;
   private final AuthUserMapper authUserMapper;
-  private final SesEmailSender sesEmailSender;
+  private final EmailSender emailSender;
   private final MagicLinkProperties properties;
   private final MessageSource messageSource;
 
@@ -67,7 +67,7 @@ class MagicLinkService {
     String magicLinkUrl = properties.baseUrl() + "/login/verify?token=" + rawToken;
     String subject = messageSource.getMessage("magicLink.emailSubject", null, Locale.JAPANESE);
     try {
-      sesEmailSender.sendMagicLink(email, subject, magicLinkUrl);
+      emailSender.sendMagicLink(email, subject, magicLinkUrl);
     } catch (RuntimeException e) {
       log.error("Failed to send magic link email to {}", email, e);
     }

@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +26,6 @@ class LoginIntegrationTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired AuthUserMapper authUserMapper;
-  @MockitoBean SesEmailSender sesEmailSender;
 
   @BeforeEach
   void setUp() {

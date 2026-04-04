@@ -3,6 +3,7 @@ package app.ninjin.springboottemplate.auth;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.services.ses.SesClient;
 import software.amazon.awssdk.services.ses.model.Body;
@@ -11,24 +12,19 @@ import software.amazon.awssdk.services.ses.model.Destination;
 import software.amazon.awssdk.services.ses.model.Message;
 import software.amazon.awssdk.services.ses.model.SendEmailRequest;
 
-/** AWS SES を使用してメールを送信するコンポーネント。 */
+/** AWS SES を使用してメールを送信する本番用実装。 */
 @Component
+@Profile("production")
 @RequiredArgsConstructor
-class SesEmailSender {
+class SesEmailSender implements EmailSender {
 
   private static final Logger log = LoggerFactory.getLogger(SesEmailSender.class);
 
   private final SesClient sesClient;
   private final MagicLinkProperties properties;
 
-  /**
-   * マジックリンクメールを送信する。
-   *
-   * @param toEmail 送信先メールアドレス
-   * @param subject メールの件名
-   * @param magicLinkUrl ログイン用 URL
-   */
-  void sendMagicLink(String toEmail, String subject, String magicLinkUrl) {
+  @Override
+  public void sendMagicLink(String toEmail, String subject, String magicLinkUrl) {
     String bodyText =
         "以下のリンクをクリックしてログインしてください。\n\n"
             + magicLinkUrl

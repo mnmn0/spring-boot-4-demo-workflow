@@ -24,7 +24,7 @@ class MagicLinkServiceTest {
 
   @Mock MagicLinkTokenMapper magicLinkTokenMapper;
   @Mock AuthUserMapper authUserMapper;
-  @Mock SesEmailSender sesEmailSender;
+  @Mock EmailSender emailSender;
   @Mock MagicLinkProperties properties;
   @Mock MessageSource messageSource;
 
@@ -42,7 +42,7 @@ class MagicLinkServiceTest {
       magicLinkService.requestMagicLink("unknown@example.com");
 
       then(magicLinkTokenMapper).should(never()).insert(anyString(), anyString(), any());
-      then(sesEmailSender).should(never()).sendMagicLink(anyString(), anyString(), anyString());
+      then(emailSender).should(never()).sendMagicLink(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -54,7 +54,7 @@ class MagicLinkServiceTest {
       magicLinkService.requestMagicLink("disabled@example.com");
 
       then(magicLinkTokenMapper).should(never()).insert(anyString(), anyString(), any());
-      then(sesEmailSender).should(never()).sendMagicLink(anyString(), anyString(), anyString());
+      then(emailSender).should(never()).sendMagicLink(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -70,7 +70,7 @@ class MagicLinkServiceTest {
 
       then(magicLinkTokenMapper).should().invalidateByEmail("user@example.com");
       then(magicLinkTokenMapper).should().insert(eq("user@example.com"), anyString(), any());
-      then(sesEmailSender).should().sendMagicLink(eq("user@example.com"), anyString(), anyString());
+      then(emailSender).should().sendMagicLink(eq("user@example.com"), anyString(), anyString());
     }
 
     @Test
@@ -82,7 +82,7 @@ class MagicLinkServiceTest {
       given(messageSource.getMessage(eq("magicLink.emailSubject"), any(), any()))
           .willReturn("ログインリンク");
       willThrow(new RuntimeException("SES error"))
-          .given(sesEmailSender)
+          .given(emailSender)
           .sendMagicLink(anyString(), anyString(), anyString());
 
       // should not throw
