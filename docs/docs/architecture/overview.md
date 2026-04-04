@@ -35,7 +35,7 @@ graph TD
 | 項目 | 技術 | バージョン |
 |---|---|---|
 | 言語 | Java | 25 |
-| フレームワーク | Spring Boot | 4.0.4 |
+| フレームワーク | Spring Boot | 4.0.5 |
 | モジュール管理 | Spring Modulith | Spring Boot管理 |
 | ビルドツール | Gradle | 9.4 |
 | データベース | PostgreSQL | latest |
@@ -47,7 +47,7 @@ graph TD
 
 ## モジュール構成
 
-アプリケーション全体を Spring Modulith で 5 つのモジュールに分割する。
+アプリケーション全体を Spring Modulith で 6 つのモジュールに分割する。
 モジュール間の依存は UseCase インターフェースまたは Reference Repository を経由し、ドメインオブジェクトの直接受け渡しを避ける。
 
 ```mermaid
@@ -57,6 +57,7 @@ graph LR
     user[user\nユーザー管理]
     master[master\nワークフロー定義]
     app[application\nワークフロー実行]
+    notif[notification\n通知]
 
     user -->|UseCase| org
     master -->|Reference| org
@@ -64,6 +65,7 @@ graph LR
     app -->|Reference| org
     app -->|Reference| user
     app -->|Reference| master
+    notif -->|Events| app
 ```
 
 ## モジュール内部のレイヤー構成
@@ -111,7 +113,9 @@ flowchart LR
 | レイヤー | 責務 | 持ってはいけないもの |
 |---|---|---|
 | Controller（adapter/in/web） | HTTP 入出力・バリデーション・認証ユーザー解決 | ビジネスロジック |
+| イベントリスナー（adapter/in/events） | ドメインイベントの受信・UseCase 呼び出しへの変換 | ビジネスロジック |
 | UseCase（port/in） | ビジネス操作のインターフェース定義 | 実装・SQL |
 | Service（application） | ビジネスルール・トランザクション管理 | HTTP の知識・SQL |
+| ドメインイベント（application/event） | モジュール間イベントの型定義（`@NamedInterface("events")`） | 実装・副作用 |
 | Repository（port/out） | 永続化操作のインターフェース定義 | 実装・SQL |
 | MyBatis 実装（adapter/out/persistence） | SQL の実行・結果マッピング | ビジネスロジック |
