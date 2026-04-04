@@ -78,7 +78,7 @@ class LoginController {
     try {
       AuthUser authUser = magicLinkService.verifyToken(token);
       createSession(authUser, request, response);
-      return "redirect:/";
+      return "redirect:/applications";
     } catch (InvalidTokenException e) {
       return "redirect:/login?tokenError";
     }
@@ -87,10 +87,13 @@ class LoginController {
   private void createSession(
       AuthUser authUser, HttpServletRequest request, HttpServletResponse response) {
     request.changeSessionId();
+    List<SimpleGrantedAuthority> authorities =
+        List.of(new SimpleGrantedAuthority("ROLE_" + authUser.role()));
+    AuthUserDetails principal =
+        new AuthUserDetails(authUser.id(), authUser.email(), "", authUser.enabled(), authorities);
     SecurityContext context = securityContextHolderStrategy.createEmptyContext();
     UsernamePasswordAuthenticationToken authentication =
-        UsernamePasswordAuthenticationToken.authenticated(
-            authUser.email(), null, List.of(new SimpleGrantedAuthority("ROLE_" + authUser.role())));
+        UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
     context.setAuthentication(authentication);
     securityContextHolderStrategy.setContext(context);
     securityContextRepository.saveContext(context, request, response);

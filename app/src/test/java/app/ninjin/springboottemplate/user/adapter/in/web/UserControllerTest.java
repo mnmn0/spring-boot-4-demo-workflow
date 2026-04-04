@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
@@ -36,6 +37,7 @@ class UserControllerTest {
 
   @Autowired MockMvc mockMvc;
 
+  @MockitoBean AuthUserMapper authUserMapper;
   @MockitoBean UserUseCase userUseCase;
   @MockitoBean DepartmentUseCase departmentUseCase;
   @MockitoBean PositionUseCase positionUseCase;

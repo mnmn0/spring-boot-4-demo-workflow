@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -19,6 +20,12 @@ public class SecurityConfig {
   @Bean
   SecurityContextRepository securityContextRepository() {
     return new HttpSessionSecurityContextRepository();
+  }
+
+  /** 認証済みリクエストごとにユーザーの有効状態を DB で再検証するフィルタ。 */
+  @Bean
+  ActiveUserCheckFilter activeUserCheckFilter(AuthUserMapper authUserMapper) {
+    return new ActiveUserCheckFilter(authUserMapper);
   }
 
   /**
@@ -34,8 +41,12 @@ public class SecurityConfig {
    */
   @Bean
   SecurityFilterChain securityFilterChain(
-      HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
-    return http.authorizeHttpRequests(
+      HttpSecurity http,
+      SecurityContextRepository securityContextRepository,
+      ActiveUserCheckFilter activeUserCheckFilter)
+      throws Exception {
+    return http.addFilterBefore(activeUserCheckFilter, UsernamePasswordAuthenticationFilter.class)
+        .authorizeHttpRequests(
             auth ->
                 auth.requestMatchers(
                         "/actuator/health",

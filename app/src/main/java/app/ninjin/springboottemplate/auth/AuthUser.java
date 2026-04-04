@@ -8,4 +8,4 @@ package app.ninjin.springboottemplate.auth;
  * @param role ユーザーのロール（{@code ADMIN} / {@code USER}）
  * @param enabled アカウントが有効かどうか
  */
-record AuthUser(Long id, String email, String role, boolean enabled) {}
+public record AuthUser(Long id, String email, String role, boolean enabled) {}

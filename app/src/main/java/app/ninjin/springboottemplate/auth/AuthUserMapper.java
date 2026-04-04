@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 /** 認証用のユーザーデータアクセス。users テーブルから認証に必要な情報のみ取得する。 */
 @Mapper
-interface AuthUserMapper {
+public interface AuthUserMapper {
 
   /**
    * メールアドレスでユーザーを検索する。見つからない場合は {@code null} を返す。
