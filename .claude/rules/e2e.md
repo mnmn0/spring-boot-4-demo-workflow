@@ -37,17 +37,17 @@ npx playwright show-report      # 最後のテスト結果レポートを表示
 
 ## 認証
 
-テスト実行前に `beforeEach` でログインする：
+テスト実行前に `beforeEach` で `helpers.ts` の `login()` を使ってログインする：
 
 ```typescript
+import { login } from './helpers';
+
 test.beforeEach(async ({ page }) => {
-  await page.goto('/login');
-  await page.fill('input[name="username"]', 'admin@example.com');
-  await page.fill('input[name="password"]', 'password');
-  await page.click('button[type="submit"]');
-  await expect(page).not.toHaveURL(/\/login/);
+  await login(page, 'admin@example.com');
 });
 ```
+
+`login()` は `local` プロファイルの固定ユーザーボタンを使用する。
 
 ## テストデータの一意性
 

@@ -1,7 +1,9 @@
 package app.ninjin.springboottemplate;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -69,4 +71,28 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAPackage("..adapter.in..");
+
+  /** web adapter は port.out の Repository インターフェースをフィールド注入してはならない。 */
+  @ArchTest
+  static final ArchRule web_adapters_should_not_inject_port_out_repositories =
+      noFields()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage("..adapter.in.web..")
+          .should()
+          .haveRawType(
+              JavaClass.Predicates.resideInAPackage("..port.out..")
+                  .and(JavaClass.Predicates.simpleNameEndingWith("Repository")))
+          .allowEmptyShould(true);
+
+  /** auth パッケージ以外から SecurityContextHolder に直接アクセスしてはならない。 */
+  @ArchTest
+  static final ArchRule only_auth_should_access_security_context_holder =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage("..auth..")
+          .should()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName("org.springframework.security.core.context.SecurityContextHolder")
+          .allowEmptyShould(true);
 }

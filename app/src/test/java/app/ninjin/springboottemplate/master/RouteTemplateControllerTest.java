@@ -12,11 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.master.adapter.in.web.RouteTemplateController;
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
-import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.RouteTemplate;
@@ -24,7 +21,7 @@ import app.ninjin.springboottemplate.master.domain.RouteTemplateStep;
 import app.ninjin.springboottemplate.master.domain.StepType;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +29,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import tools.jackson.databind.json.JsonMapper;
 
 @WebMvcTest(RouteTemplateController.class)
 @WithMockUser
@@ -41,23 +37,25 @@ class RouteTemplateControllerTest {
   @Autowired MockMvc mockMvc;
 
   @MockitoBean RouteTemplateUseCase routeTemplateUseCase;
-  @MockitoBean ApplicationTypeUseCase applicationTypeUseCase;
-  @MockitoBean FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-  @MockitoBean UserReferenceRepository userReferenceRepository;
-  @MockitoBean PositionReferenceRepository positionReferenceRepository;
-  @MockitoBean JsonMapper jsonMapper;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
   @Test
   @DisplayName("ルートテンプレート未作成時にページが表示されること")
   void index_shows_create_button_when_no_template() throws Exception {
-    given(applicationTypeUseCase.findById(1L))
-        .willReturn(Optional.of(new ApplicationType(1L, "経費精算", null, true, NOW, NOW)));
-    given(routeTemplateUseCase.findByApplicationTypeId(1L)).willReturn(Optional.empty());
-    given(formFieldDefinitionUseCase.findByApplicationTypeId(1L)).willReturn(List.of());
-    given(userReferenceRepository.findAllEnabled()).willReturn(List.of());
-    given(positionReferenceRepository.findAll()).willReturn(List.of());
+    var applicationType = new ApplicationType(1L, "経費精算", null, true, NOW, NOW);
+    var data =
+        new RouteTemplateIndexData(
+            applicationType,
+            null,
+            List.of(),
+            List.of(),
+            Map.of(),
+            Map.of(),
+            Map.of(),
+            List.of(),
+            List.of());
+    given(routeTemplateUseCase.loadIndexData(1L)).willReturn(data);
 
     mockMvc
         .perform(get("/application-types/1/route-template"))
@@ -69,6 +67,7 @@ class RouteTemplateControllerTest {
   @Test
   @DisplayName("ルートテンプレート作成済み時にステップ一覧が表示されること")
   void index_shows_steps_when_template_exists() throws Exception {
+    var applicationType = new ApplicationType(1L, "経費精算", null, true, NOW, NOW);
     var template = new RouteTemplate(1L, 1L, NOW, NOW);
     var step =
         new RouteTemplateStep(
@@ -82,13 +81,18 @@ class RouteTemplateControllerTest {
             null,
             NOW,
             NOW);
-    given(applicationTypeUseCase.findById(1L))
-        .willReturn(Optional.of(new ApplicationType(1L, "経費精算", null, true, NOW, NOW)));
-    given(routeTemplateUseCase.findByApplicationTypeId(1L)).willReturn(Optional.of(template));
-    given(routeTemplateUseCase.findStepsByRouteTemplateId(1L)).willReturn(List.of(step));
-    given(formFieldDefinitionUseCase.findByApplicationTypeId(1L)).willReturn(List.of());
-    given(userReferenceRepository.findAllEnabled()).willReturn(List.of());
-    given(positionReferenceRepository.findAll()).willReturn(List.of());
+    var data =
+        new RouteTemplateIndexData(
+            applicationType,
+            template,
+            List.of(step),
+            List.of(),
+            Map.of(),
+            Map.of(),
+            Map.of(),
+            List.of(),
+            List.of());
+    given(routeTemplateUseCase.loadIndexData(1L)).willReturn(data);
 
     mockMvc
         .perform(get("/application-types/1/route-template"))

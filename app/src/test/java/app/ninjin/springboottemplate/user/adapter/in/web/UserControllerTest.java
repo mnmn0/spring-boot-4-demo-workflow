@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
@@ -36,6 +37,7 @@ class UserControllerTest {
 
   @Autowired MockMvc mockMvc;
 
+  @MockitoBean AuthUserMapper authUserMapper;
   @MockitoBean UserUseCase userUseCase;
   @MockitoBean DepartmentUseCase departmentUseCase;
   @MockitoBean PositionUseCase positionUseCase;
@@ -67,9 +69,8 @@ class UserControllerTest {
   @WithMockUser(roles = "ADMIN")
   @DisplayName("ユーザーを作成して成功フラッシュ付きでリダイレクトされること")
   void create_redirects_with_success() throws Exception {
-    given(userUseCase.create("Alice", "alice@example.com", "password123", null, null, "USER"))
-        .willReturn(
-            new User(1L, "Alice", "alice@example.com", "hash", null, null, "USER", true, NOW, NOW));
+    given(userUseCase.create("Alice", "alice@example.com", null, null, "USER"))
+        .willReturn(new User(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW));
 
     mockMvc
         .perform(
@@ -77,7 +78,6 @@ class UserControllerTest {
                 .with(csrf())
                 .param("name", "Alice")
                 .param("email", "alice@example.com")
-                .param("password", "password123")
                 .param("role", "USER"))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/users"))
@@ -94,7 +94,6 @@ class UserControllerTest {
                 .with(csrf())
                 .param("name", "")
                 .param("email", "invalid")
-                .param("password", "short")
                 .param("role", ""))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/users"))
@@ -106,8 +105,7 @@ class UserControllerTest {
   @DisplayName("ユーザーを更新してリダイレクトされること")
   void update_redirects_with_success() throws Exception {
     given(userUseCase.update(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN"))
-        .willReturn(
-            new User(1L, "Bob", "bob@example.com", "hash", 1L, 1L, "ADMIN", true, NOW, NOW));
+        .willReturn(new User(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN", true, NOW, NOW));
 
     mockMvc
         .perform(
@@ -121,19 +119,6 @@ class UserControllerTest {
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/users"))
         .andExpect(flash().attributeExists("success"));
-  }
-
-  @Test
-  @WithMockUser(roles = "ADMIN")
-  @DisplayName("パスワードリセットしてリダイレクトされること")
-  void resetPassword_redirects_with_success() throws Exception {
-    mockMvc
-        .perform(post("/users/1/password").with(csrf()).param("password", "newpassword123"))
-        .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/users"))
-        .andExpect(flash().attributeExists("success"));
-
-    then(userUseCase).should().resetPassword(1L, "newpassword123");
   }
 
   @Test

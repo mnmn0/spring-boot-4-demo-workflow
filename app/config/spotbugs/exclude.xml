@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FindBugsFilter>
   <Match>
-    <Class name="~.*(Row|View|Response|Command|Detail|Page|Summary|FormData)$"/>
+    <Class name="~.*(Row|View|Response|Command|Detail|Page|Summary|FormData|IndexData|ListData)$"/>
     <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+  <Match>
+    <Class name="app.ninjin.springboottemplate.auth.AuthUserDetails"/>
+    <Bug pattern="EQ_DOESNT_OVERRIDE_EQUALS"/>
   </Match>
 </FindBugsFilter>

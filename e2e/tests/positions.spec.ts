@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { login } from './helpers';
 
 test.describe('役職管理', () => {
   test.describe.configure({ mode: 'serial' });
   const suffix = Date.now().toString().slice(-6);
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/login');
-    await page.fill('input[name="username"]', 'admin@example.com');
-    await page.fill('input[name="password"]', 'password');
-    await page.click('button[type="submit"]');
-    await expect(page).not.toHaveURL(/\/login/);
+    await login(page, 'admin@example.com');
   });
 
   test('役職管理ページが表示されること', async ({ page }) => {

@@ -4,19 +4,28 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
-/** Spring Security の認証・認可設定。フォームログイン、ログアウト、BCrypt を構成する。 */
+/** Spring Security の認証・認可設定。マジックリンク認証、ログアウトを構成する。 */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-  /** BCrypt パスワードエンコーダーを提供する。 */
+  /** セッションベースの SecurityContextRepository を提供する。 */
   @Bean
-  PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
+  SecurityContextRepository securityContextRepository() {
+    return new HttpSessionSecurityContextRepository();
+  }
+
+  /** 認証済みリクエストごとにユーザーの有効状態を DB で再検証するフィルタ。 */
+  @Bean
+  ActiveUserCheckFilter activeUserCheckFilter(AuthUserMapper authUserMapper) {
+    return new ActiveUserCheckFilter(authUserMapper);
   }
 
   /**
@@ -25,27 +34,37 @@ public class SecurityConfig {
    * <p>認可ルール:
    *
    * <ul>
-   *   <li>ヘルスチェック・ログイン・静的リソースは未認証でアクセス可
+   *   <li>ヘルスチェック・ログイン関連・静的リソースは未認証でアクセス可
    *   <li>{@code /users/**} および {@code /api/users/**} は ADMIN ロール必須
    *   <li>その他は認証済みユーザーのみアクセス可
    * </ul>
    */
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http.authorizeHttpRequests(
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http,
+      SecurityContextRepository securityContextRepository,
+      ActiveUserCheckFilter activeUserCheckFilter)
+      throws Exception {
+    return http.addFilterBefore(activeUserCheckFilter, UsernamePasswordAuthenticationFilter.class)
+        .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers("/actuator/health", "/login", "/css/**", "/js/**")
+                auth.requestMatchers(
+                        "/actuator/health",
+                        "/login",
+                        "/login/magic-link",
+                        "/login/verify",
+                        "/login/dev",
+                        "/css/**",
+                        "/js/**")
                     .permitAll()
                     .requestMatchers("/users/**", "/api/users/**")
                     .hasRole("ADMIN")
                     .anyRequest()
                     .authenticated())
-        .formLogin(
-            form ->
-                form.loginPage("/login")
-                    .defaultSuccessUrl("/", true)
-                    .failureUrl("/login?error")
-                    .permitAll())
+        .formLogin(AbstractHttpConfigurer::disable)
+        .exceptionHandling(
+            ex -> ex.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
+        .securityContext(context -> context.securityContextRepository(securityContextRepository))
         .logout(
             logout ->
                 logout

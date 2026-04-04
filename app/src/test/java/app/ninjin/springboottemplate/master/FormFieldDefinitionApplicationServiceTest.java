@@ -21,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -251,5 +252,68 @@ class FormFieldDefinitionApplicationServiceTest {
 
     assertThat(result.options()).hasSize(2);
     assertThat(result.options().getFirst().value()).isEqualTo("opt1");
+  }
+
+  @Nested
+  @DisplayName("一覧表示データ取得")
+  class LoadIndexData {
+
+    @Test
+    @DisplayName("フィールドとオプションJSONマップを含むデータを返すこと")
+    void returns_data_with_options_json() {
+      var appType = new ApplicationType(5L, "経費精算", null, true, NOW, NOW);
+      given(applicationTypeRepository.findById(5L)).willReturn(Optional.of(appType));
+
+      var options = List.of(new FieldOption("opt1", "選択肢1"), new FieldOption("opt2", "選択肢2"));
+      var fieldWithOptions =
+          new FormFieldDefinition(
+              1L,
+              5L,
+              0,
+              "category",
+              "カテゴリ",
+              FieldType.SELECT,
+              false,
+              options,
+              false,
+              false,
+              NOW,
+              NOW);
+      var fieldWithoutOptions =
+          new FormFieldDefinition(
+              2L, 5L, 1, "amount", "金額", FieldType.NUMBER, true, List.of(), false, false, NOW, NOW);
+      given(formFieldDefinitionRepository.findByApplicationTypeId(5L))
+          .willReturn(List.of(fieldWithOptions, fieldWithoutOptions));
+
+      var result = service.loadIndexData(5L);
+
+      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.formFields()).hasSize(2);
+      assertThat(result.optionsJsonMap()).containsKey(1L);
+      assertThat(result.optionsJsonMap()).doesNotContainKey(2L);
+    }
+
+    @Test
+    @DisplayName("フィールドがない場合、空のデータを返すこと")
+    void returns_empty_when_no_fields() {
+      var appType = new ApplicationType(5L, "経費精算", null, true, NOW, NOW);
+      given(applicationTypeRepository.findById(5L)).willReturn(Optional.of(appType));
+      given(formFieldDefinitionRepository.findByApplicationTypeId(5L)).willReturn(List.of());
+
+      var result = service.loadIndexData(5L);
+
+      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.formFields()).isEmpty();
+      assertThat(result.optionsJsonMap()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("存在しない申請種別IDの場合、例外が発生すること")
+    void throws_when_application_type_not_found() {
+      given(applicationTypeRepository.findById(99L)).willReturn(Optional.empty());
+
+      assertThatThrownBy(() -> service.loadIndexData(99L))
+          .isInstanceOf(ApplicationTypeNotFoundException.class);
+    }
   }
 }

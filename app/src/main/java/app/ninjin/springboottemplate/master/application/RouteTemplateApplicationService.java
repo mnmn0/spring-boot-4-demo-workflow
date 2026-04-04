@@ -6,8 +6,10 @@ import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefini
 import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
 import app.ninjin.springboottemplate.master.application.port.out.RouteTemplateRepository;
 import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
+import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import app.ninjin.springboottemplate.master.domain.ApprovalType;
+import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplate;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateAlreadyExistsException;
@@ -17,7 +19,9 @@ import app.ninjin.springboottemplate.master.domain.RouteTemplateStepLimitExceede
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepNotFoundException;
 import app.ninjin.springboottemplate.master.domain.StepCondition;
 import app.ninjin.springboottemplate.master.domain.StepType;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -44,6 +48,58 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
   private final UserReferenceRepository userReferenceRepository;
   private final PositionReferenceRepository positionReferenceRepository;
   private final JsonMapper jsonMapper;
+
+  @Override
+  @Transactional(readOnly = true)
+  public RouteTemplateIndexData loadIndexData(Long applicationTypeId) {
+    ApplicationType applicationType =
+        applicationTypeRepository
+            .findById(applicationTypeId)
+            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
+
+    @Nullable RouteTemplate routeTemplate =
+        routeTemplateRepository.findByApplicationTypeId(applicationTypeId).orElse(null);
+
+    List<RouteTemplateStep> steps =
+        routeTemplate != null
+            ? routeTemplateRepository.findStepsByRouteTemplateId(routeTemplate.id())
+            : List.of();
+
+    List<FormFieldDefinition> conditionFields =
+        formFieldDefinitionRepository.findByApplicationTypeId(applicationTypeId).stream()
+            .filter(FormFieldDefinition::usedForCondition)
+            .toList();
+
+    Map<Long, String> userNameMap = new HashMap<>();
+    Map<Long, String> positionNameMap = new HashMap<>();
+    Map<Long, String> conditionJsonMap = new HashMap<>();
+    for (RouteTemplateStep step : steps) {
+      if (step.assigneeUserId() != null) {
+        userReferenceRepository
+            .findNameById(step.assigneeUserId())
+            .ifPresent(name -> userNameMap.put(step.assigneeUserId(), name));
+      }
+      if (step.assigneePositionId() != null) {
+        positionReferenceRepository
+            .findNameById(step.assigneePositionId())
+            .ifPresent(name -> positionNameMap.put(step.assigneePositionId(), name));
+      }
+      if (step.condition() != null) {
+        conditionJsonMap.put(step.id(), jsonMapper.writeValueAsString(step.condition()));
+      }
+    }
+
+    return new RouteTemplateIndexData(
+        applicationType,
+        routeTemplate,
+        steps,
+        conditionFields,
+        conditionJsonMap,
+        userNameMap,
+        positionNameMap,
+        userReferenceRepository.findAllEnabled(),
+        positionReferenceRepository.findAll());
+  }
 
   @Override
   @Transactional(readOnly = true)

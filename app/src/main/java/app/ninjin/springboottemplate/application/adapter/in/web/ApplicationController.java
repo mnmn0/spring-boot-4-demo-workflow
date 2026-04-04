@@ -6,7 +6,6 @@ import app.ninjin.springboottemplate.application.application.port.in.Application
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
@@ -15,13 +14,12 @@ import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedExc
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
-import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -43,7 +41,6 @@ class ApplicationController {
 
   private final ApplicationCommandUseCase applicationCommandUseCase;
   private final ApplicationQueryUseCase applicationQueryUseCase;
-  private final ApplicantReferenceRepository applicantReferenceRepository;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
@@ -51,8 +48,9 @@ class ApplicationController {
   String list(
       @RequestParam(required = false) @Nullable String status,
       @RequestParam(defaultValue = "1") int page,
-      Model model) {
-    Long applicantId = resolveCurrentUserId();
+      Model model,
+      Locale locale) {
+    Long applicantId = authenticatedUserHolder.getCurrentUserId();
 
     Set<ApplicationStatus> statuses = parseStatuses(status);
     ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, statuses, page);
@@ -64,7 +62,10 @@ class ApplicationController {
   }
 
   @GetMapping("/new")
-  String newForm(@RequestParam(required = false) @Nullable Long applicationTypeId, Model model) {
+  String newForm(
+      @RequestParam(required = false) @Nullable Long applicationTypeId,
+      Model model,
+      Locale locale) {
     NewFormData formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
 
     model.addAttribute("applicationTypes", formData.applicationTypes());
@@ -79,31 +80,35 @@ class ApplicationController {
       @Valid CreateApplicationCommand command,
       BindingResult bindingResult,
       @RequestParam Map<String, String> allParams,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute("error", msg("validation.error"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("validation.error", null, locale));
       return "redirect:/applications/new?applicationTypeId=" + command.applicationTypeId();
     }
 
     try {
-      Long applicantId = resolveCurrentUserId();
-      Map<Long, String> formValues = extractFormValues(allParams);
+      Long applicantId = authenticatedUserHolder.getCurrentUserId();
+      Map<Long, String> formValues = FormValueExtractor.extract(allParams);
 
       Application app =
           applicationCommandUseCase.create(
               command.applicationTypeId(), applicantId, command.title(), formValues);
-      redirectAttributes.addFlashAttribute("success", msg("application.created"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("application.created", null, locale));
       return "redirect:/applications/" + app.id() + "/edit";
     } catch (IllegalArgumentException e) {
-      redirectAttributes.addFlashAttribute("error", msg("applicationType.notFound"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("applicationType.notFound", null, locale));
       return "redirect:/applications/new";
     }
   }
 
   @GetMapping("/{id}/edit")
-  String editForm(@PathVariable Long id, Model model) {
+  String editForm(@PathVariable Long id, Model model, Locale locale) {
     try {
-      Long applicantId = resolveCurrentUserId();
+      Long applicantId = authenticatedUserHolder.getCurrentUserId();
       EditFormData formData = applicationQueryUseCase.getEditFormData(id, applicantId);
 
       if (formData.application().status() != ApplicationStatus.DRAFT
@@ -130,53 +135,63 @@ class ApplicationController {
       @Valid SaveDraftCommand command,
       BindingResult bindingResult,
       @RequestParam Map<String, String> allParams,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute("error", msg("validation.error"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("validation.error", null, locale));
       return "redirect:/applications/" + id + "/edit";
     }
 
     try {
-      Long applicantId = resolveCurrentUserId();
-      Map<Long, String> formValues = extractFormValues(allParams);
+      Long applicantId = authenticatedUserHolder.getCurrentUserId();
+      Map<Long, String> formValues = FormValueExtractor.extract(allParams);
       applicationCommandUseCase.saveDraft(id, applicantId, command.title(), formValues);
-      redirectAttributes.addFlashAttribute("success", msg("application.draftSaved"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("application.draftSaved", null, locale));
       return "redirect:/applications/" + id + "/edit";
     } catch (ApplicationNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.notFound"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/applications";
     } catch (ApplicationNotInDraftException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.notDraft"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notDraft", null, locale));
       return "redirect:/applications/" + id;
     }
   }
 
   @PostMapping("/{id}/submit")
-  String submit(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+  String submit(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      Long applicantId = resolveCurrentUserId();
+      Long applicantId = authenticatedUserHolder.getCurrentUserId();
       applicationCommandUseCase.submit(id, applicantId);
-      redirectAttributes.addFlashAttribute("success", msg("application.submitted"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("application.submitted", null, locale));
       return "redirect:/applications/" + id;
     } catch (ApplicationNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.notFound"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/applications";
     } catch (ApplicationNotInDraftException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.notDraft"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notDraft", null, locale));
       return "redirect:/applications/" + id;
     } catch (RouteTemplateNotConfiguredException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.noRouteTemplate"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.noRouteTemplate", null, locale));
       return "redirect:/applications/" + id + "/edit";
     } catch (RouteResolutionFailedException e) {
-      redirectAttributes.addFlashAttribute("error", msg("application.routeResolutionFailed"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.routeResolutionFailed", null, locale));
       return "redirect:/applications/" + id + "/edit";
     }
   }
 
   @GetMapping("/{id}")
-  String detail(@PathVariable Long id, Model model) {
+  String detail(@PathVariable Long id, Model model, Locale locale) {
     try {
-      Long currentUserId = resolveCurrentUserId();
+      Long currentUserId = authenticatedUserHolder.getCurrentUserId();
       ApplicationDetail detail = applicationQueryUseCase.findDetailById(id);
 
       model.addAttribute("detail", detail);
@@ -191,13 +206,6 @@ class ApplicationController {
     }
   }
 
-  private Long resolveCurrentUserId() {
-    String email = authenticatedUserHolder.getCurrentUserEmail();
-    return applicantReferenceRepository
-        .findUserIdByEmail(email)
-        .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません: " + email));
-  }
-
   private Set<ApplicationStatus> parseStatuses(@Nullable String status) {
     if (status == null || status.isBlank()) {
       return DEFAULT_STATUSES;
@@ -207,24 +215,5 @@ class ApplicationController {
     } catch (IllegalArgumentException e) {
       return DEFAULT_STATUSES;
     }
-  }
-
-  private Map<Long, String> extractFormValues(Map<String, String> allParams) {
-    Map<Long, String> formValues = new HashMap<>();
-    for (Map.Entry<String, String> entry : allParams.entrySet()) {
-      if (entry.getKey().startsWith("field_")) {
-        try {
-          Long fieldId = Long.parseLong(entry.getKey().substring(6));
-          formValues.put(fieldId, entry.getValue());
-        } catch (NumberFormatException e) {
-          // ignore non-numeric field keys
-        }
-      }
-    }
-    return formValues;
-  }
-
-  private String msg(String key) {
-    return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
   }
 }

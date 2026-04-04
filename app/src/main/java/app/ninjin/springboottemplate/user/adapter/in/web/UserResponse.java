@@ -5,7 +5,7 @@ import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
 /**
- * ユーザーAPIレスポンスDTO。passwordHashを含まない安全なレスポンス。
+ * ユーザーAPIレスポンスDTO。
  *
  * @param id ユーザーID
  * @param name ユーザー名
@@ -32,7 +32,7 @@ record UserResponse(
    * User ドメインレコードからレスポンスDTOを生成する。
    *
    * @param user 変換元のユーザードメインレコード
-   * @return パスワード情報を除いたレスポンスDTO
+   * @return レスポンスDTO
    */
   static UserResponse from(User user) {
     return new UserResponse(

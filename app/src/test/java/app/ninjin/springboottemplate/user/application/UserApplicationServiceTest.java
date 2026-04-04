@@ -19,21 +19,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class UserApplicationServiceTest {
 
   @Mock UserRepository userRepository;
 
-  @Mock PasswordEncoder passwordEncoder;
-
   @InjectMocks UserApplicationService userApplicationService;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
   private User user(Long id, String name, String email) {
-    return new User(id, name, email, "hashed", null, null, "USER", true, NOW, NOW);
+    return new User(id, name, email, null, null, "USER", true, NOW, NOW);
   }
 
   private UserListItem listItem(Long id, String name, String email) {
@@ -73,23 +70,17 @@ class UserApplicationServiceTest {
   // ---------- create ----------
 
   @Test
-  @DisplayName("ユーザーを作成し、パスワードをハッシュ化して返すこと")
-  void create_hashes_password_and_returns_user() {
+  @DisplayName("ユーザーを作成して返すこと")
+  void create_returns_user() {
     given(userRepository.existsByEmail("alice@example.com")).willReturn(false);
-    given(passwordEncoder.encode("raw")).willReturn("hashed");
-    given(userRepository.insert("Alice", "alice@example.com", "hashed", null, null, "USER"))
-        .willReturn(1L);
+    given(userRepository.insert("Alice", "alice@example.com", null, null, "USER")).willReturn(1L);
     var created = user(1L, "Alice", "alice@example.com");
     given(userRepository.findById(1L)).willReturn(Optional.of(created));
 
-    var result =
-        userApplicationService.create("Alice", "alice@example.com", "raw", null, null, "USER");
+    var result = userApplicationService.create("Alice", "alice@example.com", null, null, "USER");
 
     assertThat(result).isEqualTo(created);
-    then(passwordEncoder).should().encode("raw");
-    then(userRepository)
-        .should()
-        .insert("Alice", "alice@example.com", "hashed", null, null, "USER");
+    then(userRepository).should().insert("Alice", "alice@example.com", null, null, "USER");
   }
 
   @Test
@@ -98,8 +89,7 @@ class UserApplicationServiceTest {
     given(userRepository.existsByEmail("dup@example.com")).willReturn(true);
 
     assertThatThrownBy(
-            () ->
-                userApplicationService.create("Bob", "dup@example.com", "raw", null, null, "USER"))
+            () -> userApplicationService.create("Bob", "dup@example.com", null, null, "USER"))
         .isInstanceOf(EmailAlreadyExistsException.class);
   }
 
@@ -148,30 +138,6 @@ class UserApplicationServiceTest {
             () ->
                 userApplicationService.update(1L, "Alice", "taken@example.com", null, null, "USER"))
         .isInstanceOf(EmailAlreadyExistsException.class);
-  }
-
-  // ---------- resetPassword ----------
-
-  @Test
-  @DisplayName("パスワードをハッシュ化してリセットすること")
-  void resetPassword_hashes_and_updates() {
-    var existing = user(1L, "Alice", "alice@example.com");
-    given(userRepository.findById(1L)).willReturn(Optional.of(existing));
-    given(passwordEncoder.encode("newpass")).willReturn("newhash");
-
-    userApplicationService.resetPassword(1L, "newpass");
-
-    then(passwordEncoder).should().encode("newpass");
-    then(userRepository).should().updatePassword(1L, "newhash");
-  }
-
-  @Test
-  @DisplayName("存在しないユーザーのパスワードリセットで例外をスローすること")
-  void resetPassword_throws_when_user_not_found() {
-    given(userRepository.findById(99L)).willReturn(Optional.empty());
-
-    assertThatThrownBy(() -> userApplicationService.resetPassword(99L, "newpass"))
-        .isInstanceOf(UserNotFoundException.class);
   }
 
   // ---------- toggleEnabled ----------
