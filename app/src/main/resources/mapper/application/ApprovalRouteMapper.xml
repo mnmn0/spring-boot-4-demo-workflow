@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalRouteMapper">
+
+  <select id="insertRoute" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO approval_routes (application_id)
+    VALUES (#{applicationId})
+    RETURNING id
+  </select>
+
+  <select id="insertStep" resultType="java.lang.Long" flushCache="true">
+    INSERT INTO approval_steps (approval_route_id, step_order, assignee_id, approval_type, status)
+    VALUES (#{approvalRouteId}, #{stepOrder}, #{assigneeId}, #{approvalType}, #{status})
+    RETURNING id
+  </select>
+
+  <select id="findRouteByApplicationId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalRouteRow">
+    SELECT id, application_id, created_at
+    FROM approval_routes
+    WHERE application_id = #{applicationId}
+  </select>
+
+  <select id="findStepsByRouteId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalStepRow">
+    SELECT id, approval_route_id, step_order, assignee_id, approval_type, status, created_at, updated_at
+    FROM approval_steps
+    WHERE approval_route_id = #{approvalRouteId}
+    ORDER BY step_order
+  </select>
+
+  <update id="updateStepStatus">
+    UPDATE approval_steps
+    SET status = #{status}, updated_at = NOW()
+    WHERE id = #{stepId}
+  </update>
+
+  <update id="updateStepsStatusBetween">
+    UPDATE approval_steps
+    SET status = #{status}, updated_at = NOW()
+    WHERE approval_route_id = #{routeId}
+      AND step_order &gt;= #{fromStepOrder}
+      AND step_order &lt; #{toStepOrder}
+  </update>
+
+  <select id="findCurrentStepByRouteId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalStepRow">
+    SELECT id, approval_route_id, step_order, assignee_id, approval_type, status, created_at, updated_at
+    FROM approval_steps
+    WHERE approval_route_id = #{routeId}
+      AND status = 'CURRENT'
+    LIMIT 1
+  </select>
+
+  <select id="findStepByRouteIdAndOrder" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalStepRow">
+    SELECT id, approval_route_id, step_order, assignee_id, approval_type, status, created_at, updated_at
+    FROM approval_steps
+    WHERE approval_route_id = #{routeId}
+      AND step_order = #{stepOrder}
+  </select>
+
+  <select id="findNextWaitingStep" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalStepRow">
+    SELECT id, approval_route_id, step_order, assignee_id, approval_type, status, created_at, updated_at
+    FROM approval_steps
+    WHERE approval_route_id = #{routeId}
+      AND step_order &gt; #{afterStepOrder}
+      AND status = 'WAITING'
+    ORDER BY step_order
+    LIMIT 1
+  </select>
+
+  <select id="findPendingApprovals" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.PendingApprovalSummaryRow">
+    SELECT s.id AS step_id, a.id AS application_id, a.title, at.name AS application_type_name,
+           u.name AS applicant_name, s.step_order, s.assignee_id, a.created_at
+    FROM approval_steps s
+    JOIN approval_routes r ON s.approval_route_id = r.id
+    JOIN applications a ON r.application_id = a.id
+    JOIN application_types at ON a.application_type_id = at.id
+    JOIN users u ON a.applicant_id = u.id
+    WHERE s.status = 'CURRENT'
+      AND a.status = 'IN_PROGRESS'
+      AND s.approval_type = #{approvalType}
+      AND s.assignee_id IN
+      <foreach item="id" collection="assigneeIds" open="(" separator="," close=")">
+        #{id}
+      </foreach>
+    ORDER BY a.created_at
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countPendingApprovals" resultType="long">
+    SELECT COUNT(*)
+    FROM approval_steps s
+    JOIN approval_routes r ON s.approval_route_id = r.id
+    JOIN applications a ON r.application_id = a.id
+    WHERE s.status = 'CURRENT'
+      AND a.status = 'IN_PROGRESS'
+      AND s.approval_type = #{approvalType}
+      AND s.assignee_id IN
+      <foreach item="id" collection="assigneeIds" open="(" separator="," close=")">
+        #{id}
+      </foreach>
+  </select>
+
+</mapper>

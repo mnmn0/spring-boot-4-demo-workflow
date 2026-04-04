@@ -13,11 +13,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.organization.adapter.in.web.DepartmentController;
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
-import app.ninjin.springboottemplate.organization.domain.Department;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
@@ -35,16 +34,13 @@ class DepartmentControllerTest {
 
   @MockitoBean DepartmentUseCase departmentUseCase;
 
-  private static final OffsetDateTime NOW = OffsetDateTime.now();
-
   @Test
   @WithMockUser
   @DisplayName("部署一覧ページが表示されること")
   void index_returns_view() throws Exception {
     var tree = List.of(new DepartmentTreeNode(1L, "本社", 1, List.of()));
     given(departmentUseCase.getTree()).willReturn(tree);
-    given(departmentUseCase.findAll())
-        .willReturn(List.of(new Department(1L, "本社", null, "/1/", NOW, NOW)));
+    given(departmentUseCase.findAll()).willReturn(List.of(new DepartmentDto(1L, "本社", null, 1)));
 
     mockMvc
         .perform(get("/departments"))
@@ -57,8 +53,7 @@ class DepartmentControllerTest {
   @WithMockUser
   @DisplayName("部署を作成してリダイレクトされること")
   void create_redirects() throws Exception {
-    given(departmentUseCase.create("営業部", null))
-        .willReturn(new Department(2L, "営業部", null, "/2/", NOW, NOW));
+    given(departmentUseCase.create("営業部", null)).willReturn(new DepartmentDto(2L, "営業部", null, 1));
 
     mockMvc
         .perform(post("/departments").with(csrf()).param("name", "営業部"))
@@ -71,10 +66,10 @@ class DepartmentControllerTest {
   @WithMockUser
   @DisplayName("部署名を更新してリダイレクトされること")
   void update_redirects() throws Exception {
-    var existing = new Department(1L, "旧名", null, "/1/", NOW, NOW);
+    var existing = new DepartmentDto(1L, "旧名", null, 1);
     given(departmentUseCase.findById(1L)).willReturn(Optional.of(existing));
     given(departmentUseCase.update(1L, "新名", null))
-        .willReturn(new Department(1L, "新名", null, "/1/", NOW, NOW));
+        .willReturn(new DepartmentDto(1L, "新名", null, 1));
 
     mockMvc
         .perform(post("/departments/1/edit").with(csrf()).param("name", "新名"))

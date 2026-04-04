@@ -3,7 +3,6 @@ package app.ninjin.springboottemplate.auth;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,10 +28,11 @@ class CustomUserDetailsService implements UserDetailsService {
     if (authUser == null) {
       throw new UsernameNotFoundException("User not found");
     }
-    return User.withUsername(authUser.email())
-        .password(authUser.passwordHash())
-        .disabled(!authUser.enabled())
-        .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + authUser.role())))
-        .build();
+    return new AuthUserDetails(
+        authUser.id(),
+        authUser.email(),
+        authUser.passwordHash(),
+        authUser.enabled(),
+        List.of(new SimpleGrantedAuthority("ROLE_" + authUser.role())));
   }
 }

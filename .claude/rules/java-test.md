@@ -156,6 +156,7 @@ class MessageControllerTest {
 `private` を直接テストしたい場合は、ロジックを別クラスに切り出すか `package-private` に変更する。
 
 - リフレクションによる `private` メソッドへのアクセスは**原則禁止**
+- `private` メソッドを増やして対応するのではなく、まず責務分割で解決する
 - テストしたいロジックが `private` になっているなら設計を見直すサイン
 
 ---
@@ -205,4 +206,11 @@ static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17"
 
 ## ArchUnit によるアーキテクチャ検証
 
-`ArchitectureTest.java` が Controller → Service → Repository の依存方向を自動検証する。レイヤーをまたぐ不正な依存があればテストが失敗する。
+`ArchitectureTest.java` は実際の package 構成に効くルールで維持する。
+
+- `adapter.in` は `application.port.in` と表示補助用コンポーネント以外へ直接依存させない
+- `domain` は Spring / Web / MyBatis に依存させない
+- `adapter.out` は `adapter.in` に依存させない
+- 旧来の `service` / `repository` / `controller` 命名だけを前提にしたルールで満足しない
+
+構造変更時は、ArchUnit のルール自体がまだ有効かを見直すこと。

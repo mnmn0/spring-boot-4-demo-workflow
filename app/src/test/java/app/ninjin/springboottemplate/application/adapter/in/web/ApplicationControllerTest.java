@@ -1,0 +1,185 @@
+package app.ninjin.springboottemplate.application.adapter.in.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
+import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
+import app.ninjin.springboottemplate.application.domain.Application;
+import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(ApplicationController.class)
+@WithMockUser
+class ApplicationControllerTest {
+
+  @Autowired MockMvc mockMvc;
+
+  @MockitoBean ApplicationCommandUseCase applicationCommandUseCase;
+  @MockitoBean ApplicationQueryUseCase applicationQueryUseCase;
+  @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
+
+  private static final Long TEST_USER_ID = 1L;
+  private static final OffsetDateTime NOW = OffsetDateTime.now();
+
+  @BeforeEach
+  void setUp() {
+    given(authenticatedUserHolder.getCurrentUserId()).willReturn(TEST_USER_ID);
+  }
+
+  @Test
+  @DisplayName("申請一覧ページが表示されること")
+  void list_returns_view_with_page_data() throws Exception {
+    var page = new ApplicationPage(List.of(), 0L, 1, 0);
+    given(applicationQueryUseCase.listByApplicant(eq(TEST_USER_ID), any(), eq(1))).willReturn(page);
+
+    mockMvc
+        .perform(get("/applications"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("applications/list"))
+        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attribute("activeMenu", "applications"));
+  }
+
+  @Test
+  @DisplayName("新規申請フォームが表示されること")
+  void newForm_returns_view_with_form_data() throws Exception {
+    var types = List.of(new ApplicationTypeReference(1L, "経費精算", null, true));
+    var data = new NewFormData(types, List.of(), 1L);
+    given(applicationQueryUseCase.getNewFormData(1L)).willReturn(data);
+
+    mockMvc
+        .perform(get("/applications/new").param("applicationTypeId", "1"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("applications/new"))
+        .andExpect(model().attributeExists("applicationTypes", "formFields", "selectedTypeId"))
+        .andExpect(model().attribute("activeMenu", "applications"));
+  }
+
+  @Test
+  @DisplayName("申請を作成して編集画面にリダイレクトされること")
+  void create_redirects_on_success() throws Exception {
+    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
+    given(applicationCommandUseCase.create(eq(1L), eq(TEST_USER_ID), eq("テスト申請"), any()))
+        .willReturn(app);
+
+    mockMvc
+        .perform(
+            post("/applications")
+                .with(csrf())
+                .param("applicationTypeId", "1")
+                .param("title", "テスト申請"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications/10/edit"))
+        .andExpect(flash().attributeExists("success"));
+  }
+
+  @Test
+  @DisplayName("編集フォームが表示されること")
+  void editForm_returns_view_with_edit_data() throws Exception {
+    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
+    var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
+
+    mockMvc
+        .perform(get("/applications/10/edit"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("applications/edit"))
+        .andExpect(model().attributeExists("currentApplication", "formFields", "formValues"))
+        .andExpect(model().attribute("activeMenu", "applications"));
+  }
+
+  @Test
+  @DisplayName("申請詳細ページが表示されること")
+  void detail_returns_view_with_detail_data() throws Exception {
+    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
+    var detail =
+        new ApplicationDetail(app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of());
+    given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
+
+    mockMvc
+        .perform(get("/applications/10"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("applications/detail"))
+        .andExpect(model().attributeExists("detail", "canApprove", "canResubmit"))
+        .andExpect(model().attribute("activeMenu", "applications"));
+  }
+
+  @Test
+  @DisplayName("申請を提出してリダイレクトされること")
+  void submit_redirects_on_success() throws Exception {
+    mockMvc
+        .perform(post("/applications/10/submit").with(csrf()))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications/10"))
+        .andExpect(flash().attributeExists("success"));
+
+    then(applicationCommandUseCase).should().submit(10L, TEST_USER_ID);
+  }
+
+  @Test
+  @DisplayName("下書き保存して編集画面にリダイレクトされること")
+  void saveDraft_redirects_on_success() throws Exception {
+    mockMvc
+        .perform(post("/applications/10/save-draft").with(csrf()).param("title", "更新タイトル"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications/10/edit"))
+        .andExpect(flash().attributeExists("success"));
+
+    then(applicationCommandUseCase)
+        .should()
+        .saveDraft(eq(10L), eq(TEST_USER_ID), eq("更新タイトル"), any());
+  }
+
+  @Test
+  @DisplayName("他のユーザーの申請を編集しようとすると一覧にリダイレクトされること")
+  void editForm_redirects_when_not_owner() throws Exception {
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID))
+        .willThrow(new IllegalArgumentException("この申請を操作する権限がありません"));
+
+    mockMvc
+        .perform(get("/applications/10/edit"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications"));
+  }
+
+  @Test
+  @DisplayName("DRAFT/SENT_BACK以外の申請を編集しようとすると詳細にリダイレクトされること")
+  void editForm_redirects_when_not_editable_status() throws Exception {
+    var app =
+        new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
+    var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
+    given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
+
+    mockMvc
+        .perform(get("/applications/10/edit"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications/10"));
+  }
+}

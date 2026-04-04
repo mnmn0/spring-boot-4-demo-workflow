@@ -16,4 +16,9 @@ public record FormFieldDefinition(
     boolean usedForCondition,
     boolean deleted,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt) {}
+    OffsetDateTime updatedAt) {
+
+  public FormFieldDefinition {
+    options = List.copyOf(options);
+  }
+}

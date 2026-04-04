@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('申請一覧')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+  <main class="main">
+    <header th:replace="~{fragments/layout :: topbar('申請一覧')}"></header>
+
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2>申請一覧</h2>
+          <p>自分の申請を確認・管理します。</p>
+        </div>
+        <div class="page-header-actions">
+          <a th:href="@{/applications/new}" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            新規申請
+          </a>
+        </div>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="card" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <a th:href="@{/applications}" class="btn btn-sm"
+             th:classappend="${currentStatus == null} ? ' btn-primary' : ' btn-ghost'">すべて (処理中)</a>
+          <a th:href="@{/applications(status='DRAFT')}" class="btn btn-sm"
+             th:classappend="${currentStatus == 'DRAFT'} ? ' btn-primary' : ' btn-ghost'">下書き</a>
+          <a th:href="@{/applications(status='IN_PROGRESS')}" class="btn btn-sm"
+             th:classappend="${currentStatus == 'IN_PROGRESS'} ? ' btn-primary' : ' btn-ghost'">承認待ち</a>
+          <a th:href="@{/applications(status='APPROVED')}" class="btn btn-sm"
+             th:classappend="${currentStatus == 'APPROVED'} ? ' btn-primary' : ' btn-ghost'">承認済み</a>
+          <a th:href="@{/applications(status='REJECTED')}" class="btn btn-sm"
+             th:classappend="${currentStatus == 'REJECTED'} ? ' btn-primary' : ' btn-ghost'">却下</a>
+          <a th:href="@{/applications(status='SENT_BACK')}" class="btn btn-sm"
+             th:classappend="${currentStatus == 'SENT_BACK'} ? ' btn-primary' : ' btn-ghost'">差し戻し</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>タイトル</th>
+                <th>申請種別</th>
+                <th>ステータス</th>
+                <th>作成日</th>
+                <th style="width: 80px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${page.items()}">
+                <td class="font-medium">
+                  <a th:if="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}/edit(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
+                  <a th:unless="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
+                </td>
+                <td class="text-sm text-muted" th:text="${item.applicationTypeName()}">種別</td>
+                <td>
+                  <span th:switch="${item.status().name()}">
+                    <span th:case="'DRAFT'" class="badge badge-secondary">下書き</span>
+                    <span th:case="'IN_PROGRESS'" class="badge badge-warning">承認待ち</span>
+                    <span th:case="'APPROVED'" class="badge badge-success">承認済み</span>
+                    <span th:case="'REJECTED'" class="badge badge-danger">却下</span>
+                    <span th:case="'SENT_BACK'" class="badge badge-warning">差し戻し</span>
+                  </span>
+                </td>
+                <td class="text-sm text-muted" th:text="${#temporals.format(item.createdAt(), 'yyyy/MM/dd')}">日付</td>
+                <td>
+                  <a th:if="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}/edit(id=${item.id()})}" class="btn btn-ghost btn-icon btn-sm" title="編集">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                  </a>
+                  <a th:unless="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}(id=${item.id()})}" class="btn btn-ghost btn-icon btn-sm" title="詳細">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(page.items())}">
+                <td colspan="5" style="text-align: center; color: var(--gray-400); padding: 2rem;">
+                  申請がありません。「新規申請」ボタンから作成してください。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${page.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
+          <a th:if="${page.currentPage() > 1}"
+             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() - 1})}"
+             class="btn btn-ghost btn-sm">前へ</a>
+          <span th:each="p : ${#numbers.sequence(1, page.totalPages())}">
+            <a th:if="${p != page.currentPage()}"
+               th:href="@{/applications(status=${currentStatus}, page=${p})}"
+               class="btn btn-ghost btn-sm" th:text="${p}">1</a>
+            <span th:if="${p == page.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
+          </span>
+          <a th:if="${page.currentPage() < page.totalPages()}"
+             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() + 1})}"
+             class="btn btn-ghost btn-sm">次へ</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

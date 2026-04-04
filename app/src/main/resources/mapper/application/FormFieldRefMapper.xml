@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.application.adapter.out.persistence.FormFieldRefMapper">
+
+  <select id="findByApplicationTypeId" resultType="app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository$FormFieldReference">
+    SELECT id, field_name, label, field_type, required, options::TEXT AS options, used_for_condition
+    FROM form_field_definitions
+    WHERE application_type_id = #{applicationTypeId} AND deleted = FALSE
+    ORDER BY field_order
+  </select>
+
+</mapper>

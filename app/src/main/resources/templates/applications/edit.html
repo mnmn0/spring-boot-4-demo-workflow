@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('申請編集')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+  <main class="main">
+    <header th:replace="~{fragments/layout :: topbar('申請編集')}"></header>
+
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2>申請編集（下書き）</h2>
+          <p th:text="'申請種別: ' + ${applicationTypeName}">申請種別</p>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 1.5rem;">
+        <form th:action="@{/applications/{id}/save-draft(id=${currentApplication.id()})}" method="post" id="draftForm">
+          <div class="form-group">
+            <label for="title">タイトル <span class="form-required">*</span></label>
+            <input type="text" id="title" name="title" class="form-control"
+                   th:value="${currentApplication.title()}" required maxlength="255">
+          </div>
+
+          <div th:each="field : ${formFields}" class="form-group">
+            <label th:for="${'field_' + field.id()}" th:text="${field.label()}">フィールド</label>
+            <span th:if="${field.required()}" class="form-required">*</span>
+
+            <input th:if="${field.fieldType() == 'TEXT'}"
+                   type="text" class="form-control"
+                   th:id="${'field_' + field.id()}"
+                   th:name="${'field_' + field.id()}"
+                   th:value="${formValues.get(field.id())}"
+                   th:required="${field.required()}">
+
+            <textarea th:if="${field.fieldType() == 'TEXTAREA'}"
+                      class="form-control" rows="3"
+                      th:id="${'field_' + field.id()}"
+                      th:name="${'field_' + field.id()}"
+                      th:required="${field.required()}"
+                      th:text="${formValues.get(field.id())}"></textarea>
+
+            <input th:if="${field.fieldType() == 'NUMBER'}"
+                   type="number" class="form-control"
+                   th:id="${'field_' + field.id()}"
+                   th:name="${'field_' + field.id()}"
+                   th:value="${formValues.get(field.id())}"
+                   th:required="${field.required()}">
+
+            <input th:if="${field.fieldType() == 'DATE'}"
+                   type="date" class="form-control"
+                   th:id="${'field_' + field.id()}"
+                   th:name="${'field_' + field.id()}"
+                   th:value="${formValues.get(field.id())}"
+                   th:required="${field.required()}">
+
+            <select th:if="${field.fieldType() == 'SELECT'}"
+                    class="form-control"
+                    th:id="${'field_' + field.id()}"
+                    th:name="${'field_' + field.id()}"
+                    th:required="${field.required()}"
+                    th:data-options="${field.options()}"
+                    th:data-selected="${formValues.get(field.id())}">
+              <option value="">選択してください</option>
+            </select>
+
+            <input th:if="${field.fieldType() == 'FILE'}"
+                   type="file" class="form-control"
+                   th:id="${'field_' + field.id()}"
+                   th:name="${'field_' + field.id()}"
+                   th:required="${field.required()}">
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+            <a th:href="@{/applications}" class="btn btn-secondary">戻る</a>
+            <th:block th:if="${currentApplication.status().name() == 'SENT_BACK'}">
+              <button type="button" class="btn btn-primary" onclick="resubmitApplication()">再申請</button>
+            </th:block>
+            <th:block th:unless="${currentApplication.status().name() == 'SENT_BACK'}">
+              <button type="submit" class="btn btn-ghost">下書き保存</button>
+              <button type="button" class="btn btn-primary" onclick="submitApplication()">提出</button>
+            </th:block>
+          </div>
+        </form>
+
+        <!-- Submit form (separate to avoid form value re-submission) -->
+        <form th:action="@{/applications/{id}/submit(id=${currentApplication.id()})}" method="post" id="submitForm" style="display: none;"></form>
+
+        <!-- Resubmit form (copies field values from draft form) -->
+        <form th:action="@{/applications/{id}/resubmit(id=${currentApplication.id()})}" method="post" id="resubmitForm" style="display: none;"></form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function submitApplication() {
+  if (confirm('この申請を提出しますか？提出後は編集できません。')) {
+    document.getElementById('submitForm').submit();
+  }
+}
+
+function resubmitApplication() {
+  if (confirm('この申請を再申請しますか？')) {
+    const draftForm = document.getElementById('draftForm');
+    const resubmitForm = document.getElementById('resubmitForm');
+    const formData = new FormData(draftForm);
+    resubmitForm.innerHTML = '';
+    // Copy CSRF token
+    const csrfParam = document.querySelector('meta[name="_csrf_parameter"]').content;
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = csrfParam;
+    csrfInput.value = csrfToken;
+    resubmitForm.appendChild(csrfInput);
+    // Copy all form values
+    for (const [key, value] of formData.entries()) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = value;
+      resubmitForm.appendChild(input);
+    }
+    resubmitForm.submit();
+  }
+}
+
+// Populate SELECT options and restore selected values
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('select[data-options]').forEach(function(select) {
+    const optionsJson = select.dataset.options;
+    const selectedValue = select.dataset.selected || '';
+    if (optionsJson && optionsJson !== 'null') {
+      try {
+        const options = JSON.parse(optionsJson);
+        options.forEach(function(opt) {
+          const option = document.createElement('option');
+          option.value = opt.value;
+          option.textContent = opt.label;
+          if (opt.value === selectedValue) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+      } catch (e) {
+        // ignore parse errors
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>

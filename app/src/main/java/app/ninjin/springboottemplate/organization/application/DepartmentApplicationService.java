@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.organization.application;
 
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
 import app.ninjin.springboottemplate.organization.application.port.out.DepartmentRepository;
@@ -36,18 +37,20 @@ public class DepartmentApplicationService implements DepartmentUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public List<Department> findAll() {
-    return departmentRepository.findAll();
+  public List<DepartmentDto> findAll() {
+    return departmentRepository.findAll().stream()
+        .map(DepartmentApplicationService::toDto)
+        .toList();
   }
 
   @Override
   @Transactional(readOnly = true)
-  public Optional<Department> findById(Long id) {
-    return departmentRepository.findById(id);
+  public Optional<DepartmentDto> findById(Long id) {
+    return departmentRepository.findById(id).map(DepartmentApplicationService::toDto);
   }
 
   @Override
-  public Department create(String name, @Nullable Long parentDepartmentId) {
+  public DepartmentDto create(String name, @Nullable Long parentDepartmentId) {
     String parentPath = "";
     if (parentDepartmentId != null) {
       Department parent =
@@ -66,11 +69,12 @@ public class DepartmentApplicationService implements DepartmentUseCase {
     String path = parentPath.isEmpty() ? "/" + id + "/" : parentPath + id + "/";
     departmentRepository.update(id, name, parentDepartmentId, path);
 
-    return departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
+    return toDto(
+        departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id)));
   }
 
   @Override
-  public Department update(Long id, String name, @Nullable Long parentDepartmentId) {
+  public DepartmentDto update(Long id, String name, @Nullable Long parentDepartmentId) {
     Department existing =
         departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
 
@@ -105,18 +109,20 @@ public class DepartmentApplicationService implements DepartmentUseCase {
 
     departmentRepository.update(id, name, parentDepartmentId, newPath);
 
-    return departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
+    return toDto(
+        departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id)));
   }
 
   @Override
   public void delete(Long id) {
-    departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
+    Department existing =
+        departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
 
-    if (departmentRepository.hasChildren(id)) {
-      throw new HasChildDepartmentsException(id);
+    if (departmentRepository.hasChildren(existing.id())) {
+      throw new HasChildDepartmentsException(existing.id());
     }
 
-    departmentRepository.delete(id);
+    departmentRepository.delete(existing.id());
   }
 
   @Override
@@ -128,7 +134,7 @@ public class DepartmentApplicationService implements DepartmentUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public List<Department> getAncestors(Long id) {
+  public List<DepartmentDto> getAncestors(Long id) {
     Department department =
         departmentRepository.findById(id).orElseThrow(() -> new DepartmentNotFoundException(id));
 
@@ -137,7 +143,9 @@ public class DepartmentApplicationService implements DepartmentUseCase {
       return List.of();
     }
 
-    return departmentRepository.findByIds(ancestorIds);
+    return departmentRepository.findByIds(ancestorIds).stream()
+        .map(DepartmentApplicationService::toDto)
+        .toList();
   }
 
   private int getSubtreeMaxDepth(String path, int currentDepth) {
@@ -174,5 +182,9 @@ public class DepartmentApplicationService implements DepartmentUseCase {
       nodes.add(new DepartmentTreeNode(dept.id(), dept.name(), dept.depth(), childNodes));
     }
     return nodes;
+  }
+
+  private static DepartmentDto toDto(Department dept) {
+    return new DepartmentDto(dept.id(), dept.name(), dept.parentDepartmentId(), dept.depth());
   }
 }

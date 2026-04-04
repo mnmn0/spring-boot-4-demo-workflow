@@ -1,8 +1,8 @@
 package app.ninjin.springboottemplate.organization.adapter.in.web;
 
+import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
-import app.ninjin.springboottemplate.organization.domain.Department;
 import app.ninjin.springboottemplate.organization.domain.DepartmentNotFoundException;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;
 import app.ninjin.springboottemplate.organization.domain.MaxDepthExceededException;
@@ -79,7 +79,7 @@ public class DepartmentController {
       return "redirect:/departments";
     }
     try {
-      Optional<Department> existing = departmentUseCase.findById(id);
+      Optional<DepartmentDto> existing = departmentUseCase.findById(id);
       if (existing.isEmpty()) {
         redirectAttributes.addFlashAttribute(
             "error", messageSource.getMessage("department.notFound", null, locale));
