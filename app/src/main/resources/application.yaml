@@ -30,10 +30,15 @@ spring:
     password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: 50
+      connection-timeout: 60000
+  flyway:
+    connect-retries: 10
+    connect-retries-interval: 10
 
 server:
   tomcat:
     max-connections: 500
+  forward-headers-strategy: framework
 
 logging:
   structured:
