@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { login } from './helpers';
 
 test.describe('ユーザー管理', () => {
   test.describe.configure({ mode: 'serial' });
   const suffix = Date.now().toString().slice(-6);
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/login');
-    await page.fill('input[name="username"]', 'admin@example.com');
-    await page.fill('input[name="password"]', 'password');
-    await page.click('button[type="submit"]');
-    await expect(page).not.toHaveURL(/\/login/);
+    await login(page, 'admin@example.com');
   });
 
   test('ユーザー管理ページが表示されること', async ({ page }) => {
@@ -38,7 +35,6 @@ test.describe('ユーザー管理', () => {
 
     await page.fill('#userName', `E2Eテストユーザー${suffix}`);
     await page.fill('#userEmail', `e2euser${suffix}@example.com`);
-    await page.fill('#userPassword', 'password123');
     await page.selectOption('#userRole', 'USER');
     await page.locator('#userModal button[type="submit"]').click();
 
@@ -75,23 +71,6 @@ test.describe('ユーザー管理', () => {
 
     await expect(page.locator('.alert-success')).toContainText(
       `E2E編集済み${suffix}`,
-    );
-  });
-
-  test('パスワードをリセットできること', async ({ page }) => {
-    await page.goto('/users');
-
-    const row = page
-      .locator('tr', { hasText: `E2E編集済み${suffix}` })
-      .first();
-    await row.locator('button[title="パスワードリセット"]').click();
-    await expect(page.locator('#passwordModal')).toBeVisible();
-
-    await page.fill('#newPassword', 'newpassword123');
-    await page.locator('#passwordModal button[type="submit"]').click();
-
-    await expect(page.locator('.alert-success')).toContainText(
-      'パスワードをリセットしました',
     );
   });
 
@@ -133,30 +112,9 @@ test.describe('ユーザー管理', () => {
   });
 
   test('一般ユーザーはユーザー管理にアクセスできないこと', async ({ page }) => {
-    // ログアウト
-    await page.goto('/login');
-    await page.evaluate(() => {
-      const csrfInput = document.querySelector('input[name="_csrf"]') as HTMLInputElement;
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = '/logout';
-      if (csrfInput) {
-        const csrf = document.createElement('input');
-        csrf.type = 'hidden';
-        csrf.name = '_csrf';
-        csrf.value = csrfInput.value;
-        form.appendChild(csrf);
-      }
-      document.body.appendChild(form);
-      form.submit();
-    });
-    await expect(page).toHaveURL(/\/login/);
-
-    // 一般ユーザーでログイン
-    await page.fill('input[name="username"]', 'user@example.com');
-    await page.fill('input[name="password"]', 'password');
-    await page.click('button[type="submit"]');
-    await expect(page).not.toHaveURL(/\/login/);
+    // 一般ユーザーで再ログイン
+    await page.context().clearCookies();
+    await login(page, 'user@example.com');
 
     // ユーザー管理ページにアクセス → 403
     const response = await page.goto('/users');

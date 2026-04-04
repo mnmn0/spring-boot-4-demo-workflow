@@ -2,9 +2,12 @@ import { type Page, expect } from '@playwright/test';
 
 export async function login(page: Page, email: string): Promise<void> {
   await page.goto('/login');
-  await page.fill('input[name="username"]', email);
-  await page.fill('input[name="password"]', 'password');
-  await page.click('button[type="submit"]');
+  // local プロファイルのボタンをクリックしてログイン
+  if (email === 'admin@example.com') {
+    await page.getByRole('button', { name: '管理者としてログイン', exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'ユーザーとしてログイン', exact: true }).click();
+  }
   await expect(page).not.toHaveURL(/\/login/);
 }
 
