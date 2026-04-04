@@ -18,7 +18,6 @@ public interface UserUseCase {
   User create(
       String name,
       String email,
-      String rawPassword,
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role);
@@ -31,9 +30,6 @@ public interface UserUseCase {
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role);
-
-  /** パスワードをリセットする。 */
-  void resetPassword(Long id, String rawPassword);
 
   /** ユーザーの有効/無効を切り替える。 */
   void toggleEnabled(Long id);

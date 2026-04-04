@@ -30,11 +30,10 @@ class MyBatisUserRepository implements UserRepository {
   public Long insert(
       String name,
       String email,
-      String passwordHash,
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role) {
-    return mapper.insert(name, email, passwordHash, departmentId, positionId, role);
+    return mapper.insert(name, email, departmentId, positionId, role);
   }
 
   @Override
@@ -46,11 +45,6 @@ class MyBatisUserRepository implements UserRepository {
       @Nullable Long positionId,
       String role) {
     mapper.update(id, name, email, departmentId, positionId, role);
-  }
-
-  @Override
-  public void updatePassword(Long id, String passwordHash) {
-    mapper.updatePassword(id, passwordHash);
   }
 
   @Override

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.ninjin.springboottemplate.auth.MagicLinkTokenMapper">
+
+  <insert id="insert">
+    INSERT INTO magic_link_tokens (email, token_hash, expires_at)
+    VALUES (#{email}, #{tokenHash}, #{expiresAt})
+  </insert>
+
+  <select id="findByTokenHash" resultType="app.ninjin.springboottemplate.auth.MagicLinkToken">
+    SELECT id, email, token_hash, expires_at, used_at, created_at
+    FROM magic_link_tokens
+    WHERE token_hash = #{tokenHash}
+  </select>
+
+  <update id="consumeToken">
+    UPDATE magic_link_tokens
+    SET used_at = NOW()
+    WHERE token_hash = #{tokenHash}
+      AND used_at IS NULL
+      AND expires_at > NOW()
+  </update>
+
+  <update id="invalidateByEmail">
+    UPDATE magic_link_tokens
+    SET used_at = NOW()
+    WHERE email = #{email}
+      AND used_at IS NULL
+  </update>
+
+</mapper>

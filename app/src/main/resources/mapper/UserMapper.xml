@@ -17,15 +17,15 @@
   </select>
 
   <select id="findById" resultType="app.ninjin.springboottemplate.user.domain.User">
-    SELECT id, name, email, password_hash, department_id, position_id,
+    SELECT id, name, email, department_id, position_id,
            role, enabled, created_at, updated_at
     FROM users
     WHERE id = #{id}
   </select>
 
   <select id="insert" resultType="java.lang.Long" flushCache="true">
-    INSERT INTO users (name, email, password_hash, department_id, position_id, role)
-    VALUES (#{name}, #{email}, #{passwordHash}, #{departmentId}, #{positionId}, #{role})
+    INSERT INTO users (name, email, department_id, position_id, role)
+    VALUES (#{name}, #{email}, #{departmentId}, #{positionId}, #{role})
     RETURNING id
   </select>
 
@@ -36,13 +36,6 @@
         department_id = #{departmentId},
         position_id = #{positionId},
         role = #{role},
-        updated_at = NOW()
-    WHERE id = #{id}
-  </update>
-
-  <update id="updatePassword">
-    UPDATE users
-    SET password_hash = #{passwordHash},
         updated_at = NOW()
     WHERE id = #{id}
   </update>

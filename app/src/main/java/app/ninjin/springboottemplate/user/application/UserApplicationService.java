@@ -7,12 +7,10 @@ import app.ninjin.springboottemplate.user.domain.EmailAlreadyExistsException;
 import app.ninjin.springboottemplate.user.domain.User;
 import app.ninjin.springboottemplate.user.domain.UserNotFoundException;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserApplicationService implements UserUseCase {
 
   private final UserRepository userRepository;
-  private final PasswordEncoder passwordEncoder;
 
   @Override
   @Transactional(readOnly = true)
@@ -47,16 +44,14 @@ public class UserApplicationService implements UserUseCase {
   public User create(
       String name,
       String email,
-      String rawPassword,
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role) {
     if (userRepository.existsByEmail(email)) {
       throw new EmailAlreadyExistsException(email);
     }
-    String hash = Objects.requireNonNull(passwordEncoder.encode(rawPassword));
     try {
-      Long id = userRepository.insert(name, email, hash, departmentId, positionId, role);
+      Long id = userRepository.insert(name, email, departmentId, positionId, role);
       return requireUser(id);
     } catch (DuplicateKeyException e) {
       throw new EmailAlreadyExistsException(email);
@@ -87,13 +82,6 @@ public class UserApplicationService implements UserUseCase {
       throw new EmailAlreadyExistsException(email);
     }
     return requireUser(id);
-  }
-
-  @Override
-  public void resetPassword(Long id, String rawPassword) {
-    requireExistingUser(id);
-    String hash = Objects.requireNonNull(passwordEncoder.encode(rawPassword));
-    userRepository.updatePassword(id, hash);
   }
 
   @Override

@@ -55,7 +55,6 @@ public class UserController {
       userUseCase.create(
           command.name(),
           command.email(),
-          command.password(),
           command.departmentId(),
           command.positionId(),
           command.role());
@@ -99,30 +98,6 @@ public class UserController {
     } catch (EmailAlreadyExistsException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("user.emailExists", null, locale));
-    }
-    return "redirect:/users";
-  }
-
-  /** パスワードをリセットし、一覧画面へリダイレクトする。 */
-  @PostMapping("/{id}/password")
-  String resetPassword(
-      @PathVariable Long id,
-      @Valid ResetPasswordCommand command,
-      BindingResult bindingResult,
-      RedirectAttributes redirectAttributes,
-      Locale locale) {
-    if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("validation.error", null, locale));
-      return "redirect:/users";
-    }
-    try {
-      userUseCase.resetPassword(id, command.password());
-      redirectAttributes.addFlashAttribute(
-          "success", messageSource.getMessage("user.passwordReset", null, locale));
-    } catch (UserNotFoundException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("user.notFound", null, locale));
     }
     return "redirect:/users";
   }

@@ -54,17 +54,7 @@ class UserApiControllerTest {
     given(userUseCase.findById(1L))
         .willReturn(
             Optional.of(
-                new User(
-                    1L,
-                    "Alice",
-                    "alice@example.com",
-                    "hashed",
-                    null,
-                    null,
-                    "USER",
-                    true,
-                    NOW,
-                    NOW)));
+                new User(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW)));
 
     mockMvc
         .perform(get("/api/users/1"))

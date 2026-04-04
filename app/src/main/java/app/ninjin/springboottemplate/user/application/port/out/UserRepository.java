@@ -19,7 +19,6 @@ public interface UserRepository {
   Long insert(
       String name,
       String email,
-      String passwordHash,
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role);
@@ -32,9 +31,6 @@ public interface UserRepository {
       @Nullable Long departmentId,
       @Nullable Long positionId,
       String role);
-
-  /** パスワードを更新する。 */
-  void updatePassword(Long id, String passwordHash);
 
   /** ユーザーの有効/無効状態を更新する。 */
   void updateEnabled(Long id, boolean enabled);
