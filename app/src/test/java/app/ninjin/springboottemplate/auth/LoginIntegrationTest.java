@@ -44,7 +44,7 @@ class LoginIntegrationTest {
                 .param("password", "password123")
                 .with(csrf()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/"));
+        .andExpect(redirectedUrl("/applications"));
   }
 
   @Test

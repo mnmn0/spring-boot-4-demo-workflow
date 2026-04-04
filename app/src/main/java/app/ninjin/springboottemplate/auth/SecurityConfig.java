@@ -52,7 +52,7 @@ public class SecurityConfig {
         .formLogin(
             form ->
                 form.loginPage("/login")
-                    .defaultSuccessUrl("/", true)
+                    .defaultSuccessUrl("/applications", true)
                     .failureUrl("/login?error")
                     .permitAll())
         .logout(
