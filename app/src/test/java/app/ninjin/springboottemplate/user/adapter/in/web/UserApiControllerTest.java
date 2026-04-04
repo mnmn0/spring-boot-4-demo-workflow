@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
 import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
@@ -27,6 +28,7 @@ class UserApiControllerTest {
 
   @Autowired MockMvc mockMvc;
 
+  @MockitoBean AuthUserMapper authUserMapper;
   @MockitoBean UserUseCase userUseCase;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();

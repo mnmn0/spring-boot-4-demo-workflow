@@ -1,22 +1,16 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase.ProxyApprovalListData;
 import app.ninjin.springboottemplate.application.domain.CircularProxyException;
-import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
 import app.ninjin.springboottemplate.application.domain.SelfProxyException;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,21 +27,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class ProxyApprovalController {
 
   private final ProxyApprovalUseCase proxyApprovalUseCase;
-  private final ApplicantReferenceRepository applicantReferenceRepository;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
   @GetMapping
-  String list(Model model) {
-    Long userId = resolveCurrentUserId();
-    List<ProxyApproval> proxyApprovals = proxyApprovalUseCase.findByOriginalUserId(userId);
-    List<ApplicantReferenceRepository.UserReference> allUsers =
-        applicantReferenceRepository.findAllEnabledUsers();
+  String list(Model model, Locale locale) {
+    Long userId = authenticatedUserHolder.getCurrentUserId();
+    ProxyApprovalListData data = proxyApprovalUseCase.loadListData(userId);
 
-    model.addAttribute("proxyApprovals", proxyApprovals);
-    model.addAttribute("userNames", buildUserNameMap(proxyApprovals, allUsers));
-    model.addAttribute("currentUserId", userId);
-    model.addAttribute("users", allUsers);
+    model.addAttribute("proxyApprovals", data.proxyApprovals());
+    model.addAttribute("userNames", data.userNames());
+    model.addAttribute("currentUserId", data.currentUserId());
+    model.addAttribute("users", data.users());
     model.addAttribute("activeMenu", "proxyApprovals");
     return "proxy-approvals/list";
   }
@@ -56,22 +47,28 @@ class ProxyApprovalController {
   String create(
       @Valid CreateProxyApprovalCommand command,
       BindingResult bindingResult,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute("error", msg("validation.error"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("validation.error", null, locale));
       return "redirect:/proxy-approvals";
     }
 
     try {
       proxyApprovalUseCase.create(
           command.originalUserId(), command.proxyUserId(), command.startDate(), command.endDate());
-      redirectAttributes.addFlashAttribute("success", msg("proxyApproval.created"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("proxyApproval.created", null, locale));
     } catch (SelfProxyException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.selfProxy"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.selfProxy", null, locale));
     } catch (ProxyApprovalOverlapException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.overlap"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.overlap", null, locale));
     } catch (CircularProxyException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.circular"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.circular", null, locale));
     }
     return "redirect:/proxy-approvals";
   }
@@ -81,82 +78,52 @@ class ProxyApprovalController {
       @PathVariable Long id,
       @Valid UpdateProxyApprovalCommand command,
       BindingResult bindingResult,
-      RedirectAttributes redirectAttributes) {
+      RedirectAttributes redirectAttributes,
+      Locale locale) {
     if (bindingResult.hasErrors()) {
-      redirectAttributes.addFlashAttribute("error", msg("validation.error"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("validation.error", null, locale));
       return "redirect:/proxy-approvals";
     }
 
     try {
-      Long requesterId = resolveCurrentUserId();
-      boolean isAdmin = isAdmin();
+      Long requesterId = authenticatedUserHolder.getCurrentUserId();
+      boolean isAdmin = authenticatedUserHolder.isCurrentUserAdmin();
       proxyApprovalUseCase.update(
           id, command.proxyUserId(), command.startDate(), command.endDate(), requesterId, isAdmin);
-      redirectAttributes.addFlashAttribute("success", msg("proxyApproval.updated"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("proxyApproval.updated", null, locale));
     } catch (ProxyApprovalNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.notFound"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.notFound", null, locale));
     } catch (SelfProxyException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.selfProxy"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.selfProxy", null, locale));
     } catch (ProxyApprovalOverlapException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.overlap"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.overlap", null, locale));
     } catch (CircularProxyException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.circular"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.circular", null, locale));
     }
     return "redirect:/proxy-approvals";
   }
 
   @PostMapping("/{id}/delete")
-  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+  String delete(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      Long requesterId = resolveCurrentUserId();
-      boolean isAdmin = isAdmin();
+      Long requesterId = authenticatedUserHolder.getCurrentUserId();
+      boolean isAdmin = authenticatedUserHolder.isCurrentUserAdmin();
       proxyApprovalUseCase.delete(id, requesterId, isAdmin);
-      redirectAttributes.addFlashAttribute("success", msg("proxyApproval.deleted"));
+      redirectAttributes.addFlashAttribute(
+          "success", messageSource.getMessage("proxyApproval.deleted", null, locale));
     } catch (ProxyApprovalNotFoundException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.notFound"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.notFound", null, locale));
     } catch (IllegalArgumentException e) {
-      redirectAttributes.addFlashAttribute("error", msg("proxyApproval.notAuthorized"));
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.notAuthorized", null, locale));
     }
     return "redirect:/proxy-approvals";
-  }
-
-  private Long resolveCurrentUserId() {
-    String email = authenticatedUserHolder.getCurrentUserEmail();
-    return applicantReferenceRepository
-        .findUserIdByEmail(email)
-        .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません: " + email));
-  }
-
-  private boolean isAdmin() {
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-    if (auth == null) {
-      return false;
-    }
-    return auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-  }
-
-  private Map<Long, String> buildUserNameMap(
-      List<ProxyApproval> proxyApprovals,
-      List<ApplicantReferenceRepository.UserReference> allUsers) {
-    Map<Long, String> userIdToName = new HashMap<>();
-    for (ApplicantReferenceRepository.UserReference user : allUsers) {
-      userIdToName.put(user.id(), user.name());
-    }
-    Map<Long, String> nameMap = new HashMap<>();
-    for (ProxyApproval pa : proxyApprovals) {
-      String originalName = userIdToName.get(pa.originalUserId());
-      if (originalName != null) {
-        nameMap.put(pa.originalUserId(), originalName);
-      }
-      String proxyName = userIdToName.get(pa.proxyUserId());
-      if (proxyName != null) {
-        nameMap.put(pa.proxyUserId(), proxyName);
-      }
-    }
-    return nameMap;
-  }
-
-  private String msg(String key) {
-    return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
   }
 }

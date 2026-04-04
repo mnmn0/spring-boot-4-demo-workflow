@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /** Spring Security の認証・認可設定。フォームログイン、ログアウト、BCrypt を構成する。 */
 @Configuration
@@ -17,6 +18,12 @@ public class SecurityConfig {
   @Bean
   PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
+  }
+
+  /** 認証済みリクエストごとにユーザーの有効状態を DB で再検証するフィルタ。 */
+  @Bean
+  ActiveUserCheckFilter activeUserCheckFilter(AuthUserMapper authUserMapper) {
+    return new ActiveUserCheckFilter(authUserMapper);
   }
 
   /**
@@ -31,8 +38,10 @@ public class SecurityConfig {
    * </ul>
    */
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    return http.authorizeHttpRequests(
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http, ActiveUserCheckFilter activeUserCheckFilter) throws Exception {
+    return http.addFilterBefore(activeUserCheckFilter, UsernamePasswordAuthenticationFilter.class)
+        .authorizeHttpRequests(
             auth ->
                 auth.requestMatchers("/actuator/health", "/login", "/css/**", "/js/**")
                     .permitAll()

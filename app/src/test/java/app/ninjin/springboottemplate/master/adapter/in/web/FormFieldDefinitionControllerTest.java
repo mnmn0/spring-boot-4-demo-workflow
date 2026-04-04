@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.master;
+package app.ninjin.springboottemplate.master.adapter.in.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,9 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import app.ninjin.springboottemplate.master.adapter.in.web.FormFieldDefinitionController;
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase.FormFieldIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
@@ -23,7 +22,7 @@ import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundEx
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,8 +37,7 @@ class FormFieldDefinitionControllerTest {
   @Autowired MockMvc mockMvc;
 
   @MockitoBean FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-
-  @MockitoBean ApplicationTypeUseCase applicationTypeUseCase;
+  @MockitoBean OptionsJsonParser optionsJsonParser;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -56,9 +54,8 @@ class FormFieldDefinitionControllerTest {
   @WithMockUser
   @DisplayName("フォームフィールド一覧ページが表示されること")
   void index_returns_view() throws Exception {
-    given(applicationTypeUseCase.findById(5L)).willReturn(Optional.of(appType()));
-    given(formFieldDefinitionUseCase.findByApplicationTypeId(5L))
-        .willReturn(List.of(field(1L, "amount")));
+    var data = new FormFieldIndexData(appType(), List.of(field(1L, "amount")), Map.of());
+    given(formFieldDefinitionUseCase.loadIndexData(5L)).willReturn(data);
 
     mockMvc
         .perform(get("/application-types/5/form-fields"))
@@ -73,6 +70,7 @@ class FormFieldDefinitionControllerTest {
   @WithMockUser
   @DisplayName("フォームフィールドを作成してリダイレクトされること")
   void create_redirects() throws Exception {
+    given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.create(
                 eq(5L), eq("amount"), eq("金額"), eq(FieldType.NUMBER), eq(true), any(), eq(false)))
@@ -125,6 +123,7 @@ class FormFieldDefinitionControllerTest {
   @WithMockUser
   @DisplayName("同名のフィールドが存在する場合、作成時にエラーメッセージ付きでリダイレクトされること")
   void create_with_duplicate_name_redirects_with_error() throws Exception {
+    given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.create(
                 eq(5L), eq("amount"), eq("金額"), eq(FieldType.NUMBER), eq(false), any(), eq(false)))
@@ -146,6 +145,7 @@ class FormFieldDefinitionControllerTest {
   @WithMockUser
   @DisplayName("フォームフィールドを更新してリダイレクトされること")
   void update_redirects() throws Exception {
+    given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.update(
                 eq(1L),
@@ -188,6 +188,7 @@ class FormFieldDefinitionControllerTest {
   @WithMockUser
   @DisplayName("存在しないフィールドを更新するとエラーメッセージ付きでリダイレクトされること")
   void update_not_found_redirects_with_error() throws Exception {
+    given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.update(
                 eq(99L), eq("name"), eq("ラベル"), eq(FieldType.TEXT), eq(false), any(), eq(false)))
