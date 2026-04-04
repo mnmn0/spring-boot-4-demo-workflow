@@ -37,6 +37,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("申請コマンドサービス")
@@ -49,6 +50,7 @@ class ApplicationCommandServiceTest {
   @Mock RouteTemplateReferenceRepository routeTemplateReferenceRepository;
   @Mock ApplicantReferenceRepository applicantReferenceRepository;
   @Mock RouteResolutionService routeResolutionService;
+  @Mock ApplicationEventPublisher eventPublisher;
 
   @InjectMocks ApplicationCommandService service;
 

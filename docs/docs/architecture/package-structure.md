@@ -230,7 +230,9 @@ app/src/test/java/app/ninjin/springboottemplate/
 | マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
 | DB 行マッピング | `Row` | `adapter/out/persistence/` | `ApplicationRow` |
 | 参照ポート（他モジュール DB） | `*ReferenceRepository` | `application/port/out/` | `ApplicantReferenceRepository` |
-| ドメインイベント | `Event` | `domain/` | `ApplicationSubmittedEvent` |
+| ドメインイベント | `Event` | `application/event/` | `ApplicationSubmittedEvent` |
+| イベントリスナー | `Listener` | `adapter/in/events/` | `ApprovalRequestedListener` |
+| イベント発行アダプタ | `Spring*EventPublisher` | `adapter/out/events/` | `SpringApplicationEventPublisher` |
 
 ---
 
@@ -247,6 +249,8 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
 | `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
 | `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `application` | `events` | `application/event/` | ワークフローイベント（`ApprovalRequestedEvent` 等） |
+| `notification` | `api` | `application/port/in/` | `NotificationCommandUseCase`, `NotificationQueryUseCase` |
 | `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
 
 新しいモジュール間参照を追加する際は、参照先パッケージに `@NamedInterface` を付けてから依存を宣言する。
@@ -262,6 +266,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `user` | `organization :: api` |
 | `application` | `auth` |
 | `master` | なし（Reference Repository パターンで SQL 直接参照） |
+| `notification` | `auth`, `application :: events` |
 
 ### UseCase の戻り値と DTO
 
@@ -306,14 +311,20 @@ master/application/port/out/UserReferenceRepository             → users テー
                ↓
          ┌───────────┐
          │application│  ワークフロー実行
-         └───────────┘
+         └─────┬─────┘
+               │ events
+               ↓
+       ┌──────────────┐
+       │ notification │  通知
+       └──────────────┘
 ```
 
 - **auth**: 他モジュールに依存しない。`AuthenticatedUserHolder` を各モジュールの Controller が参照
 - **organization**: 他モジュールに依存しない。`@NamedInterface("api")` で UseCase を公開
 - **user**: `organization :: api` に依存
 - **master**: Reference Repository パターンで `user`・`organization` のテーブルを参照
-- **application**: `auth` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照
+- **application**: `auth` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照。`@NamedInterface("events")` でワークフローイベントを公開
+- **notification**: `auth` と `application :: events` に依存。ワークフローイベントを受信して通知を生成。ユーザー情報は Reference Repository パターンで参照
 
 ---
 
@@ -329,9 +340,43 @@ master/application/port/out/UserReferenceRepository             → users テー
 
 ---
 
-## 通知（notification）モジュールについて
+## イベント駆動アダプター（`adapter/in/events/`）
 
-通知モジュールは現時点では未実装。メール通知等のニーズが生じた時点で、`application` モジュールからのドメインイベント（`@ApplicationModuleListener`）を起点として別モジュールとして追加する設計を想定している。
+HTTP コントローラー（`adapter/in/web/`）と対称的に、ドメインイベントのリスナーは `adapter/in/events/` に配置する。リスナーは inbound adapter として、外部モジュールのドメインイベントを受信し、自モジュールの UseCase 呼び出しに変換する。
+
+- リスナークラスには `@ApplicationModuleListener` を使う（Spring Modulith の非同期・新規トランザクション実行）
+- 1 リスナー = 1 イベント型（薄く保つ）
+- ビジネスロジックはリスナーに書かない（UseCase に委譲する）
+
+ドメインイベントの型定義は発行元モジュールの `application/event/` に `@NamedInterface("events")` 付きで配置する。
+
+---
+
+## 通知（notification）モジュール
+
+`application` モジュールが発行するワークフローイベントを `@ApplicationModuleListener` で受信し、アプリ内通知を生成する。
+
+```
+notification/
+  domain/                          Notification, NotificationType, 例外
+  application/
+    port/in/                       NotificationCommandUseCase, NotificationQueryUseCase
+    port/out/                      NotificationRepository, NotificationUserReferenceRepository
+    NotificationCommandService.java
+    NotificationQueryService.java
+  adapter/
+    in/
+      web/                         NotificationApiController（REST API）
+      events/                      ワークフローイベントリスナー（6リスナー）
+    out/
+      persistence/                 MyBatisNotificationRepository, NotificationMapper
+```
+
+### 依存関係
+
+- `allowedDependencies = {"auth", "application :: events"}`
+- `application` モジュールのイベントのみ参照（`application :: api` や内部型には依存しない）
+- ユーザー情報は Reference Repository パターンで `users` テーブルを直接参照
 
 ---
 

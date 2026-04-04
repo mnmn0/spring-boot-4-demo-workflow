@@ -1,5 +1,11 @@
 package app.ninjin.springboottemplate.application.application;
 
+import app.ninjin.springboottemplate.application.application.event.ApplicationApprovedEvent;
+import app.ninjin.springboottemplate.application.application.event.ApplicationCirculatedEvent;
+import app.ninjin.springboottemplate.application.application.event.ApplicationRejectedEvent;
+import app.ninjin.springboottemplate.application.application.event.ApplicationSentBackEvent;
+import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
+import app.ninjin.springboottemplate.application.application.event.ProxyApprovedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
@@ -34,6 +40,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +60,7 @@ public class ApprovalService implements ApprovalUseCase {
   private final ApplicantReferenceRepository applicantReferenceRepository;
   private final FormFieldReferenceRepository formFieldReferenceRepository;
   private final ProxyApprovalRepository proxyApprovalRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   public void approve(
@@ -60,7 +68,7 @@ public class ApprovalService implements ApprovalUseCase {
       Long actorId,
       @Nullable Long proxyOriginalUserId,
       @Nullable String comment) {
-    findInProgressApplication(applicationId);
+    Application app = findInProgressApplication(applicationId);
     ApprovalRoute route = findRoute(applicationId);
     ApprovalStep currentStep = findCurrentStep(route.id(), applicationId);
     assertAssignee(currentStep, actorId, proxyOriginalUserId, applicationId);
@@ -71,18 +79,31 @@ public class ApprovalService implements ApprovalUseCase {
         approvalRouteRepository.findNextWaitingStep(route.id(), currentStep.stepOrder());
     if (nextStep.isPresent()) {
       approvalRouteRepository.updateStepStatus(nextStep.get().id(), ApprovalStepStatus.CURRENT);
+      String applicantName =
+          applicantReferenceRepository.findUserNameById(app.applicantId()).orElse("不明");
+      eventPublisher.publishEvent(
+          new ApprovalRequestedEvent(
+              applicationId, app.title(), applicantName, Set.of(nextStep.get().assigneeId())));
     } else {
       applicationRepository.updateStatus(applicationId, ApplicationStatus.APPROVED);
+      eventPublisher.publishEvent(
+          new ApplicationApprovedEvent(applicationId, app.title(), app.applicantId()));
     }
 
     approvalActionRepository.insert(
         currentStep.id(), actorId, proxyOriginalUserId, ApprovalActionType.APPROVE, comment, null);
+
+    if (proxyOriginalUserId != null) {
+      String proxyUserName = applicantReferenceRepository.findUserNameById(actorId).orElse("不明");
+      eventPublisher.publishEvent(
+          new ProxyApprovedEvent(applicationId, app.title(), proxyUserName, proxyOriginalUserId));
+    }
   }
 
   @Override
   public void reject(
       Long applicationId, Long actorId, @Nullable Long proxyOriginalUserId, String comment) {
-    findInProgressApplication(applicationId);
+    Application app = findInProgressApplication(applicationId);
     ApprovalRoute route = findRoute(applicationId);
     ApprovalStep currentStep = findCurrentStep(route.id(), applicationId);
     assertAssignee(currentStep, actorId, proxyOriginalUserId, applicationId);
@@ -92,6 +113,9 @@ public class ApprovalService implements ApprovalUseCase {
 
     approvalActionRepository.insert(
         currentStep.id(), actorId, proxyOriginalUserId, ApprovalActionType.REJECT, comment, null);
+
+    eventPublisher.publishEvent(
+        new ApplicationRejectedEvent(applicationId, app.title(), app.applicantId()));
   }
 
   @Override
@@ -101,16 +125,18 @@ public class ApprovalService implements ApprovalUseCase {
       @Nullable Long proxyOriginalUserId,
       int sendBackToStepOrder,
       String comment) {
-    findInProgressApplication(applicationId);
+    Application app = findInProgressApplication(applicationId);
     ApprovalRoute route = findRoute(applicationId);
     ApprovalStep currentStep = findCurrentStep(route.id(), applicationId);
     assertAssignee(currentStep, actorId, proxyOriginalUserId, applicationId);
 
+    Long recipientUserId;
     if (sendBackToStepOrder == SEND_BACK_TO_APPLICANT) {
       approvalRouteRepository.updateStepsStatusBetween(
           route.id(), 0, Integer.MAX_VALUE, ApprovalStepStatus.WAITING);
       approvalRouteRepository.updateStepStatus(currentStep.id(), ApprovalStepStatus.SENT_BACK);
       applicationRepository.updateStatus(applicationId, ApplicationStatus.SENT_BACK);
+      recipientUserId = app.applicantId();
     } else {
       approvalRouteRepository.updateStepStatus(currentStep.id(), ApprovalStepStatus.SENT_BACK);
       ApprovalStep targetStep =
@@ -121,6 +147,7 @@ public class ApprovalService implements ApprovalUseCase {
       approvalRouteRepository.updateStepsStatusBetween(
           route.id(), sendBackToStepOrder + 1, currentStep.stepOrder(), ApprovalStepStatus.WAITING);
       approvalRouteRepository.updateStepStatus(targetStep.id(), ApprovalStepStatus.CURRENT);
+      recipientUserId = targetStep.assigneeId();
     }
 
     approvalActionRepository.insert(
@@ -130,6 +157,18 @@ public class ApprovalService implements ApprovalUseCase {
         ApprovalActionType.SEND_BACK,
         comment,
         sendBackToStepOrder);
+
+    if (sendBackToStepOrder == SEND_BACK_TO_APPLICANT) {
+      String actorName = applicantReferenceRepository.findUserNameById(actorId).orElse("不明");
+      eventPublisher.publishEvent(
+          new ApplicationSentBackEvent(applicationId, app.title(), actorName, recipientUserId));
+    } else {
+      String applicantName =
+          applicantReferenceRepository.findUserNameById(app.applicantId()).orElse("不明");
+      eventPublisher.publishEvent(
+          new ApprovalRequestedEvent(
+              applicationId, app.title(), applicantName, Set.of(recipientUserId)));
+    }
   }
 
   @Override
@@ -158,15 +197,21 @@ public class ApprovalService implements ApprovalUseCase {
     steps.stream()
         .min(Comparator.comparingInt(ApprovalStep::stepOrder))
         .ifPresent(
-            first ->
-                approvalRouteRepository.updateStepStatus(first.id(), ApprovalStepStatus.CURRENT));
+            first -> {
+              approvalRouteRepository.updateStepStatus(first.id(), ApprovalStepStatus.CURRENT);
+              String applicantName =
+                  applicantReferenceRepository.findUserNameById(applicantId).orElse("不明");
+              eventPublisher.publishEvent(
+                  new ApprovalRequestedEvent(
+                      applicationId, title, applicantName, Set.of(first.assigneeId())));
+            });
 
     applicationRepository.updateStatus(applicationId, ApplicationStatus.IN_PROGRESS);
   }
 
   @Override
   public void circulate(Long applicationId, Long actorId, @Nullable Long proxyOriginalUserId) {
-    findInProgressApplication(applicationId);
+    Application app = findInProgressApplication(applicationId);
     ApprovalRoute route = findRoute(applicationId);
     ApprovalStep currentStep = findCurrentStep(route.id(), applicationId);
 
@@ -181,8 +226,15 @@ public class ApprovalService implements ApprovalUseCase {
         approvalRouteRepository.findNextWaitingStep(route.id(), currentStep.stepOrder());
     if (nextStep.isPresent()) {
       approvalRouteRepository.updateStepStatus(nextStep.get().id(), ApprovalStepStatus.CURRENT);
+      String applicantName =
+          applicantReferenceRepository.findUserNameById(app.applicantId()).orElse("不明");
+      eventPublisher.publishEvent(
+          new ApplicationCirculatedEvent(
+              applicationId, app.title(), applicantName, Set.of(nextStep.get().assigneeId())));
     } else {
       applicationRepository.updateStatus(applicationId, ApplicationStatus.APPROVED);
+      eventPublisher.publishEvent(
+          new ApplicationApprovedEvent(applicationId, app.title(), app.applicantId()));
     }
 
     approvalActionRepository.insert(

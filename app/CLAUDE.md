@@ -15,7 +15,7 @@
 
 ## Architecture
 
-Spring Modulith による **5 モジュール構成**。モジュール間の依存は UseCase インターフェースまたは Reference Repository 経由で疎結合を保つ。
+Spring Modulith による **6 モジュール構成**。モジュール間の依存は UseCase インターフェースまたは Reference Repository 経由で疎結合を保つ。
 
 | モジュール | 内部構造 | 説明 |
 |---|---|---|
@@ -24,6 +24,7 @@ Spring Modulith による **5 モジュール構成**。モジュール間の依
 | `user` | Hexagonal | ユーザー管理 |
 | `master` | Hexagonal | ワークフロー定義（申請種別・フォーム・承認ルート） |
 | `application` | Hexagonal | ワークフロー実行（申請・承認・代理承認） |
+| `notification` | Hexagonal | 通知（ワークフローイベント駆動のアプリ内通知） |
 
 ### Hexagonal モジュールの内部構造
 

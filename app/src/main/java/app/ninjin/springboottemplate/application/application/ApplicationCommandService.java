@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.application.application;
 
+import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
@@ -23,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +41,7 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
   private final RouteTemplateReferenceRepository routeTemplateReferenceRepository;
   private final ApplicantReferenceRepository applicantReferenceRepository;
   private final RouteResolutionService routeResolutionService;
+  private final ApplicationEventPublisher eventPublisher;
 
   @Override
   public Application create(
@@ -105,6 +108,18 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
     }
 
     applicationRepository.updateStatus(applicationId, ApplicationStatus.IN_PROGRESS);
+
+    resolvedSteps.stream()
+        .filter(step -> step.initialStatus() == ApprovalStepStatus.CURRENT)
+        .findFirst()
+        .ifPresent(
+            firstStep ->
+                eventPublisher.publishEvent(
+                    new ApprovalRequestedEvent(
+                        applicationId,
+                        app.title(),
+                        applicant.name(),
+                        Set.of(firstStep.assigneeId()))));
   }
 
   private Application findOwnedApplication(Long applicationId, Long applicantId) {
