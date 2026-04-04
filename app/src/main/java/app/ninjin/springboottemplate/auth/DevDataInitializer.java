@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 /** 開発環境向けに初期ユーザーを自動作成する。本番環境では無効。 */
 @Component
-@Profile("dev")
+@Profile({"dev", "local"})
 @RequiredArgsConstructor
 class DevDataInitializer implements ApplicationRunner {
 

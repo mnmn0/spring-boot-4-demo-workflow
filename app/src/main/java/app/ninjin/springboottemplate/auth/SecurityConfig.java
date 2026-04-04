@@ -53,6 +53,7 @@ public class SecurityConfig {
                         "/login",
                         "/login/magic-link",
                         "/login/verify",
+                        "/login/dev",
                         "/css/**",
                         "/js/**")
                     .permitAll()

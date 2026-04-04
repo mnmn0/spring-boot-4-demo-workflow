@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -35,12 +36,15 @@ class LoginController {
 
   private final MagicLinkService magicLinkService;
   private final SecurityContextRepository securityContextRepository;
+  private final Environment environment;
   private final SecurityContextHolderStrategy securityContextHolderStrategy =
       SecurityContextHolder.getContextHolderStrategy();
 
   /** ログイン画面（メールアドレス入力フォーム）を返す。 */
   @GetMapping("/login")
-  String login() {
+  String login(Model model) {
+    boolean localProfile = List.of(environment.getActiveProfiles()).contains("local");
+    model.addAttribute("localProfile", localProfile);
     return "login";
   }
 
