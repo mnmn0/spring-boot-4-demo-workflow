@@ -21,7 +21,6 @@ interface UserMapper {
   Long insert(
       @Param("name") String name,
       @Param("email") String email,
-      @Param("passwordHash") String passwordHash,
       @Param("departmentId") @Nullable Long departmentId,
       @Param("positionId") @Nullable Long positionId,
       @Param("role") String role);
@@ -34,9 +33,6 @@ interface UserMapper {
       @Param("departmentId") @Nullable Long departmentId,
       @Param("positionId") @Nullable Long positionId,
       @Param("role") String role);
-
-  /** パスワードを更新する。 */
-  void updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
   /** ユーザーの有効/無効状態を更新する。 */
   void updateEnabled(@Param("id") Long id, @Param("enabled") boolean enabled);

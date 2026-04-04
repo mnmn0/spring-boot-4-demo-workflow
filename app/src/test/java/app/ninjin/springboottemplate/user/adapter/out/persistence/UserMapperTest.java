@@ -26,7 +26,7 @@ class UserMapperTest {
   void findAllWithOrganization_returns_users_with_department_and_position_names() {
     var deptId = departmentRepository.insert("営業部", null, "/");
     var posId = positionRepository.insert("部長", 2);
-    var userId = userMapper.insert("Alice", "alice@example.com", "hash1", deptId, posId, "USER");
+    var userId = userMapper.insert("Alice", "alice@example.com", deptId, posId, "USER");
 
     var items = userMapper.findAllWithOrganization();
 
@@ -44,7 +44,7 @@ class UserMapperTest {
   @Test
   @DisplayName("部署・役職なしのユーザーでも一覧取得できること")
   void findAllWithOrganization_returns_users_without_organization() {
-    var userId = userMapper.insert("Bob", "bob@example.com", "hash2", null, null, "ADMIN");
+    var userId = userMapper.insert("Bob", "bob@example.com", null, null, "ADMIN");
 
     var items = userMapper.findAllWithOrganization();
 
@@ -59,8 +59,7 @@ class UserMapperTest {
   void findById_returns_full_user_record() {
     var deptId = departmentRepository.insert("開発部", null, "/");
     var posId = positionRepository.insert("課長", 3);
-    var userId =
-        userMapper.insert("Charlie", "charlie@example.com", "hash3", deptId, posId, "USER");
+    var userId = userMapper.insert("Charlie", "charlie@example.com", deptId, posId, "USER");
 
     var user = userMapper.findById(userId);
 
@@ -68,7 +67,6 @@ class UserMapperTest {
     assertThat(user.id()).isEqualTo(userId);
     assertThat(user.name()).isEqualTo("Charlie");
     assertThat(user.email()).isEqualTo("charlie@example.com");
-    assertThat(user.passwordHash()).isEqualTo("hash3");
     assertThat(user.departmentId()).isEqualTo(deptId);
     assertThat(user.positionId()).isEqualTo(posId);
     assertThat(user.role()).isEqualTo("USER");
@@ -86,7 +84,7 @@ class UserMapperTest {
   @Test
   @DisplayName("ユーザーを挿入して生成されたIDを返すこと")
   void insert_returns_generated_id() {
-    var id = userMapper.insert("Dave", "dave@example.com", "hash4", null, null, "USER");
+    var id = userMapper.insert("Dave", "dave@example.com", null, null, "USER");
 
     assertThat(id).isNotNull();
     assertThat(id).isPositive();
@@ -103,8 +101,7 @@ class UserMapperTest {
     var deptId2 = departmentRepository.insert("新部署", null, "/");
     var posId1 = positionRepository.insert("旧役職", 1);
     var posId2 = positionRepository.insert("新役職", 2);
-    var userId =
-        userMapper.insert("Before", "before@example.com", "hash5", deptId1, posId1, "USER");
+    var userId = userMapper.insert("Before", "before@example.com", deptId1, posId1, "USER");
 
     userMapper.update(userId, "After", "after@example.com", deptId2, posId2, "ADMIN");
 
@@ -118,21 +115,9 @@ class UserMapperTest {
   }
 
   @Test
-  @DisplayName("パスワードハッシュを更新できること")
-  void updatePassword_changes_password_hash() {
-    var userId = userMapper.insert("Eve", "eve@example.com", "old_hash", null, null, "USER");
-
-    userMapper.updatePassword(userId, "new_hash");
-
-    var updated = userMapper.findById(userId);
-    assertThat(updated).isNotNull();
-    assertThat(updated.passwordHash()).isEqualTo("new_hash");
-  }
-
-  @Test
   @DisplayName("有効フラグを切り替えできること")
   void updateEnabled_toggles_enabled_flag() {
-    var userId = userMapper.insert("Frank", "frank@example.com", "hash6", null, null, "USER");
+    var userId = userMapper.insert("Frank", "frank@example.com", null, null, "USER");
 
     userMapper.updateEnabled(userId, false);
 
@@ -150,7 +135,7 @@ class UserMapperTest {
   @Test
   @DisplayName("メールアドレスが存在する場合、trueを返すこと")
   void existsByEmail_returns_true_when_email_exists() {
-    userMapper.insert("Grace", "grace@example.com", "hash7", null, null, "USER");
+    userMapper.insert("Grace", "grace@example.com", null, null, "USER");
 
     assertThat(userMapper.existsByEmail("grace@example.com")).isTrue();
   }
@@ -164,8 +149,8 @@ class UserMapperTest {
   @Test
   @DisplayName("他ユーザーが同じメールアドレスを持つ場合、trueを返すこと")
   void existsByEmailExcludingId_returns_true_when_other_user_has_email() {
-    userMapper.insert("Hank", "hank@example.com", "hash8", null, null, "USER");
-    var otherId = userMapper.insert("Ivan", "ivan@example.com", "hash9", null, null, "USER");
+    userMapper.insert("Hank", "hank@example.com", null, null, "USER");
+    var otherId = userMapper.insert("Ivan", "ivan@example.com", null, null, "USER");
 
     assertThat(userMapper.existsByEmailExcludingId("hank@example.com", otherId)).isTrue();
   }
@@ -173,7 +158,7 @@ class UserMapperTest {
   @Test
   @DisplayName("自分自身のメールアドレスの場合、falseを返すこと")
   void existsByEmailExcludingId_returns_false_when_own_email() {
-    var userId = userMapper.insert("Jack", "jack@example.com", "hash10", null, null, "USER");
+    var userId = userMapper.insert("Jack", "jack@example.com", null, null, "USER");
 
     assertThat(userMapper.existsByEmailExcludingId("jack@example.com", userId)).isFalse();
   }

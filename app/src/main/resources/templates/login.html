@@ -18,29 +18,46 @@
           </svg>
         </div>
         <h1>ワークフローシステム</h1>
-        <p>アカウントにログインしてください</p>
+        <p th:if="${localProfile}">ログインするアカウントを選択してください</p>
+        <p th:unless="${localProfile}">メールアドレスを入力してログインリンクを受け取ってください</p>
       </div>
 
-      <div class="login-error" th:classappend="${param.error} ? 'show'" th:if="${param.error}">
-        メールアドレスまたはパスワードが正しくありません。
+      <div class="login-success show" th:if="${param.sent}">
+        ログインリンクを送信しました。メールをご確認ください。
+      </div>
+
+      <div class="login-error show" th:if="${param.tokenError}">
+        リンクが無効または期限切れです。もう一度お試しください。
+      </div>
+
+      <div class="login-error show" th:if="${param.error}">
+        ログインに失敗しました。
       </div>
 
       <div class="login-success show" th:if="${param.logout}">
         ログアウトしました。
       </div>
 
-      <form th:action="@{/login}" method="post">
+      <!-- ローカル開発用：固定ユーザーボタン -->
+      <div th:if="${localProfile}" th:unless="${param.sent}">
+        <form th:action="@{/login/dev}" method="post" style="margin-bottom: 0.75rem;">
+          <input type="hidden" name="email" value="admin@example.com">
+          <button type="submit" class="btn btn-primary btn-lg w-full">管理者としてログイン</button>
+        </form>
+        <form th:action="@{/login/dev}" method="post">
+          <input type="hidden" name="email" value="user@example.com">
+          <button type="submit" class="btn btn-secondary btn-lg w-full">ユーザーとしてログイン</button>
+        </form>
+      </div>
+
+      <!-- 本番用：マジックリンクフォーム -->
+      <form th:action="@{/login/magic-link}" method="post" th:unless="${localProfile} or ${param.sent}">
         <div class="form-group">
-          <label for="username">メールアドレス</label>
-          <input type="email" id="username" name="username" class="form-control" placeholder="example@company.com" required autofocus>
+          <label for="email">メールアドレス</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="example@company.com" required autofocus>
         </div>
 
-        <div class="form-group">
-          <label for="password">パスワード</label>
-          <input type="password" id="password" name="password" class="form-control" placeholder="パスワードを入力" required>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-lg w-full">ログイン</button>
+        <button type="submit" class="btn btn-primary btn-lg w-full">ログインリンクを送信</button>
       </form>
     </div>
   </div>

@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.TestcontainersConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,51 +26,46 @@ class LoginIntegrationTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired AuthUserMapper authUserMapper;
-  @Autowired PasswordEncoder passwordEncoder;
 
   @BeforeEach
   void setUp() {
-    var hash = passwordEncoder.encode("password123");
-    authUserMapper.insertWithPassword("Test User", "test@example.com", hash, "USER");
+    authUserMapper.insert("Test User", "test@example.com", "USER");
   }
 
   @Test
-  @DisplayName("正しいメールアドレスとパスワードでログインできること")
-  void login_with_valid_credentials_redirects_to_home() throws Exception {
+  @DisplayName("マジックリンクリクエストが常にsent画面にリダイレクトすること")
+  void request_magic_link_redirects_to_sent() throws Exception {
     mockMvc
-        .perform(
-            post("/login")
-                .param("username", "test@example.com")
-                .param("password", "password123")
-                .with(csrf()))
+        .perform(post("/login/magic-link").param("email", "test@example.com").with(csrf()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/applications"));
+        .andExpect(redirectedUrl("/login?sent"));
   }
 
   @Test
-  @DisplayName("パスワードが間違っている場合、ログインに失敗すること")
-  void login_with_wrong_password_redirects_to_login_error() throws Exception {
+  @DisplayName("存在しないメールでもsent画面にリダイレクトすること")
+  void request_magic_link_for_unknown_email_redirects_to_sent() throws Exception {
     mockMvc
-        .perform(
-            post("/login")
-                .param("username", "test@example.com")
-                .param("password", "wrongpassword")
-                .with(csrf()))
+        .perform(post("/login/magic-link").param("email", "unknown@example.com").with(csrf()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/login?error"));
+        .andExpect(redirectedUrl("/login?sent"));
   }
 
   @Test
-  @DisplayName("存在しないユーザーでログインに失敗すること")
-  void login_with_unknown_user_redirects_to_login_error() throws Exception {
+  @DisplayName("トークン確認画面が表示されること")
+  void verify_page_shows_confirmation() throws Exception {
     mockMvc
-        .perform(
-            post("/login")
-                .param("username", "unknown@example.com")
-                .param("password", "password123")
-                .with(csrf()))
+        .perform(get("/login/verify").param("token", "dummy-token"))
+        .andExpect(status().isOk())
+        .andExpect(view().name("login-verify"));
+  }
+
+  @Test
+  @DisplayName("無効なトークンでPOSTするとログイン画面にリダイレクトされること")
+  void verify_with_invalid_token_redirects_to_login() throws Exception {
+    mockMvc
+        .perform(post("/login/verify").param("token", "invalid-token").with(csrf()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/login?error"));
+        .andExpect(redirectedUrl("/login?tokenError"));
   }
 
   @Test

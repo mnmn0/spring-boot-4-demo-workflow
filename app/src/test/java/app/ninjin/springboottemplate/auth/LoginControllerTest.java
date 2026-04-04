@@ -18,6 +18,7 @@ class LoginControllerTest {
 
   @Autowired MockMvc mockMvc;
 
+  @MockitoBean MagicLinkService magicLinkService;
   @MockitoBean AuthUserMapper authUserMapper;
 
   @Test

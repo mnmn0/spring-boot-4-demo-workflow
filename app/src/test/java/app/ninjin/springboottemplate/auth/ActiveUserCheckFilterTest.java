@@ -34,7 +34,7 @@ class ActiveUserCheckFilterTest {
     var details = createDetails(1L, "alice@example.com", true);
     setAuthentication(details);
     given(authUserMapper.findByEmail("alice@example.com"))
-        .willReturn(new AuthUser(1L, "alice@example.com", "hashed", "USER", true));
+        .willReturn(new AuthUser(1L, "alice@example.com", "USER", true));
 
     var request = new MockHttpServletRequest();
     var response = new MockHttpServletResponse();
@@ -53,7 +53,7 @@ class ActiveUserCheckFilterTest {
     var details = createDetails(1L, "alice@example.com", true);
     setAuthentication(details);
     given(authUserMapper.findByEmail("alice@example.com"))
-        .willReturn(new AuthUser(1L, "alice@example.com", "hashed", "USER", false));
+        .willReturn(new AuthUser(1L, "alice@example.com", "USER", false));
 
     var request = new MockHttpServletRequest();
     var response = new MockHttpServletResponse();
