@@ -11,4 +11,9 @@ import java.util.List;
  * @param totalPages 全ページ数
  */
 public record NotificationPage(
-    List<NotificationSummary> items, long totalCount, int currentPage, int totalPages) {}
+    List<NotificationSummary> items, long totalCount, int currentPage, int totalPages) {
+
+  public NotificationPage {
+    items = List.copyOf(items);
+  }
+}
