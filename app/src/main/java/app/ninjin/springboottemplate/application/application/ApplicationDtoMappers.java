@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalActionTypeDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalRouteDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepDto;
@@ -40,50 +40,23 @@ final class ApplicationDtoMappers {
   }
 
   static ApplicationStatusDto toDto(ApplicationStatus status) {
-    return switch (status) {
-      case DRAFT -> ApplicationStatusDto.DRAFT;
-      case IN_PROGRESS -> ApplicationStatusDto.IN_PROGRESS;
-      case APPROVED -> ApplicationStatusDto.APPROVED;
-      case REJECTED -> ApplicationStatusDto.REJECTED;
-      case SENT_BACK -> ApplicationStatusDto.SENT_BACK;
-    };
+    return ApplicationStatusDto.valueOf(status.name());
   }
 
   static ApplicationStatus toDomain(ApplicationStatusDto status) {
-    return switch (status) {
-      case DRAFT -> ApplicationStatus.DRAFT;
-      case IN_PROGRESS -> ApplicationStatus.IN_PROGRESS;
-      case APPROVED -> ApplicationStatus.APPROVED;
-      case REJECTED -> ApplicationStatus.REJECTED;
-      case SENT_BACK -> ApplicationStatus.SENT_BACK;
-    };
+    return ApplicationStatus.valueOf(status.name());
   }
 
   static ApprovalStepStatusDto toDto(ApprovalStepStatus status) {
-    return switch (status) {
-      case WAITING -> ApprovalStepStatusDto.WAITING;
-      case CURRENT -> ApprovalStepStatusDto.CURRENT;
-      case APPROVED -> ApprovalStepStatusDto.APPROVED;
-      case SENT_BACK -> ApprovalStepStatusDto.SENT_BACK;
-      case REJECTED -> ApprovalStepStatusDto.REJECTED;
-      case SKIPPED -> ApprovalStepStatusDto.SKIPPED;
-    };
+    return ApprovalStepStatusDto.valueOf(status.name());
   }
 
   static ApprovalStepTypeDto toDto(ApprovalStepType type) {
-    return switch (type) {
-      case APPROVE -> ApprovalStepTypeDto.APPROVE;
-      case CIRCULATION -> ApprovalStepTypeDto.CIRCULATION;
-    };
+    return ApprovalStepTypeDto.valueOf(type.name());
   }
 
   static ApprovalActionTypeDto toDto(ApprovalActionType type) {
-    return switch (type) {
-      case APPROVE -> ApprovalActionTypeDto.APPROVE;
-      case REJECT -> ApprovalActionTypeDto.REJECT;
-      case SEND_BACK -> ApprovalActionTypeDto.SEND_BACK;
-      case CIRCULATE -> ApprovalActionTypeDto.CIRCULATE;
-    };
+    return ApprovalActionTypeDto.valueOf(type.name());
   }
 
   static ApprovalRouteDto toDto(ApprovalRoute route) {
@@ -113,8 +86,8 @@ final class ApplicationDtoMappers {
         proxy.updatedAt());
   }
 
-  static ApplicationTypeInfoDto toDto(ApplicationTypeReference ref) {
-    return new ApplicationTypeInfoDto(ref.id(), ref.name(), ref.description(), ref.enabled());
+  static ApplicationTypeReferenceDto toDto(ApplicationTypeReference ref) {
+    return new ApplicationTypeReferenceDto(ref.id(), ref.name(), ref.description(), ref.enabled());
   }
 
   static FormFieldInfoDto toDto(FormFieldReference ref) {
