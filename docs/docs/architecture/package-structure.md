@@ -15,7 +15,7 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 | 内部構造 | 適用基準 | 適用モジュール |
 |---|---|---|
 | **Hexagonal**（Template A） | ドメインロジックが複雑、または他モジュールから参照される API を持つ | `organization`, `master`, `application`, `user` |
-| **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth` |
+| **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth`, `web` |
 
 ---
 
@@ -28,12 +28,14 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 ├── package-info.java                    # @NullMarked @ApplicationModule
 ├── domain/                              # ドメインモデル（Record）・例外
 ├── application/                         # アプリケーション層
-│   ├── {Name}ApplicationService.java    # ビジネスロジック実装
+│   ├── {Name}QueryService.java          # 参照系ビジネスロジック実装
+│   ├── {Name}CommandService.java        # 更新系ビジネスロジック実装
+│   ├── presenter/                       # （任意）画面表示向けの組み立てコンポーネント
 │   └── port/
-│       ├── in/                          # 駆動ポート（UseCase インターフェース）
+│       ├── in/                          # 駆動ポート（*QueryUseCase / *CommandUseCase）
 │       └── out/                         # 被駆動ポート（Repository インターフェース）
 └── adapter/
-    ├── in/web/                          # Controller・Command DTO
+    ├── in/web/                          # Controller・Command DTO・View
     └── out/persistence/                 # MyBatis*Repository・*Mapper・*Row
 ```
 
@@ -76,15 +78,21 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   ├── application/
 │   │   ├── ApplicationCommandService.java   # 更新系ユースケース
 │   │   ├── ApplicationQueryService.java     # 参照系ユースケース
-│   │   ├── ApprovalService.java
-│   │   ├── ProxyApprovalService.java
+│   │   ├── ApprovalCommandService.java
+│   │   ├── ApprovalQueryService.java
+│   │   ├── ProxyApprovalCommandService.java
+│   │   ├── ProxyApprovalQueryService.java
 │   │   ├── RouteResolutionService.java
+│   │   ├── presenter/                       # 画面向けビュー組立
+│   │   │   └── ApplicationDetailPresenter.java
 │   │   ├── port/
 │   │   │   ├── in/                          # @NamedInterface("api")
 │   │   │   │   ├── ApplicationCommandUseCase.java
 │   │   │   │   ├── ApplicationQueryUseCase.java
-│   │   │   │   ├── ApprovalUseCase.java
-│   │   │   │   ├── ProxyApprovalUseCase.java
+│   │   │   │   ├── ApprovalCommandUseCase.java
+│   │   │   │   ├── ApprovalQueryUseCase.java
+│   │   │   │   ├── ProxyApprovalCommandUseCase.java
+│   │   │   │   ├── ProxyApprovalQueryUseCase.java
 │   │   │   │   └── FormValueDisplay.java
 │   │   │   └── out/
 │   │   │       ├── ApplicationRepository.java
@@ -99,9 +107,10 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   └── adapter/
 │       ├── in/web/
 │       │   ├── ApplicationController.java
+│       │   ├── ApplicationListView.java      # 画面向けView record
 │       │   ├── ApprovalController.java
 │       │   ├── ProxyApprovalController.java
-│       │   └── *Command.java                # 入力 DTO（8 クラス）
+│       │   └── *Command.java                 # 入力 DTO（8 クラス）
 │       └── out/persistence/
 │           ├── MyBatis*Repository.java       # Repository 実装（8 クラス）
 │           ├── *Mapper.java                  # MyBatis @Mapper
@@ -150,8 +159,17 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   ├── AuthUserMapper.java
 │   ├── CustomUserDetailsService.java
 │   ├── AuthenticatedUserHolder.java
+│   ├── ActiveUserCheckFilter.java
 │   ├── LoginController.java
 │   └── DevDataInitializer.java
+```
+
+### web（Template C — Web 横断的関心事）
+
+```
+├── web/
+│   ├── package-info.java
+│   └── ActiveMenuAdvice.java                # 全Controller共通のactiveMenu自動設定（@ControllerAdvice）
 ```
 
 ---
@@ -219,9 +237,11 @@ app/src/test/java/app/ninjin/springboottemplate/
 |---|---|---|---|
 | ドメインレコード | なし | `domain/` | `User`, `Department` |
 | ドメイン例外 | `Exception` | `domain/` | `UserNotFoundException` |
-| 入力ポート | `UseCase` | `application/port/in/` | `UserUseCase` |
+| 入力ポート（クエリ） | `QueryUseCase` | `application/port/in/` | `ApplicationQueryUseCase` |
+| 入力ポート（コマンド） | `CommandUseCase` | `application/port/in/` | `ApplicationCommandUseCase` |
 | 出力ポート | `Repository` | `application/port/out/` | `UserRepository` |
-| アプリケーションサービス | `ApplicationService` | `application/` | `UserApplicationService` |
+| アプリケーションサービス | `QueryService` / `CommandService` | `application/` | `ApplicationQueryService` |
+| Presenter | `Presenter` | `application/presenter/` | `ApplicationDetailPresenter` |
 | コントローラ | `Controller` | `adapter/in/web/` | `UserController` |
 | コマンド DTO | `Command` | `adapter/in/web/` | `CreateUserCommand` |
 | レスポンス DTO | `Response` | `adapter/in/web/` | `UserResponse` |
@@ -245,9 +265,10 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
 | `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
 | `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
-| `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
-| `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `master` | `api` | `application/port/in/` | `ApplicationTypeQueryUseCase`, `ApplicationTypeCommandUseCase`, `FormFieldDefinitionQueryUseCase`, `FormFieldDefinitionCommandUseCase`, `RouteTemplateQueryUseCase`, `RouteTemplateCommandUseCase` |
+| `application` | `api` | `application/port/in/` | `ApplicationQueryUseCase`, `ApplicationCommandUseCase`, `ApprovalQueryUseCase`, `ApprovalCommandUseCase`, `ProxyApprovalQueryUseCase`, `ProxyApprovalCommandUseCase` 等 |
 | `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
+| `web` | （デフォルト） | ルートパッケージ | `ActiveMenuAdvice`（フラット構造） |
 
 新しいモジュール間参照を追加する際は、参照先パッケージに `@NamedInterface` を付けてから依存を宣言する。
 
@@ -259,6 +280,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 |---|---|
 | `organization` | なし（基盤モジュール） |
 | `auth` | なし |
+| `web` | なし |
 | `user` | `organization :: api` |
 | `application` | `auth` |
 | `master` | なし（Reference Repository パターンで SQL 直接参照） |
@@ -317,15 +339,22 @@ master/application/port/out/UserReferenceRepository             → users テー
 
 ---
 
-## 既知の逸脱事項
+## Controller を薄く保つ方針
 
-### Controller が出力ポートを直接参照している
+Controller は以下の責務に集中させる:
 
-`application` モジュールの Controller（`ApplicationController`・`ApprovalController`・`ProxyApprovalController`）は、画面表示用の参照データ取得のため UseCase を経由せず `*ReferenceRepository`（`port/out`）を直接注入している。
+- HTTP 入力の受付とバリデーション結果の分岐
+- UseCase の呼び出し（`port/in` の `*QueryUseCase` / `*CommandUseCase`）
+- 画面遷移（`redirect:` or `view name`）
+- Presenter による画面向け組立結果を単一の `view` attribute として Model に載せる
 
-`master` モジュールの `RouteTemplateController` も同様に `UserReferenceRepository`・`PositionReferenceRepository` を直接注入している。
+Controller から `application.port.out`, MyBatis Mapper, `adapter.out` を直接参照しない。現在ユーザー ID の取得は `auth.AuthenticatedUserHolder` 経由のみ。画面共通の `activeMenu` 設定は `ActiveMenuAdvice`（`@ControllerAdvice`）が URL から自動推論する。
 
-これは読み取り専用の参照データに対する実用上の判断だが、Hexagonal の原則（Controller は `port/in` のみ参照）からは逸脱している。クエリユースケースの導入による改善を予定している。
+### Query/Command 分離
+
+複雑な UseCase は `{Name}QueryUseCase` と `{Name}CommandUseCase` に分離する（`application` モジュールの `ApplicationQueryUseCase`/`ApplicationCommandUseCase` が参考例）。Service 実装もそれぞれ `{Name}QueryService`・`{Name}CommandService` に分かれる。
+
+Query Service は `@Transactional(readOnly = true)` を付け、画面組立用の record（`*Detail`/`*FormData`/`*IndexData`/`*ListData` 等）を `port/in` に定義する。View 固有の計算や現在ユーザー解決は、`application/presenter/` に置いた Presenter コンポーネントが担う。
 
 ---
 

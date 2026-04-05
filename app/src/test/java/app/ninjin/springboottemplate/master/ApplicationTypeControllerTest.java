@@ -12,7 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.master.adapter.in.web.ApplicationTypeController;
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeCommandUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeQueryUseCase;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
@@ -31,7 +32,8 @@ class ApplicationTypeControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean ApplicationTypeUseCase applicationTypeUseCase;
+  @MockitoBean ApplicationTypeQueryUseCase applicationTypeQueryUseCase;
+  @MockitoBean ApplicationTypeCommandUseCase applicationTypeCommandUseCase;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -39,21 +41,21 @@ class ApplicationTypeControllerTest {
   @WithMockUser
   @DisplayName("申請種別一覧ページが表示されること")
   void index_returns_view() throws Exception {
-    given(applicationTypeUseCase.findAll())
+    given(applicationTypeQueryUseCase.findAll())
         .willReturn(List.of(new ApplicationType(1L, "経費精算", "経費の精算申請", true, NOW, NOW)));
 
     mockMvc
         .perform(get("/application-types"))
         .andExpect(status().isOk())
         .andExpect(view().name("application-types"))
-        .andExpect(model().attributeExists("applicationTypes"));
+        .andExpect(model().attributeExists("view"));
   }
 
   @Test
   @WithMockUser
   @DisplayName("申請種別を作成してリダイレクトされること")
   void create_redirects() throws Exception {
-    given(applicationTypeUseCase.create("経費精算", "経費の精算申請"))
+    given(applicationTypeCommandUseCase.create("経費精算", "経費の精算申請"))
         .willReturn(new ApplicationType(1L, "経費精算", "経費の精算申請", true, NOW, NOW));
 
     mockMvc
@@ -82,7 +84,7 @@ class ApplicationTypeControllerTest {
   @WithMockUser
   @DisplayName("同名の申請種別が存在する場合、作成時にエラーメッセージ付きでリダイレクトされること")
   void create_with_duplicate_name_redirects_with_error() throws Exception {
-    given(applicationTypeUseCase.create("経費精算", null))
+    given(applicationTypeCommandUseCase.create("経費精算", null))
         .willThrow(new ApplicationTypeNameAlreadyExistsException("経費精算"));
 
     mockMvc
@@ -96,7 +98,7 @@ class ApplicationTypeControllerTest {
   @WithMockUser
   @DisplayName("申請種別を更新してリダイレクトされること")
   void update_redirects() throws Exception {
-    given(applicationTypeUseCase.update(1L, "稟議", "稟議申請"))
+    given(applicationTypeCommandUseCase.update(1L, "稟議", "稟議申請"))
         .willReturn(new ApplicationType(1L, "稟議", "稟議申請", true, NOW, NOW));
 
     mockMvc
@@ -114,7 +116,7 @@ class ApplicationTypeControllerTest {
   @WithMockUser
   @DisplayName("存在しない申請種別を更新するとエラーメッセージ付きでリダイレクトされること")
   void update_not_found_redirects_with_error() throws Exception {
-    given(applicationTypeUseCase.update(99L, "稟議", "稟議申請"))
+    given(applicationTypeCommandUseCase.update(99L, "稟議", "稟議申請"))
         .willThrow(new ApplicationTypeNotFoundException(99L));
 
     mockMvc
@@ -132,7 +134,7 @@ class ApplicationTypeControllerTest {
   @WithMockUser
   @DisplayName("申請種別の有効/無効を切り替えてリダイレクトされること")
   void toggle_enabled_redirects() throws Exception {
-    given(applicationTypeUseCase.toggleEnabled(1L))
+    given(applicationTypeCommandUseCase.toggleEnabled(1L))
         .willReturn(new ApplicationType(1L, "経費精算", "経費の精算申請", false, NOW, NOW));
 
     mockMvc
@@ -141,14 +143,14 @@ class ApplicationTypeControllerTest {
         .andExpect(redirectedUrl("/application-types"))
         .andExpect(flash().attributeExists("success"));
 
-    then(applicationTypeUseCase).should().toggleEnabled(1L);
+    then(applicationTypeCommandUseCase).should().toggleEnabled(1L);
   }
 
   @Test
   @WithMockUser
   @DisplayName("存在しない申請種別の有効/無効切り替えでエラーメッセージ付きリダイレクトされること")
   void toggle_enabled_not_found_redirects_with_error() throws Exception {
-    given(applicationTypeUseCase.toggleEnabled(99L))
+    given(applicationTypeCommandUseCase.toggleEnabled(99L))
         .willThrow(new ApplicationTypeNotFoundException(99L));
 
     mockMvc

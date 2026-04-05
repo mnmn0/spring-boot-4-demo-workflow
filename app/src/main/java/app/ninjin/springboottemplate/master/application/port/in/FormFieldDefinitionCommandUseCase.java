@@ -1,54 +1,12 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
-import app.ninjin.springboottemplate.master.domain.FieldOption;
 import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import java.util.List;
-import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
-/** フォームフィールド定義に関するユースケースを定義するインターフェース。 */
-public interface FormFieldDefinitionUseCase {
-
-  /**
-   * フォームフィールド定義管理画面の一覧表示に必要なデータを取得する。
-   *
-   * @param applicationTypeId 申請種別 ID
-   * @return 一覧表示データ
-   * @throws app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException
-   *     申請種別が見つからない場合
-   */
-  FormFieldIndexData loadIndexData(Long applicationTypeId);
-
-  /**
-   * フォームフィールド定義管理画面の一覧表示データ。
-   *
-   * @param applicationType 申請種別
-   * @param formFields フォームフィールド定義のリスト
-   * @param optionsJsonMap フィールド ID → オプション JSON 文字列のマップ
-   */
-  record FormFieldIndexData(
-      ApplicationType applicationType,
-      List<FormFieldDefinition> formFields,
-      Map<Long, String> optionsJsonMap) {}
-
-  /**
-   * 指定された申請種別のフォームフィールド定義を取得する（論理削除済みを除く）。
-   *
-   * @param applicationTypeId 申請種別 ID
-   * @return フォームフィールド定義のリスト（field_order 昇順）
-   */
-  List<FormFieldDefinition> findByApplicationTypeId(Long applicationTypeId);
-
-  /**
-   * 指定された ID のフォームフィールド定義を取得する。
-   *
-   * @param id フォームフィールド定義 ID
-   * @return フォームフィールド定義
-   * @throws app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException
-   *     フィールドが見つからない場合
-   */
-  FormFieldDefinition findById(Long id);
+/** フォームフィールド定義の更新系ユースケースを定義するインターフェース。 */
+public interface FormFieldDefinitionCommandUseCase {
 
   /**
    * 新しいフォームフィールド定義を作成する。
@@ -58,13 +16,14 @@ public interface FormFieldDefinitionUseCase {
    * @param label 表示ラベル
    * @param fieldType フィールド種別
    * @param required 必須フラグ
-   * @param options SELECT の場合の選択肢リスト（それ以外は空リスト）
+   * @param optionsJson SELECT の場合の選択肢 JSON 文字列（それ以外は null）
    * @param usedForCondition 条件分岐に使用するフラグ
    * @return 作成されたフォームフィールド定義
    * @throws app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException
    *     申請種別が見つからない場合
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException
    *     同名のフィールドが既に存在する場合
+   * @throws IllegalArgumentException optionsJson のパースに失敗した場合
    */
   FormFieldDefinition create(
       Long applicationTypeId,
@@ -72,7 +31,7 @@ public interface FormFieldDefinitionUseCase {
       String label,
       FieldType fieldType,
       boolean required,
-      List<FieldOption> options,
+      @Nullable String optionsJson,
       boolean usedForCondition);
 
   /**
@@ -83,13 +42,14 @@ public interface FormFieldDefinitionUseCase {
    * @param label 表示ラベル
    * @param fieldType フィールド種別
    * @param required 必須フラグ
-   * @param options SELECT の場合の選択肢リスト（それ以外は空リスト）
+   * @param optionsJson SELECT の場合の選択肢 JSON 文字列（それ以外は null）
    * @param usedForCondition 条件分岐に使用するフラグ
    * @return 更新されたフォームフィールド定義
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException
    *     フィールドが見つからない場合
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException
    *     同名のフィールドが既に存在する場合
+   * @throws IllegalArgumentException optionsJson のパースに失敗した場合
    */
   FormFieldDefinition update(
       Long id,
@@ -97,7 +57,7 @@ public interface FormFieldDefinitionUseCase {
       String label,
       FieldType fieldType,
       boolean required,
-      List<FieldOption> options,
+      @Nullable String optionsJson,
       boolean usedForCondition);
 
   /**

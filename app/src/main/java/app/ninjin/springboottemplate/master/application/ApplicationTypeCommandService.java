@@ -1,43 +1,23 @@
 package app.ninjin.springboottemplate.master.application;
 
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeCommandUseCase;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import java.util.List;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 申請種別に関するユースケースを実装するアプリケーションサービス。 */
+/** 申請種別の更新系ユースケースを実装するアプリケーションサービス。 */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class ApplicationTypeApplicationService implements ApplicationTypeUseCase {
+public class ApplicationTypeCommandService implements ApplicationTypeCommandUseCase {
 
   private final ApplicationTypeRepository applicationTypeRepository;
-
-  @Override
-  @Transactional(readOnly = true)
-  public List<ApplicationType> findAll() {
-    return applicationTypeRepository.findAll();
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public List<ApplicationType> findAllEnabled() {
-    return applicationTypeRepository.findAllEnabled();
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public Optional<ApplicationType> findById(Long id) {
-    return applicationTypeRepository.findById(id);
-  }
 
   @Override
   public ApplicationType create(String name, @Nullable String description) {

@@ -13,14 +13,14 @@
 
       <div class="page-header">
         <div class="page-header-text">
-          <h2 th:text="${detail.application().title()}">申請タイトル</h2>
+          <h2 th:text="${view.detail().application().title()}">申請タイトル</h2>
           <p>
-            <span th:text="'申請種別: ' + ${detail.applicationTypeName()}">種別</span>
-            <span style="margin-left: 1rem;" th:text="'申請者: ' + ${detail.applicantName()}">申請者</span>
+            <span th:text="'申請種別: ' + ${view.detail().applicationTypeName()}">種別</span>
+            <span style="margin-left: 1rem;" th:text="'申請者: ' + ${view.detail().applicantName()}">申請者</span>
           </p>
         </div>
         <div class="page-header-actions">
-          <span th:switch="${detail.application().status().name()}">
+          <span th:switch="${view.detail().application().status().name()}">
             <span th:case="'DRAFT'" class="badge badge-secondary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">下書き</span>
             <span th:case="'IN_PROGRESS'" class="badge badge-warning" style="font-size: 0.875rem; padding: 0.5rem 1rem;">承認待ち</span>
             <span th:case="'APPROVED'" class="badge badge-success" style="font-size: 0.875rem; padding: 0.5rem 1rem;">承認済み</span>
@@ -44,11 +44,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="fv : ${detail.formValues()}">
+              <tr th:each="fv : ${view.detail().formValues()}">
                 <td class="font-medium" th:text="${fv.label()}">ラベル</td>
                 <td th:text="${fv.value() != null ? fv.value() : '（未入力）'}">値</td>
               </tr>
-              <tr th:if="${#lists.isEmpty(detail.formValues())}">
+              <tr th:if="${#lists.isEmpty(view.detail().formValues())}">
                 <td colspan="2" style="text-align: center; color: var(--gray-400); padding: 1rem;">
                   入力項目がありません。
                 </td>
@@ -59,7 +59,7 @@
       </div>
 
       <!-- Approval Route -->
-      <div th:if="${detail.approvalRoute() != null}" class="card">
+      <div th:if="${view.detail().approvalRoute() != null}" class="card">
         <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
           <h3 style="margin: 0; font-size: 1rem;">承認ルート</h3>
         </div>
@@ -74,9 +74,9 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="step : ${detail.approvalSteps()}">
+              <tr th:each="step : ${view.detail().approvalSteps()}">
                 <td th:text="${step.stepOrder() + 1}">1</td>
-                <td th:text="${detail.stepAssigneeNames().get(step.id())}">担当者名</td>
+                <td th:text="${view.detail().stepAssigneeNames().get(step.id())}">担当者名</td>
                 <td>
                   <span th:if="${step.approvalType().name() == 'APPROVE'}">承認</span>
                   <span th:if="${step.approvalType().name() == 'CIRCULATION'}">回覧</span>
@@ -98,22 +98,22 @@
       </div>
 
       <!-- Approval Actions (shown when current user is the assignee of the CURRENT step) -->
-      <div th:if="${canApprove}" class="card" style="margin-top: 1rem;">
+      <div th:if="${view.canApprove()}" class="card" style="margin-top: 1rem;">
         <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
-          <h3 style="margin: 0; font-size: 1rem;" th:text="${currentStepType == 'CIRCULATION'} ? '回覧確認' : '承認操作'">承認操作</h3>
+          <h3 style="margin: 0; font-size: 1rem;" th:text="${view.currentStepType() == 'CIRCULATION'} ? '回覧確認' : '承認操作'">承認操作</h3>
         </div>
         <div style="padding: 1.5rem;">
           <!-- Circulation confirm -->
-          <div th:if="${currentStepType == 'CIRCULATION'}">
-            <form th:action="@{/applications/{id}/circulate(id=${detail.application().id()})}" method="post">
+          <div th:if="${view.currentStepType() == 'CIRCULATION'}">
+            <form th:action="@{/applications/{id}/circulate(id=${view.detail().application().id()})}" method="post">
               <button type="submit" class="btn btn-primary">確認済みにする</button>
             </form>
           </div>
 
           <!-- Approve / Reject / Send-back -->
-          <div th:unless="${currentStepType == 'CIRCULATION'}">
+          <div th:unless="${view.currentStepType() == 'CIRCULATION'}">
             <!-- Approve -->
-            <form th:action="@{/applications/{id}/approve(id=${detail.application().id()})}" method="post" style="margin-bottom: 1rem;">
+            <form th:action="@{/applications/{id}/approve(id=${view.detail().application().id()})}" method="post" style="margin-bottom: 1rem;">
               <div style="margin-bottom: 0.5rem;">
                 <label class="form-label">コメント（任意）</label>
                 <textarea name="comment" class="form-input" rows="2" placeholder="承認コメントを入力"></textarea>
@@ -124,7 +124,7 @@
             <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gray-200);">
 
             <!-- Reject -->
-            <form th:action="@{/applications/{id}/reject(id=${detail.application().id()})}" method="post" style="margin-bottom: 1rem;">
+            <form th:action="@{/applications/{id}/reject(id=${view.detail().application().id()})}" method="post" style="margin-bottom: 1rem;">
               <div style="margin-bottom: 0.5rem;">
                 <label class="form-label">却下理由（必須）</label>
                 <textarea name="comment" class="form-input" rows="2" placeholder="却下理由を入力" required></textarea>
@@ -135,15 +135,15 @@
             <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--gray-200);">
 
             <!-- Send-back -->
-            <form th:action="@{/applications/{id}/send-back(id=${detail.application().id()})}" method="post">
+            <form th:action="@{/applications/{id}/send-back(id=${view.detail().application().id()})}" method="post">
               <div style="margin-bottom: 0.5rem;">
                 <label class="form-label">差し戻し先</label>
                 <select name="sendBackToStepOrder" class="form-input" required>
                   <option value="-1">申請者に差し戻す</option>
-                  <option th:each="step : ${detail.approvalSteps()}"
-                          th:if="${step.stepOrder() < currentStepOrder}"
+                  <option th:each="step : ${view.detail().approvalSteps()}"
+                          th:if="${step.stepOrder() < view.currentStepOrder()}"
                           th:value="${step.stepOrder()}"
-                          th:text="'ステップ ' + ${step.stepOrder() + 1} + ': ' + ${detail.stepAssigneeNames().get(step.id())}">
+                          th:text="'ステップ ' + ${step.stepOrder() + 1} + ': ' + ${view.detail().stepAssigneeNames().get(step.id())}">
                   </option>
                 </select>
               </div>
@@ -158,10 +158,10 @@
       </div>
 
       <!-- Resubmit button (shown when application is SENT_BACK and current user is the applicant) -->
-      <div th:if="${canResubmit}" class="card" style="margin-top: 1rem;">
+      <div th:if="${view.canResubmit()}" class="card" style="margin-top: 1rem;">
         <div style="padding: 1rem 1.5rem;">
           <p style="margin: 0 0 0.5rem 0; color: var(--gray-500);">この申請は差し戻されました。修正して再申請できます。</p>
-          <a th:href="@{/applications/{id}/edit(id=${detail.application().id()})}" class="btn btn-primary">修正して再申請</a>
+          <a th:href="@{/applications/{id}/edit(id=${view.detail().application().id()})}" class="btn btn-primary">修正して再申請</a>
         </div>
       </div>
 

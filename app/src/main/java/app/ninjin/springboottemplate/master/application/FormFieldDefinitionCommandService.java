@@ -1,18 +1,15 @@
 package app.ninjin.springboottemplate.master.application;
 
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionCommandUseCase;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FieldOption;
 import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
@@ -20,50 +17,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
-/** フォームフィールド定義に関するユースケースを実装するアプリケーションサービス。 */
+/** フォームフィールド定義の更新系ユースケースを実装するアプリケーションサービス。 */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class FormFieldDefinitionApplicationService implements FormFieldDefinitionUseCase {
+public class FormFieldDefinitionCommandService implements FormFieldDefinitionCommandUseCase {
 
   private final FormFieldDefinitionRepository formFieldDefinitionRepository;
   private final ApplicationTypeRepository applicationTypeRepository;
+  private final OptionsJsonParser optionsJsonParser;
   private final JsonMapper jsonMapper;
-
-  @Override
-  @Transactional(readOnly = true)
-  public FormFieldIndexData loadIndexData(Long applicationTypeId) {
-    ApplicationType applicationType =
-        applicationTypeRepository
-            .findById(applicationTypeId)
-            .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
-
-    List<FormFieldDefinition> formFields =
-        formFieldDefinitionRepository.findByApplicationTypeId(applicationTypeId);
-
-    Map<Long, String> optionsJsonMap = new HashMap<>();
-    for (FormFieldDefinition field : formFields) {
-      if (!field.options().isEmpty()) {
-        optionsJsonMap.put(field.id(), jsonMapper.writeValueAsString(field.options()));
-      }
-    }
-
-    return new FormFieldIndexData(applicationType, formFields, optionsJsonMap);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public List<FormFieldDefinition> findByApplicationTypeId(Long applicationTypeId) {
-    return formFieldDefinitionRepository.findByApplicationTypeId(applicationTypeId);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public FormFieldDefinition findById(Long id) {
-    return formFieldDefinitionRepository
-        .findById(id)
-        .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
-  }
 
   @Override
   public FormFieldDefinition create(
@@ -72,7 +35,7 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       String label,
       FieldType fieldType,
       boolean required,
-      List<FieldOption> options,
+      @Nullable String optionsJson,
       boolean usedForCondition) {
     var applicationType =
         applicationTypeRepository
@@ -84,8 +47,9 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       throw new FormFieldNameAlreadyExistsException(fieldName);
     }
 
+    List<FieldOption> options = optionsJsonParser.parse(optionsJson);
     try {
-      String optionsJson = serializeOptions(options);
+      String serializedOptions = serializeOptions(options);
       Long id =
           formFieldDefinitionRepository.insert(
               applicationType.id(),
@@ -93,7 +57,7 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
               label,
               fieldType,
               required,
-              optionsJson,
+              serializedOptions,
               usedForCondition);
       return formFieldDefinitionRepository
           .findById(id)
@@ -110,7 +74,7 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       String label,
       FieldType fieldType,
       boolean required,
-      List<FieldOption> options,
+      @Nullable String optionsJson,
       boolean usedForCondition) {
     FormFieldDefinition existing =
         formFieldDefinitionRepository
@@ -122,11 +86,12 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       throw new FormFieldNameAlreadyExistsException(fieldName);
     }
 
+    List<FieldOption> options = optionsJsonParser.parse(optionsJson);
     try {
-      String optionsJson = serializeOptions(options);
+      String serializedOptions = serializeOptions(options);
       int affected =
           formFieldDefinitionRepository.update(
-              id, fieldName, label, fieldType, required, optionsJson, usedForCondition);
+              id, fieldName, label, fieldType, required, serializedOptions, usedForCondition);
       if (affected == 0) {
         throw new FormFieldDefinitionNotFoundException(id);
       }

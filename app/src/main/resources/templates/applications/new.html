@@ -24,7 +24,7 @@
           <label for="applicationTypeSelect">申請種別 <span class="form-required">*</span></label>
           <select id="applicationTypeSelect" class="form-control" onchange="changeType(this.value)"
                   th:data-base-url="@{/applications/new}">
-            <option th:each="type : ${applicationTypes}"
+            <option th:each="type : ${view.applicationTypes()}"
                     th:value="${type.id()}"
                     th:text="${type.name()}"
                     th:selected="${type.id() == selectedTypeId}">種別</option>
@@ -32,15 +32,15 @@
         </div>
 
         <!-- Form -->
-        <form th:action="@{/applications}" method="post" th:if="${formFields != null}">
-          <input type="hidden" name="applicationTypeId" th:value="${selectedTypeId}">
+        <form th:action="@{/applications}" method="post" th:if="${view.selectedTypeId() != null}">
+          <input type="hidden" name="applicationTypeId" th:value="${view.selectedTypeId()}">
 
           <div class="form-group">
             <label for="title">タイトル <span class="form-required">*</span></label>
             <input type="text" id="title" name="title" class="form-control" placeholder="申請のタイトルを入力" required maxlength="255">
           </div>
 
-          <div th:each="field : ${formFields}" class="form-group">
+          <div th:each="field : ${view.formFields()}" class="form-group">
             <label th:for="${'field_' + field.id()}" th:text="${field.label()}">フィールド</label>
             <span th:if="${field.required()}" class="form-required">*</span>
 
@@ -90,7 +90,7 @@
           </div>
         </form>
 
-        <div th:if="${applicationTypes == null || #lists.isEmpty(applicationTypes)}"
+        <div th:if="${view.applicationTypes() == null || #lists.isEmpty(view.applicationTypes())}"
              style="text-align: center; color: var(--gray-400); padding: 2rem;">
           有効な申請種別がありません。管理者に連絡してください。
         </div>

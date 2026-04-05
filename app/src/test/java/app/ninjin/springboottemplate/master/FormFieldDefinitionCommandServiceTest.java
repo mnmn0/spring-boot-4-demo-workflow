@@ -7,12 +7,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-import app.ninjin.springboottemplate.master.application.FormFieldDefinitionApplicationService;
+import app.ninjin.springboottemplate.master.application.FormFieldDefinitionCommandService;
+import app.ninjin.springboottemplate.master.application.OptionsJsonParser;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.FieldOption;
 import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
@@ -20,59 +20,39 @@ import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsExc
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(MockitoExtension.class)
-class FormFieldDefinitionApplicationServiceTest {
+class FormFieldDefinitionCommandServiceTest {
 
   @Mock FormFieldDefinitionRepository formFieldDefinitionRepository;
-
   @Mock ApplicationTypeRepository applicationTypeRepository;
 
-  @Spy JsonMapper jsonMapper = JsonMapper.builder().build();
-
-  @InjectMocks FormFieldDefinitionApplicationService service;
+  private final JsonMapper jsonMapper = JsonMapper.builder().build();
+  private FormFieldDefinitionCommandService service;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
+
+  @BeforeEach
+  void setUp() {
+    OptionsJsonParser optionsJsonParser = new OptionsJsonParser(jsonMapper);
+    service =
+        new FormFieldDefinitionCommandService(
+            formFieldDefinitionRepository,
+            applicationTypeRepository,
+            optionsJsonParser,
+            jsonMapper);
+  }
 
   private FormFieldDefinition field(Long id, Long appTypeId, String fieldName, FieldType type) {
     return new FormFieldDefinition(
         id, appTypeId, 0, fieldName, fieldName, type, false, List.of(), false, false, NOW, NOW);
-  }
-
-  @Test
-  @DisplayName("申請種別IDでフォームフィールド一覧を取得できること")
-  void findByApplicationTypeId_returns_fields() {
-    var fields = List.of(field(1L, 5L, "amount", FieldType.NUMBER));
-    given(formFieldDefinitionRepository.findByApplicationTypeId(5L)).willReturn(fields);
-
-    assertThat(service.findByApplicationTypeId(5L)).isEqualTo(fields);
-  }
-
-  @Test
-  @DisplayName("IDでフォームフィールドを取得できること")
-  void findById_returns_field() {
-    var f = field(1L, 5L, "amount", FieldType.NUMBER);
-    given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(f));
-
-    assertThat(service.findById(1L)).isEqualTo(f);
-  }
-
-  @Test
-  @DisplayName("存在しないIDの場合、例外が発生すること")
-  void findById_throws_when_not_found() {
-    given(formFieldDefinitionRepository.findById(99L)).willReturn(Optional.empty());
-
-    assertThatThrownBy(() -> service.findById(99L))
-        .isInstanceOf(FormFieldDefinitionNotFoundException.class);
   }
 
   @Test
@@ -89,7 +69,7 @@ class FormFieldDefinitionApplicationServiceTest {
     var expected = field(1L, 5L, "amount", FieldType.NUMBER);
     given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(expected));
 
-    var result = service.create(5L, "amount", "金額", FieldType.NUMBER, true, List.of(), false);
+    var result = service.create(5L, "amount", "金額", FieldType.NUMBER, true, null, false);
 
     assertThat(result.fieldName()).isEqualTo("amount");
   }
@@ -100,7 +80,7 @@ class FormFieldDefinitionApplicationServiceTest {
     given(applicationTypeRepository.findById(99L)).willReturn(Optional.empty());
 
     assertThatThrownBy(
-            () -> service.create(99L, "amount", "金額", FieldType.NUMBER, true, List.of(), false))
+            () -> service.create(99L, "amount", "金額", FieldType.NUMBER, true, null, false))
         .isInstanceOf(ApplicationTypeNotFoundException.class);
   }
 
@@ -113,7 +93,7 @@ class FormFieldDefinitionApplicationServiceTest {
         .willReturn(true);
 
     assertThatThrownBy(
-            () -> service.create(5L, "amount", "金額", FieldType.NUMBER, true, List.of(), false))
+            () -> service.create(5L, "amount", "金額", FieldType.NUMBER, true, null, false))
         .isInstanceOf(FormFieldNameAlreadyExistsException.class);
   }
 
@@ -154,7 +134,7 @@ class FormFieldDefinitionApplicationServiceTest {
         .willReturn(Optional.of(existing))
         .willReturn(Optional.of(updated));
 
-    var result = service.update(1L, "new_name", "新ラベル", FieldType.TEXT, false, List.of(), false);
+    var result = service.update(1L, "new_name", "新ラベル", FieldType.TEXT, false, null, false);
 
     assertThat(result.fieldName()).isEqualTo("new_name");
   }
@@ -170,8 +150,7 @@ class FormFieldDefinitionApplicationServiceTest {
         .willReturn(true);
 
     assertThatThrownBy(
-            () ->
-                service.update(1L, "existing_name", "ラベル", FieldType.TEXT, false, List.of(), false))
+            () -> service.update(1L, "existing_name", "ラベル", FieldType.TEXT, false, null, false))
         .isInstanceOf(FormFieldNameAlreadyExistsException.class);
   }
 
@@ -180,8 +159,7 @@ class FormFieldDefinitionApplicationServiceTest {
   void update_throws_when_not_found() {
     given(formFieldDefinitionRepository.findById(99L)).willReturn(Optional.empty());
 
-    assertThatThrownBy(
-            () -> service.update(99L, "name", "ラベル", FieldType.TEXT, false, List.of(), false))
+    assertThatThrownBy(() -> service.update(99L, "name", "ラベル", FieldType.TEXT, false, null, false))
         .isInstanceOf(FormFieldDefinitionNotFoundException.class);
   }
 
@@ -215,9 +193,10 @@ class FormFieldDefinitionApplicationServiceTest {
   }
 
   @Test
-  @DisplayName("SELECTタイプでオプションを含むフィールドを作成できること")
-  void create_with_options() {
-    var options = List.of(new FieldOption("opt1", "選択肢1"), new FieldOption("opt2", "選択肢2"));
+  @DisplayName("SELECTタイプでオプションJSON文字列を含むフィールドを作成できること")
+  void create_with_options_json() {
+    String optionsJson =
+        "[{\"value\":\"opt1\",\"label\":\"選択肢1\"},{\"value\":\"opt2\",\"label\":\"選択肢2\"}]";
     given(applicationTypeRepository.findById(5L))
         .willReturn(Optional.of(new ApplicationType(5L, "経費精算", null, true, NOW, NOW)));
     given(formFieldDefinitionRepository.existsByApplicationTypeIdAndFieldName(5L, "category"))
@@ -241,79 +220,16 @@ class FormFieldDefinitionApplicationServiceTest {
             "カテゴリ",
             FieldType.SELECT,
             false,
-            options,
+            List.of(),
             false,
             false,
             NOW,
             NOW);
     given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(expected));
 
-    var result = service.create(5L, "category", "カテゴリ", FieldType.SELECT, false, options, false);
+    var result =
+        service.create(5L, "category", "カテゴリ", FieldType.SELECT, false, optionsJson, false);
 
-    assertThat(result.options()).hasSize(2);
-    assertThat(result.options().getFirst().value()).isEqualTo("opt1");
-  }
-
-  @Nested
-  @DisplayName("一覧表示データ取得")
-  class LoadIndexData {
-
-    @Test
-    @DisplayName("フィールドとオプションJSONマップを含むデータを返すこと")
-    void returns_data_with_options_json() {
-      var appType = new ApplicationType(5L, "経費精算", null, true, NOW, NOW);
-      given(applicationTypeRepository.findById(5L)).willReturn(Optional.of(appType));
-
-      var options = List.of(new FieldOption("opt1", "選択肢1"), new FieldOption("opt2", "選択肢2"));
-      var fieldWithOptions =
-          new FormFieldDefinition(
-              1L,
-              5L,
-              0,
-              "category",
-              "カテゴリ",
-              FieldType.SELECT,
-              false,
-              options,
-              false,
-              false,
-              NOW,
-              NOW);
-      var fieldWithoutOptions =
-          new FormFieldDefinition(
-              2L, 5L, 1, "amount", "金額", FieldType.NUMBER, true, List.of(), false, false, NOW, NOW);
-      given(formFieldDefinitionRepository.findByApplicationTypeId(5L))
-          .willReturn(List.of(fieldWithOptions, fieldWithoutOptions));
-
-      var result = service.loadIndexData(5L);
-
-      assertThat(result.applicationType()).isEqualTo(appType);
-      assertThat(result.formFields()).hasSize(2);
-      assertThat(result.optionsJsonMap()).containsKey(1L);
-      assertThat(result.optionsJsonMap()).doesNotContainKey(2L);
-    }
-
-    @Test
-    @DisplayName("フィールドがない場合、空のデータを返すこと")
-    void returns_empty_when_no_fields() {
-      var appType = new ApplicationType(5L, "経費精算", null, true, NOW, NOW);
-      given(applicationTypeRepository.findById(5L)).willReturn(Optional.of(appType));
-      given(formFieldDefinitionRepository.findByApplicationTypeId(5L)).willReturn(List.of());
-
-      var result = service.loadIndexData(5L);
-
-      assertThat(result.applicationType()).isEqualTo(appType);
-      assertThat(result.formFields()).isEmpty();
-      assertThat(result.optionsJsonMap()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("存在しない申請種別IDの場合、例外が発生すること")
-    void throws_when_application_type_not_found() {
-      given(applicationTypeRepository.findById(99L)).willReturn(Optional.empty());
-
-      assertThatThrownBy(() -> service.loadIndexData(99L))
-          .isInstanceOf(ApplicationTypeNotFoundException.class);
-    }
+    assertThat(result.fieldName()).isEqualTo("category");
   }
 }

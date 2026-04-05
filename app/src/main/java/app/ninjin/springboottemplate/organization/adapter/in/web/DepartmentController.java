@@ -36,7 +36,6 @@ public class DepartmentController {
   String index(Model model) {
     model.addAttribute("departments", DepartmentView.flatten(departmentUseCase.getTree()));
     model.addAttribute("allDepartments", departmentUseCase.findAll());
-    model.addAttribute("activeMenu", "departments");
     return "departments";
   }
 

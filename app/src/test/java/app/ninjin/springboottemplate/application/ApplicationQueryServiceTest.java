@@ -210,20 +210,58 @@ class ApplicationQueryServiceTest {
   class ListByApplicant {
 
     @Test
-    @DisplayName("ページネーション付きで申請一覧を取得できること")
-    void returns_paginated_list() {
-      var statuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
+    @DisplayName("status が null の場合、デフォルトの DRAFT/IN_PROGRESS でフィルタすること")
+    void uses_default_statuses_when_null() {
+      var defaultStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
       var summaryRow =
           new ApplicationRepository.ApplicationSummaryRow(1L, "テスト申請", "経費精算", "DRAFT", NOW);
-      given(applicationRepository.findByApplicantId(100L, statuses, 0, 20))
+      given(applicationRepository.findByApplicantId(100L, defaultStatuses, 0, 20))
           .willReturn(List.of(summaryRow));
-      given(applicationRepository.countByApplicantId(100L, statuses)).willReturn(1L);
+      given(applicationRepository.countByApplicantId(100L, defaultStatuses)).willReturn(1L);
 
-      var result = service.listByApplicant(100L, statuses, 1);
+      var result = service.listByApplicant(100L, null, 1);
 
       assertThat(result.items()).hasSize(1);
       assertThat(result.currentPage()).isEqualTo(1);
       assertThat(result.totalPages()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("status が指定された場合、そのステータスでフィルタすること")
+    void uses_specified_status() {
+      var statuses = Set.of(ApplicationStatus.APPROVED);
+      given(applicationRepository.findByApplicantId(100L, statuses, 0, 20)).willReturn(List.of());
+      given(applicationRepository.countByApplicantId(100L, statuses)).willReturn(0L);
+
+      var result = service.listByApplicant(100L, "APPROVED", 1);
+
+      assertThat(result.items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("status が無効な文字列の場合、デフォルトステータスでフィルタすること")
+    void falls_back_to_default_when_invalid_status() {
+      var defaultStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
+      given(applicationRepository.findByApplicantId(100L, defaultStatuses, 0, 20))
+          .willReturn(List.of());
+      given(applicationRepository.countByApplicantId(100L, defaultStatuses)).willReturn(0L);
+
+      var result = service.listByApplicant(100L, "INVALID_STATUS", 1);
+
+      assertThat(result.items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("status が空文字列の場合、デフォルトステータスでフィルタすること")
+    void falls_back_to_default_when_blank_status() {
+      var defaultStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
+      given(applicationRepository.findByApplicantId(100L, defaultStatuses, 0, 20))
+          .willReturn(List.of());
+      given(applicationRepository.countByApplicantId(100L, defaultStatuses)).willReturn(0L);
+
+      var result = service.listByApplicant(100L, "", 1);
+
+      assertThat(result.items()).isEmpty();
     }
   }
 
@@ -316,6 +354,32 @@ class ApplicationQueryServiceTest {
 
       assertThatThrownBy(() -> service.getEditFormData(99L, 100L))
           .isInstanceOf(ApplicationNotFoundException.class);
+    }
+  }
+
+  @Nested
+  @DisplayName("EditFormData.canEdit() の判定")
+  class EditFormDataCanEdit {
+
+    @Test
+    @DisplayName("DRAFT ステータスの場合、canEdit が true を返すこと")
+    void returns_true_when_draft() {
+      var data = new EditFormData(draftApp(1L, 100L), "経費精算", List.of(), java.util.Map.of());
+      assertThat(data.canEdit()).isTrue();
+    }
+
+    @Test
+    @DisplayName("SENT_BACK ステータスの場合、canEdit が true を返すこと")
+    void returns_true_when_sent_back() {
+      var data = new EditFormData(sentBackApp(1L, 100L), "経費精算", List.of(), java.util.Map.of());
+      assertThat(data.canEdit()).isTrue();
+    }
+
+    @Test
+    @DisplayName("IN_PROGRESS ステータスの場合、canEdit が false を返すこと")
+    void returns_false_when_in_progress() {
+      var data = new EditFormData(inProgressApp(1L, 100L), "経費精算", List.of(), java.util.Map.of());
+      assertThat(data.canEdit()).isFalse();
     }
   }
 }

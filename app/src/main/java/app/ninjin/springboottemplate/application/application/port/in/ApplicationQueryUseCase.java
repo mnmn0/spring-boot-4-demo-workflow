@@ -10,7 +10,6 @@ import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,11 +33,11 @@ public interface ApplicationQueryUseCase {
    * 指定ユーザーの申請一覧をページネーション付きで取得する。
    *
    * @param applicantId 申請者のユーザー ID
-   * @param statuses フィルタするステータスの集合
+   * @param status フィルタするステータス名（null・空文字列・無効値の場合はDRAFT/IN_PROGRESSが使われる）
    * @param page ページ番号（1始まり）
    * @return ページネーション付き申請一覧
    */
-  ApplicationPage listByApplicant(Long applicantId, Set<ApplicationStatus> statuses, int page);
+  ApplicationPage listByApplicant(Long applicantId, @Nullable String status, int page);
 
   /**
    * 新規申請フォーム表示用のデータを取得する。
@@ -162,5 +161,12 @@ public interface ApplicationQueryUseCase {
       Application application,
       String applicationTypeName,
       List<FormFieldReference> formFields,
-      Map<Long, String> formValueMap) {}
+      Map<Long, String> formValueMap) {
+
+    /** 申請が編集可能なステータスかどうかを判定する。 */
+    public boolean canEdit() {
+      return application.status() == ApplicationStatus.DRAFT
+          || application.status() == ApplicationStatus.SENT_BACK;
+    }
+  }
 }

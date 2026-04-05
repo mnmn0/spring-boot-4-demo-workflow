@@ -37,8 +37,8 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="pa : ${proxyApprovals}">
-                <td class="font-medium" th:text="${userNames.get(pa.proxyUserId())}">代理者名</td>
+              <tr th:each="pa : ${view.proxyApprovals()}">
+                <td class="font-medium" th:text="${view.userNames().get(pa.proxyUserId())}">代理者名</td>
                 <td class="text-sm text-muted" th:text="${pa.startDate()}">開始日</td>
                 <td class="text-sm text-muted" th:text="${pa.endDate()}">終了日</td>
                 <td class="text-sm text-muted" th:text="${#temporals.format(pa.createdAt(), 'yyyy/MM/dd')}">作成日</td>
@@ -51,7 +51,7 @@
                   </form>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(proxyApprovals)}">
+              <tr th:if="${#lists.isEmpty(view.proxyApprovals())}">
                 <td colspan="5" style="text-align: center; color: var(--gray-400); padding: 2rem;">
                   代理承認設定はありません。
                 </td>
@@ -73,13 +73,13 @@
       </button>
     </div>
     <form th:action="@{/proxy-approvals}" method="post">
-      <input type="hidden" name="originalUserId" th:value="${currentUserId}">
+      <input type="hidden" name="originalUserId" th:value="${view.currentUserId()}">
       <div class="modal-body">
         <div class="form-group">
           <label for="proxyUserId">代理者 <span class="form-required">*</span></label>
           <select id="proxyUserId" name="proxyUserId" class="form-control" required>
             <option value="">（選択してください）</option>
-            <option th:each="u : ${users}" th:value="${u.id()}" th:text="${u.name()}"></option>
+            <option th:each="u : ${view.users()}" th:value="${u.id()}" th:text="${u.name()}"></option>
           </select>
         </div>
         <div class="form-group">

@@ -12,8 +12,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.master.adapter.in.web.RouteTemplateController;
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateCommandUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateQueryUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateQueryUseCase.RouteTemplateIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.RouteTemplate;
@@ -36,7 +37,8 @@ class RouteTemplateControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean RouteTemplateUseCase routeTemplateUseCase;
+  @MockitoBean RouteTemplateQueryUseCase routeTemplateQueryUseCase;
+  @MockitoBean RouteTemplateCommandUseCase routeTemplateCommandUseCase;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -54,14 +56,16 @@ class RouteTemplateControllerTest {
             Map.of(),
             Map.of(),
             List.of(),
-            List.of());
-    given(routeTemplateUseCase.loadIndexData(1L)).willReturn(data);
+            List.of(),
+            List.of(StepType.values()),
+            List.of(ApprovalType.values()));
+    given(routeTemplateQueryUseCase.loadIndexData(1L)).willReturn(data);
 
     mockMvc
         .perform(get("/application-types/1/route-template"))
         .andExpect(status().isOk())
         .andExpect(view().name("route-template"))
-        .andExpect(model().attribute("routeTemplate", (Object) null));
+        .andExpect(model().attributeExists("view"));
   }
 
   @Test
@@ -91,20 +95,22 @@ class RouteTemplateControllerTest {
             Map.of(),
             Map.of(),
             List.of(),
-            List.of());
-    given(routeTemplateUseCase.loadIndexData(1L)).willReturn(data);
+            List.of(),
+            List.of(StepType.values()),
+            List.of(ApprovalType.values()));
+    given(routeTemplateQueryUseCase.loadIndexData(1L)).willReturn(data);
 
     mockMvc
         .perform(get("/application-types/1/route-template"))
         .andExpect(status().isOk())
         .andExpect(view().name("route-template"))
-        .andExpect(model().attributeExists("routeTemplate", "steps"));
+        .andExpect(model().attributeExists("view"));
   }
 
   @Test
   @DisplayName("ルートテンプレートを作成してリダイレクトされること")
   void create_redirects_with_success() throws Exception {
-    given(routeTemplateUseCase.create(1L)).willReturn(new RouteTemplate(1L, 1L, NOW, NOW));
+    given(routeTemplateCommandUseCase.create(1L)).willReturn(new RouteTemplate(1L, 1L, NOW, NOW));
 
     mockMvc
         .perform(post("/application-types/1/route-template").with(csrf()))
@@ -129,7 +135,7 @@ class RouteTemplateControllerTest {
             NOW,
             NOW);
     given(
-            routeTemplateUseCase.addStep(
+            routeTemplateCommandUseCase.addStep(
                 1L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null))
         .willReturn(step);
 
@@ -160,7 +166,7 @@ class RouteTemplateControllerTest {
             NOW,
             NOW);
     given(
-            routeTemplateUseCase.updateStep(
+            routeTemplateCommandUseCase.updateStep(
                 1L, 10L, StepType.DEPARTMENT_MANAGER, ApprovalType.CIRCULATION, null, null, null))
         .willReturn(step);
 
@@ -184,6 +190,6 @@ class RouteTemplateControllerTest {
         .andExpect(redirectedUrl("/application-types/1/route-template"))
         .andExpect(flash().attributeExists("success"));
 
-    then(routeTemplateUseCase).should().deleteStep(10L);
+    then(routeTemplateCommandUseCase).should().deleteStep(10L);
   }
 }

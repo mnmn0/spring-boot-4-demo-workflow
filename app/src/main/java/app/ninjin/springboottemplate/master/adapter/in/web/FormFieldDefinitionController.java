@@ -1,14 +1,12 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase.FormFieldIndexData;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionCommandUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionQueryUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionQueryUseCase.FormFieldIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.FieldOption;
-import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
@@ -29,8 +27,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class FormFieldDefinitionController {
 
-  private final FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-  private final OptionsJsonParser optionsJsonParser;
+  private final FormFieldDefinitionQueryUseCase formFieldDefinitionQueryUseCase;
+  private final FormFieldDefinitionCommandUseCase formFieldDefinitionCommandUseCase;
   private final MessageSource messageSource;
 
   /**
@@ -42,13 +40,9 @@ public class FormFieldDefinitionController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    FormFieldIndexData data = formFieldDefinitionUseCase.loadIndexData(applicationTypeId);
+    FormFieldIndexData data = formFieldDefinitionQueryUseCase.loadIndexData(applicationTypeId);
 
-    model.addAttribute("applicationType", data.applicationType());
-    model.addAttribute("formFields", data.formFields());
-    model.addAttribute("optionsJsonMap", data.optionsJsonMap());
-    model.addAttribute("fieldTypes", FieldType.values());
-    model.addAttribute("activeMenu", "applicationTypes");
+    model.addAttribute("view", data);
     return "form-field-definitions";
   }
 
@@ -75,14 +69,13 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
-      formFieldDefinitionUseCase.create(
+      formFieldDefinitionCommandUseCase.create(
           applicationTypeId,
           command.fieldName(),
           command.label(),
           command.fieldType(),
           command.isRequired(),
-          options,
+          command.optionsJson(),
           command.isUsedForCondition());
       redirectAttributes.addFlashAttribute(
           "success",
@@ -127,14 +120,13 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
-      formFieldDefinitionUseCase.update(
+      formFieldDefinitionCommandUseCase.update(
           id,
           command.fieldName(),
           command.label(),
           command.fieldType(),
           command.isRequired(),
-          options,
+          command.optionsJson(),
           command.isUsedForCondition());
       redirectAttributes.addFlashAttribute(
           "success",
@@ -170,7 +162,7 @@ public class FormFieldDefinitionController {
       RedirectAttributes redirectAttributes,
       Locale locale) {
     try {
-      formFieldDefinitionUseCase.delete(id);
+      formFieldDefinitionCommandUseCase.delete(id);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("formFieldDefinition.deleted", null, locale));
     } catch (FormFieldDefinitionNotFoundException e) {
@@ -190,7 +182,7 @@ public class FormFieldDefinitionController {
   @PostMapping("/reorder")
   ResponseEntity<Void> reorder(
       @PathVariable Long applicationTypeId, @RequestBody @Valid ReorderFormFieldsCommand command) {
-    formFieldDefinitionUseCase.reorder(applicationTypeId, command.orderedIds());
+    formFieldDefinitionCommandUseCase.reorder(applicationTypeId, command.orderedIds());
     return ResponseEntity.ok().build();
   }
 }

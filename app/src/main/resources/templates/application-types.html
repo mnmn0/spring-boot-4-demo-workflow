@@ -36,7 +36,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="appType : ${applicationTypes}">
+              <tr th:each="appType : ${view}">
                 <td class="font-medium" th:text="${appType.name()}">種別名</td>
                 <td class="text-sm text-muted" th:text="${appType.description()}">説明</td>
                 <td>
@@ -71,7 +71,7 @@
                   </div>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(applicationTypes)}">
+              <tr th:if="${#lists.isEmpty(view)}">
                 <td colspan="4" style="text-align: center; color: var(--gray-400); padding: 2rem;">
                   申請種別が登録されていません。「申請種別を追加」ボタンから登録してください。
                 </td>

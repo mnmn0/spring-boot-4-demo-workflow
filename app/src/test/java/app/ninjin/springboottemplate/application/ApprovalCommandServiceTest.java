@@ -1,15 +1,12 @@
 package app.ninjin.springboottemplate.application;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-import app.ninjin.springboottemplate.application.application.ApprovalService;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
+import app.ninjin.springboottemplate.application.application.ApprovalCommandService;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
@@ -41,16 +38,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-class ApprovalServiceTest {
+class ApprovalCommandServiceTest {
 
   @Mock ApplicationRepository applicationRepository;
   @Mock ApprovalRouteRepository approvalRouteRepository;
   @Mock ApprovalActionRepository approvalActionRepository;
-  @Mock ApplicantReferenceRepository applicantReferenceRepository;
   @Mock FormFieldReferenceRepository formFieldReferenceRepository;
   @Mock ProxyApprovalRepository proxyApprovalRepository;
 
-  @InjectMocks ApprovalService service;
+  @InjectMocks ApprovalCommandService service;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -359,32 +355,6 @@ class ApprovalServiceTest {
       then(approvalActionRepository)
           .should()
           .insert(50L, 200L, null, ApprovalActionType.CIRCULATE, null, null);
-    }
-  }
-
-  @Nested
-  @DisplayName("承認待ち一覧")
-  class ListPendingApprovals {
-
-    @Test
-    @DisplayName("承認待ち一覧をページネーション付きで取得できること")
-    void returns_pending_approvals() {
-      var row =
-          new ApprovalRouteRepository.PendingApprovalRow(
-              50L, 1L, "テスト申請", "経費精算", "申請者", 0, 200L, NOW);
-      given(proxyApprovalRepository.findActiveByProxyUserId(eq(200L), any())).willReturn(List.of());
-      given(
-              approvalRouteRepository.findPendingApprovals(
-                  List.of(200L), ApprovalStepType.APPROVE, 0, 20))
-          .willReturn(List.of(row));
-      given(approvalRouteRepository.countPendingApprovals(List.of(200L), ApprovalStepType.APPROVE))
-          .willReturn(1L);
-
-      var result = service.listPendingApprovals(200L, 1);
-
-      assertThat(result.items()).hasSize(1);
-      assertThat(result.items().getFirst().applicationId()).isEqualTo(1L);
-      assertThat(result.items().getFirst().isProxy()).isFalse();
     }
   }
 }

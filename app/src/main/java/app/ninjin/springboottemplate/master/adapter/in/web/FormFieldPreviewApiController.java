@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeQueryUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionQueryUseCase;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class FormFieldPreviewApiController {
 
-  private final FormFieldDefinitionUseCase formFieldDefinitionUseCase;
-  private final ApplicationTypeUseCase applicationTypeUseCase;
+  private final FormFieldDefinitionQueryUseCase formFieldDefinitionQueryUseCase;
+  private final ApplicationTypeQueryUseCase applicationTypeQueryUseCase;
 
   /**
    * フォーム定義をプレビュー形式で取得する。
@@ -28,11 +28,11 @@ public class FormFieldPreviewApiController {
    */
   @GetMapping("/preview")
   ResponseEntity<List<FormFieldDefinition>> preview(@PathVariable Long applicationTypeId) {
-    if (applicationTypeUseCase.findById(applicationTypeId).isEmpty()) {
+    if (applicationTypeQueryUseCase.findById(applicationTypeId).isEmpty()) {
       return ResponseEntity.notFound().build();
     }
     List<FormFieldDefinition> fields =
-        formFieldDefinitionUseCase.findByApplicationTypeId(applicationTypeId);
+        formFieldDefinitionQueryUseCase.findByApplicationTypeId(applicationTypeId);
     return ResponseEntity.ok(fields);
   }
 }

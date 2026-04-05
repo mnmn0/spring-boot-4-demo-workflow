@@ -13,8 +13,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase.PendingApprovalPage;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +33,8 @@ class ApprovalControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean ApprovalUseCase approvalUseCase;
+  @MockitoBean ApprovalQueryUseCase approvalQueryUseCase;
+  @MockitoBean ApprovalCommandUseCase approvalCommandUseCase;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -46,13 +48,13 @@ class ApprovalControllerTest {
   @DisplayName("承認待ち一覧ページが表示されること")
   void pendingList_returns_view_with_page_data() throws Exception {
     var page = new PendingApprovalPage(List.of(), 0L, 1, 0);
-    given(approvalUseCase.listPendingApprovals(TEST_USER_ID, 1)).willReturn(page);
+    given(approvalQueryUseCase.listPendingApprovals(TEST_USER_ID, 1)).willReturn(page);
 
     mockMvc
         .perform(get("/approvals"))
         .andExpect(status().isOk())
         .andExpect(view().name("approvals/list"))
-        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "approvals"));
   }
 
@@ -65,7 +67,7 @@ class ApprovalControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(approvalUseCase).should().approve(10L, TEST_USER_ID, null, "承認します");
+    then(approvalCommandUseCase).should().approve(10L, TEST_USER_ID, null, "承認します");
   }
 
   @Test
@@ -77,7 +79,7 @@ class ApprovalControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(approvalUseCase).should().reject(10L, TEST_USER_ID, null, "却下します");
+    then(approvalCommandUseCase).should().reject(10L, TEST_USER_ID, null, "却下します");
   }
 
   @Test
@@ -103,7 +105,7 @@ class ApprovalControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(approvalUseCase).should().sendBack(10L, TEST_USER_ID, null, 0, "修正してください");
+    then(approvalCommandUseCase).should().sendBack(10L, TEST_USER_ID, null, 0, "修正してください");
   }
 
   @Test
@@ -115,7 +117,7 @@ class ApprovalControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(approvalUseCase).should().resubmit(eq(10L), eq(TEST_USER_ID), eq("修正タイトル"), any());
+    then(approvalCommandUseCase).should().resubmit(eq(10L), eq(TEST_USER_ID), eq("修正タイトル"), any());
   }
 
   @Test
@@ -127,20 +129,20 @@ class ApprovalControllerTest {
         .andExpect(redirectedUrl("/applications/10"))
         .andExpect(flash().attributeExists("success"));
 
-    then(approvalUseCase).should().circulate(10L, TEST_USER_ID, null);
+    then(approvalCommandUseCase).should().circulate(10L, TEST_USER_ID, null);
   }
 
   @Test
   @DisplayName("回覧待ち一覧ページが表示されること")
   void circulationList_returns_view_with_page_data() throws Exception {
     var page = new PendingApprovalPage(List.of(), 0L, 1, 0);
-    given(approvalUseCase.listPendingCirculations(TEST_USER_ID, 1)).willReturn(page);
+    given(approvalQueryUseCase.listPendingCirculations(TEST_USER_ID, 1)).willReturn(page);
 
     mockMvc
         .perform(get("/circulations"))
         .andExpect(status().isOk())
         .andExpect(view().name("circulations/list"))
-        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "circulations"));
   }
 }

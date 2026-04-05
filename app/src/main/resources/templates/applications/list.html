@@ -28,17 +28,17 @@
       <div class="card" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
           <a th:href="@{/applications}" class="btn btn-sm"
-             th:classappend="${currentStatus == null} ? ' btn-primary' : ' btn-ghost'">すべて (処理中)</a>
+             th:classappend="${view.currentStatus() == null} ? ' btn-primary' : ' btn-ghost'">すべて (処理中)</a>
           <a th:href="@{/applications(status='DRAFT')}" class="btn btn-sm"
-             th:classappend="${currentStatus == 'DRAFT'} ? ' btn-primary' : ' btn-ghost'">下書き</a>
+             th:classappend="${view.currentStatus() == 'DRAFT'} ? ' btn-primary' : ' btn-ghost'">下書き</a>
           <a th:href="@{/applications(status='IN_PROGRESS')}" class="btn btn-sm"
-             th:classappend="${currentStatus == 'IN_PROGRESS'} ? ' btn-primary' : ' btn-ghost'">承認待ち</a>
+             th:classappend="${view.currentStatus() == 'IN_PROGRESS'} ? ' btn-primary' : ' btn-ghost'">承認待ち</a>
           <a th:href="@{/applications(status='APPROVED')}" class="btn btn-sm"
-             th:classappend="${currentStatus == 'APPROVED'} ? ' btn-primary' : ' btn-ghost'">承認済み</a>
+             th:classappend="${view.currentStatus() == 'APPROVED'} ? ' btn-primary' : ' btn-ghost'">承認済み</a>
           <a th:href="@{/applications(status='REJECTED')}" class="btn btn-sm"
-             th:classappend="${currentStatus == 'REJECTED'} ? ' btn-primary' : ' btn-ghost'">却下</a>
+             th:classappend="${view.currentStatus() == 'REJECTED'} ? ' btn-primary' : ' btn-ghost'">却下</a>
           <a th:href="@{/applications(status='SENT_BACK')}" class="btn btn-sm"
-             th:classappend="${currentStatus == 'SENT_BACK'} ? ' btn-primary' : ' btn-ghost'">差し戻し</a>
+             th:classappend="${view.currentStatus() == 'SENT_BACK'} ? ' btn-primary' : ' btn-ghost'">差し戻し</a>
         </div>
       </div>
 
@@ -55,7 +55,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="item : ${page.items()}">
+              <tr th:each="item : ${view.page().items()}">
                 <td class="font-medium">
                   <a th:if="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}/edit(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
                   <a th:unless="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
@@ -80,7 +80,7 @@
                   </a>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(page.items())}">
+              <tr th:if="${#lists.isEmpty(view.page().items())}">
                 <td colspan="5" style="text-align: center; color: var(--gray-400); padding: 2rem;">
                   申請がありません。「新規申請」ボタンから作成してください。
                 </td>
@@ -90,18 +90,18 @@
         </div>
 
         <!-- Pagination -->
-        <div th:if="${page.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
-          <a th:if="${page.currentPage() > 1}"
-             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() - 1})}"
+        <div th:if="${view.page().totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
+          <a th:if="${view.page().currentPage() > 1}"
+             th:href="@{/applications(status=${view.currentStatus()}, page=${view.page().currentPage() - 1})}"
              class="btn btn-ghost btn-sm">前へ</a>
-          <span th:each="p : ${#numbers.sequence(1, page.totalPages())}">
-            <a th:if="${p != page.currentPage()}"
-               th:href="@{/applications(status=${currentStatus}, page=${p})}"
+          <span th:each="p : ${#numbers.sequence(1, view.page().totalPages())}">
+            <a th:if="${p != view.page().currentPage()}"
+               th:href="@{/applications(status=${view.currentStatus()}, page=${p})}"
                class="btn btn-ghost btn-sm" th:text="${p}">1</a>
-            <span th:if="${p == page.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
+            <span th:if="${p == view.page().currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
           </span>
-          <a th:if="${page.currentPage() < page.totalPages()}"
-             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() + 1})}"
+          <a th:if="${view.page().currentPage() < view.page().totalPages()}"
+             th:href="@{/applications(status=${view.currentStatus()}, page=${view.page().currentPage() + 1})}"
              class="btn btn-ghost btn-sm">次へ</a>
         </div>
       </div>

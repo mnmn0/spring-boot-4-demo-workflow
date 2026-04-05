@@ -32,7 +32,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="item : ${page.items()}">
+              <tr th:each="item : ${view.items()}">
                 <td class="font-medium">
                   <a th:href="@{/applications/{id}(id=${item.applicationId()})}" th:text="${item.title()}">タイトル</a>
                   <span th:if="${item.isProxy()}" class="badge badge-secondary" style="margin-left: 0.25rem;">代理</span>
@@ -47,7 +47,7 @@
                   </a>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(page.items())}">
+              <tr th:if="${#lists.isEmpty(view.items())}">
                 <td colspan="6" style="text-align: center; color: var(--gray-400); padding: 2rem;">
                   承認待ちの申請はありません。
                 </td>
@@ -57,18 +57,18 @@
         </div>
 
         <!-- Pagination -->
-        <div th:if="${page.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
-          <a th:if="${page.currentPage() > 1}"
-             th:href="@{/approvals(page=${page.currentPage() - 1})}"
+        <div th:if="${view.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
+          <a th:if="${view.currentPage() > 1}"
+             th:href="@{/approvals(page=${view.currentPage() - 1})}"
              class="btn btn-ghost btn-sm">前へ</a>
-          <span th:each="p : ${#numbers.sequence(1, page.totalPages())}">
-            <a th:if="${p != page.currentPage()}"
+          <span th:each="p : ${#numbers.sequence(1, view.totalPages())}">
+            <a th:if="${p != view.currentPage()}"
                th:href="@{/approvals(page=${p})}"
                class="btn btn-ghost btn-sm" th:text="${p}">1</a>
-            <span th:if="${p == page.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
+            <span th:if="${p == view.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
           </span>
-          <a th:if="${page.currentPage() < page.totalPages()}"
-             th:href="@{/approvals(page=${page.currentPage() + 1})}"
+          <a th:if="${view.currentPage() < view.totalPages()}"
+             th:href="@{/approvals(page=${view.currentPage() + 1})}"
              class="btn btn-ghost btn-sm">次へ</a>
         </div>
       </div>

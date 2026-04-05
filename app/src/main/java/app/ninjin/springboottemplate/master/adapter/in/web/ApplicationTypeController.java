@@ -1,6 +1,7 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeCommandUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeQueryUseCase;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import jakarta.validation.Valid;
@@ -22,14 +23,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class ApplicationTypeController {
 
-  private final ApplicationTypeUseCase applicationTypeUseCase;
+  private final ApplicationTypeQueryUseCase applicationTypeQueryUseCase;
+  private final ApplicationTypeCommandUseCase applicationTypeCommandUseCase;
   private final MessageSource messageSource;
 
   /** 申請種別一覧ページを表示する。 */
   @GetMapping
   String index(Model model) {
-    model.addAttribute("applicationTypes", applicationTypeUseCase.findAll());
-    model.addAttribute("activeMenu", "applicationTypes");
+    model.addAttribute("view", applicationTypeQueryUseCase.findAll());
     return "application-types";
   }
 
@@ -46,7 +47,7 @@ public class ApplicationTypeController {
       return "redirect:/application-types";
     }
     try {
-      applicationTypeUseCase.create(command.name(), command.description());
+      applicationTypeCommandUseCase.create(command.name(), command.description());
       redirectAttributes.addFlashAttribute(
           "success",
           messageSource.getMessage(
@@ -72,7 +73,7 @@ public class ApplicationTypeController {
       return "redirect:/application-types";
     }
     try {
-      applicationTypeUseCase.update(id, command.name(), command.description());
+      applicationTypeCommandUseCase.update(id, command.name(), command.description());
       redirectAttributes.addFlashAttribute(
           "success",
           messageSource.getMessage(
@@ -92,7 +93,7 @@ public class ApplicationTypeController {
   String toggleEnabled(
       @PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      applicationTypeUseCase.toggleEnabled(id);
+      applicationTypeCommandUseCase.toggleEnabled(id);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("applicationType.toggledEnabled", null, locale));
     } catch (ApplicationTypeNotFoundException e) {

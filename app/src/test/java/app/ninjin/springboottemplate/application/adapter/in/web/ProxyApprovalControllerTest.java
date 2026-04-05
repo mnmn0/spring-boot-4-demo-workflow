@@ -11,8 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase.ProxyApprovalListData;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalQueryUseCase.ProxyApprovalListData;
 import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import java.time.LocalDate;
@@ -34,7 +35,8 @@ class ProxyApprovalControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean ProxyApprovalUseCase proxyApprovalUseCase;
+  @MockitoBean ProxyApprovalQueryUseCase proxyApprovalQueryUseCase;
+  @MockitoBean ProxyApprovalCommandUseCase proxyApprovalCommandUseCase;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -49,13 +51,13 @@ class ProxyApprovalControllerTest {
   @DisplayName("代理承認設定一覧ページが表示されること")
   void list_returns_view_with_list_data() throws Exception {
     var data = new ProxyApprovalListData(List.of(), Map.of(), TEST_USER_ID, List.of());
-    given(proxyApprovalUseCase.loadListData(TEST_USER_ID)).willReturn(data);
+    given(proxyApprovalQueryUseCase.loadListData(TEST_USER_ID)).willReturn(data);
 
     mockMvc
         .perform(get("/proxy-approvals"))
         .andExpect(status().isOk())
         .andExpect(view().name("proxy-approvals/list"))
-        .andExpect(model().attributeExists("proxyApprovals", "userNames", "currentUserId", "users"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "proxyApprovals"));
   }
 
@@ -66,7 +68,7 @@ class ProxyApprovalControllerTest {
         new ProxyApproval(
             1L, TEST_USER_ID, 2L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30), NOW, NOW);
     given(
-            proxyApprovalUseCase.create(
+            proxyApprovalCommandUseCase.create(
                 TEST_USER_ID, 2L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30)))
         .willReturn(proxy);
 
@@ -86,8 +88,6 @@ class ProxyApprovalControllerTest {
   @Test
   @DisplayName("代理承認設定を更新してリダイレクトされること")
   void update_redirects_on_success() throws Exception {
-    given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
-
     mockMvc
         .perform(
             post("/proxy-approvals/1/update")
@@ -99,23 +99,21 @@ class ProxyApprovalControllerTest {
         .andExpect(redirectedUrl("/proxy-approvals"))
         .andExpect(flash().attributeExists("success"));
 
-    then(proxyApprovalUseCase)
+    then(proxyApprovalCommandUseCase)
         .should()
-        .update(1L, 3L, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), TEST_USER_ID, false);
+        .update(1L, 3L, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31));
   }
 
   @Test
   @DisplayName("代理承認設定を削除してリダイレクトされること")
   void delete_redirects_on_success() throws Exception {
-    given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
-
     mockMvc
         .perform(post("/proxy-approvals/1/delete").with(csrf()))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/proxy-approvals"))
         .andExpect(flash().attributeExists("success"));
 
-    then(proxyApprovalUseCase).should().delete(1L, TEST_USER_ID, false);
+    then(proxyApprovalCommandUseCase).should().delete(1L);
   }
 
   @Test

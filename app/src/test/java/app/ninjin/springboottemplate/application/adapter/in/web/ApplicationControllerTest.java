@@ -20,6 +20,8 @@ import app.ninjin.springboottemplate.application.application.port.in.Application
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
+import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter;
+import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter.ApplicationDetailView;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
@@ -43,6 +45,7 @@ class ApplicationControllerTest {
 
   @MockitoBean ApplicationCommandUseCase applicationCommandUseCase;
   @MockitoBean ApplicationQueryUseCase applicationQueryUseCase;
+  @MockitoBean ApplicationDetailPresenter applicationDetailPresenter;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -63,7 +66,7 @@ class ApplicationControllerTest {
         .perform(get("/applications"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/list"))
-        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 
@@ -78,7 +81,7 @@ class ApplicationControllerTest {
         .perform(get("/applications/new").param("applicationTypeId", "1"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/new"))
-        .andExpect(model().attributeExists("applicationTypes", "formFields", "selectedTypeId"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 
@@ -111,7 +114,7 @@ class ApplicationControllerTest {
         .perform(get("/applications/10/edit"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/edit"))
-        .andExpect(model().attributeExists("currentApplication", "formFields", "formValues"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 
@@ -122,12 +125,14 @@ class ApplicationControllerTest {
     var detail =
         new ApplicationDetail(app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of());
     given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
+    var detailView = new ApplicationDetailView(detail, false, false, null, -1);
+    given(applicationDetailPresenter.toView(detail)).willReturn(detailView);
 
     mockMvc
         .perform(get("/applications/10"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/detail"))
-        .andExpect(model().attributeExists("detail", "canApprove", "canResubmit"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 

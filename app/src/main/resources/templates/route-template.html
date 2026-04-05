@@ -13,7 +13,7 @@
           <span class="breadcrumb-separator">/</span>
           <a th:href="@{/application-types}">申請種別管理</a>
           <span class="breadcrumb-separator">/</span>
-          <span class="breadcrumb-current" th:text="${applicationType.name()} + ' のルートテンプレート'">ルートテンプレート</span>
+          <span class="breadcrumb-current" th:text="${view.applicationType().name()} + ' のルートテンプレート'">ルートテンプレート</span>
         </div>
       </div>
       <div class="topbar-right">
@@ -28,7 +28,7 @@
 
       <div class="page-header">
         <div class="page-header-text">
-          <h2 th:text="${applicationType.name()} + ' のルートテンプレート'">ルートテンプレート管理</h2>
+          <h2 th:text="${view.applicationType().name()} + ' のルートテンプレート'">ルートテンプレート管理</h2>
           <p>承認ルートのステップを定義します。ドラッグ＆ドロップで並び替えができます。</p>
         </div>
         <div class="page-header-actions">
@@ -36,7 +36,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             戻る
           </a>
-          <button th:if="${routeTemplate != null}" class="btn btn-primary" onclick="openAdd()">
+          <button th:if="${view.routeTemplate() != null}" class="btn btn-primary" onclick="openAdd()">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             ステップを追加
           </button>
@@ -44,15 +44,15 @@
       </div>
 
       <!-- Template not created yet -->
-      <div th:if="${routeTemplate == null}" class="card" style="text-align: center; padding: 3rem;">
+      <div th:if="${view.routeTemplate() == null}" class="card" style="text-align: center; padding: 3rem;">
         <p style="color: var(--gray-400); margin-bottom: 1.5rem;">ルートテンプレートが作成されていません。</p>
-        <form th:action="@{/application-types/{id}/route-template(id=${applicationType.id()})}" method="post">
+        <form th:action="@{/application-types/{id}/route-template(id=${view.applicationType().id()})}" method="post">
           <button type="submit" class="btn btn-primary">ルートテンプレートを作成</button>
         </form>
       </div>
 
       <!-- Template exists: show steps -->
-      <div th:if="${routeTemplate != null}" class="card">
+      <div th:if="${view.routeTemplate() != null}" class="card">
         <div class="table-wrapper">
           <table>
             <thead>
@@ -67,7 +67,7 @@
               </tr>
             </thead>
             <tbody id="sortableBody">
-              <tr th:each="step, iterStat : ${steps}" th:data-id="${step.id()}" class="sortable-row">
+              <tr th:each="step, iterStat : ${view.steps()}" th:data-id="${step.id()}" class="sortable-row">
                 <td class="drag-handle" style="cursor: grab; text-align: center; color: var(--gray-400);">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
                 </td>
@@ -81,9 +81,9 @@
                 </td>
                 <td>
                   <span th:if="${step.stepType().name() == 'SPECIFIC_USER' and step.assigneeUserId() != null}"
-                        th:text="${userNameMap.containsKey(step.assigneeUserId()) ? userNameMap.get(step.assigneeUserId()) : 'ID:' + step.assigneeUserId()}">ユーザー名</span>
+                        th:text="${view.userNameMap().containsKey(step.assigneeUserId()) ? view.userNameMap().get(step.assigneeUserId()) : 'ID:' + step.assigneeUserId()}">ユーザー名</span>
                   <span th:if="${step.stepType().name() == 'SPECIFIC_ROLE' and step.assigneePositionId() != null}"
-                        th:text="${positionNameMap.containsKey(step.assigneePositionId()) ? positionNameMap.get(step.assigneePositionId()) : 'ID:' + step.assigneePositionId()}">役職名</span>
+                        th:text="${view.positionNameMap().containsKey(step.assigneePositionId()) ? view.positionNameMap().get(step.assigneePositionId()) : 'ID:' + step.assigneePositionId()}">役職名</span>
                   <span th:if="${step.stepType().name() != 'SPECIFIC_USER' and step.stepType().name() != 'SPECIFIC_ROLE'}" class="text-sm text-muted">-</span>
                 </td>
                 <td>
@@ -99,11 +99,11 @@
                             th:data-approval-type="${step.approvalType()}"
                             th:data-assignee-user-id="${step.assigneeUserId()}"
                             th:data-assignee-position-id="${step.assigneePositionId()}"
-                            th:data-condition-json="${conditionJsonMap.containsKey(step.id()) ? conditionJsonMap.get(step.id()) : ''}"
+                            th:data-condition-json="${view.conditionJsonMap().containsKey(step.id()) ? view.conditionJsonMap().get(step.id()) : ''}"
                             onclick="openEdit(this.dataset)">
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                     </button>
-                    <form th:action="@{/application-types/{appTypeId}/route-template/steps/{stepId}/delete(appTypeId=${applicationType.id()}, stepId=${step.id()})}" method="post" style="display:inline;">
+                    <form th:action="@{/application-types/{appTypeId}/route-template/steps/{stepId}/delete(appTypeId=${view.applicationType().id()}, stepId=${step.id()})}" method="post" style="display:inline;">
                       <button type="submit" class="btn btn-ghost btn-icon btn-sm" title="削除" style="color: var(--danger);"
                               onclick="return confirm('このステップを削除してもよろしいですか？')">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -112,7 +112,7 @@
                   </div>
                 </td>
               </tr>
-              <tr th:if="${#lists.isEmpty(steps)}">
+              <tr th:if="${#lists.isEmpty(view.steps())}">
                 <td colspan="7" style="text-align: center; color: var(--gray-400); padding: 2rem;">
                   ステップが登録されていません。「ステップを追加」ボタンから登録してください。
                 </td>
@@ -134,32 +134,32 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <form id="stepForm" th:action="@{/application-types/{id}/route-template/steps(id=${applicationType.id()})}" th:data-base-url="@{/application-types/{id}/route-template/steps(id=${applicationType.id()})}" method="post">
+    <form id="stepForm" th:action="@{/application-types/{id}/route-template/steps(id=${view.applicationType().id()})}" th:data-base-url="@{/application-types/{id}/route-template/steps(id=${view.applicationType().id()})}" method="post">
       <div class="modal-body">
         <div class="form-group">
           <label for="stepType">ステップ種別 <span class="form-required">*</span></label>
           <select id="stepType" name="stepType" class="form-control" required onchange="toggleAssignee()">
-            <option th:each="st : ${stepTypes}" th:value="${st}" th:text="${st}"></option>
+            <option th:each="st : ${view.stepTypes()}" th:value="${st}" th:text="${st}"></option>
           </select>
         </div>
         <div class="form-group">
           <label for="approvalType">承認タイプ <span class="form-required">*</span></label>
           <select id="approvalType" name="approvalType" class="form-control" required>
-            <option th:each="at : ${approvalTypes}" th:value="${at}" th:text="${at}"></option>
+            <option th:each="at : ${view.approvalTypes()}" th:value="${at}" th:text="${at}"></option>
           </select>
         </div>
         <div id="userGroup" class="form-group" style="display: none;">
           <label for="assigneeUserId">担当ユーザー <span class="form-required">*</span></label>
           <select id="assigneeUserId" name="assigneeUserId" class="form-control">
             <option value="">（選択してください）</option>
-            <option th:each="u : ${users}" th:value="${u.id()}" th:text="${u.name()}"></option>
+            <option th:each="u : ${view.users()}" th:value="${u.id()}" th:text="${u.name()}"></option>
           </select>
         </div>
         <div id="positionGroup" class="form-group" style="display: none;">
           <label for="assigneePositionId">担当役職 <span class="form-required">*</span></label>
           <select id="assigneePositionId" name="assigneePositionId" class="form-control">
             <option value="">（選択してください）</option>
-            <option th:each="p : ${positions}" th:value="${p.id()}" th:text="${p.name()}"></option>
+            <option th:each="p : ${view.positions()}" th:value="${p.id()}" th:text="${p.name()}"></option>
           </select>
         </div>
         <div class="form-group">
@@ -169,9 +169,9 @@
           <small class="form-help">
             空の場合は常に実行されます。対応演算子: ==, !=, &gt;, &gt;=, &lt;, &lt;=
           </small>
-          <div th:if="${!#lists.isEmpty(conditionFields)}" style="margin-top: 0.5rem;">
+          <div th:if="${!#lists.isEmpty(view.conditionFields())}" style="margin-top: 0.5rem;">
             <small class="form-help">条件に使用可能なフィールド:
-              <span th:each="cf, stat : ${conditionFields}">
+              <span th:each="cf, stat : ${view.conditionFields()}">
                 <code th:text="${cf.fieldName()}">fieldName</code><span th:unless="${stat.last}">, </span>
               </span>
             </small>

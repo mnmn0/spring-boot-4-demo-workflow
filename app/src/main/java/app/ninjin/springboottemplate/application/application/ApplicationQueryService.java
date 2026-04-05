@@ -32,6 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ApplicationQueryService implements ApplicationQueryUseCase {
 
   private static final int PAGE_SIZE = 20;
+  private static final Set<ApplicationStatus> DEFAULT_STATUSES =
+      Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
@@ -84,8 +86,8 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
   }
 
   @Override
-  public ApplicationPage listByApplicant(
-      Long applicantId, Set<ApplicationStatus> statuses, int page) {
+  public ApplicationPage listByApplicant(Long applicantId, @Nullable String status, int page) {
+    Set<ApplicationStatus> statuses = parseStatuses(status);
     int safePage = Math.max(1, page);
     int offset = (safePage - 1) * PAGE_SIZE;
 
@@ -154,6 +156,17 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     }
 
     return new EditFormData(app, applicationTypeName, fields, formValueMap);
+  }
+
+  private Set<ApplicationStatus> parseStatuses(@Nullable String status) {
+    if (status == null || status.isBlank()) {
+      return DEFAULT_STATUSES;
+    }
+    try {
+      return Set.of(ApplicationStatus.valueOf(status));
+    } catch (IllegalArgumentException e) {
+      return DEFAULT_STATUSES;
+    }
   }
 
   private List<FormValueDisplay> buildFormValueDisplays(

@@ -1,16 +1,14 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateCommandUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateQueryUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateQueryUseCase.RouteTemplateIndexData;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException;
-import app.ninjin.springboottemplate.master.domain.RouteTemplate;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateNotFoundException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepLimitExceededException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepNotFoundException;
-import app.ninjin.springboottemplate.master.domain.StepType;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +30,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class RouteTemplateController {
 
-  private final RouteTemplateUseCase routeTemplateUseCase;
+  private final RouteTemplateQueryUseCase routeTemplateQueryUseCase;
+  private final RouteTemplateCommandUseCase routeTemplateCommandUseCase;
   private final MessageSource messageSource;
 
   /**
@@ -44,20 +43,9 @@ public class RouteTemplateController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    RouteTemplateIndexData data = routeTemplateUseCase.loadIndexData(applicationTypeId);
+    RouteTemplateIndexData data = routeTemplateQueryUseCase.loadIndexData(applicationTypeId);
 
-    model.addAttribute("applicationType", data.applicationType());
-    model.addAttribute("routeTemplate", data.routeTemplate());
-    model.addAttribute("steps", data.steps());
-    model.addAttribute("conditionFields", data.conditionFields());
-    model.addAttribute("conditionJsonMap", data.conditionJsonMap());
-    model.addAttribute("userNameMap", data.userNameMap());
-    model.addAttribute("positionNameMap", data.positionNameMap());
-    model.addAttribute("users", data.users());
-    model.addAttribute("positions", data.positions());
-    model.addAttribute("stepTypes", StepType.values());
-    model.addAttribute("approvalTypes", ApprovalType.values());
-    model.addAttribute("activeMenu", "applicationTypes");
+    model.addAttribute("view", data);
     return "route-template";
   }
 
@@ -73,7 +61,7 @@ public class RouteTemplateController {
   String create(
       @PathVariable Long applicationTypeId, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      routeTemplateUseCase.create(applicationTypeId);
+      routeTemplateCommandUseCase.create(applicationTypeId);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("routeTemplate.created", null, locale));
     } catch (ApplicationTypeNotFoundException e) {
@@ -109,7 +97,7 @@ public class RouteTemplateController {
       return "redirect:/application-types/" + applicationTypeId + "/route-template";
     }
     try {
-      routeTemplateUseCase.addStep(
+      routeTemplateCommandUseCase.addStep(
           applicationTypeId,
           command.stepType(),
           command.approvalType(),
@@ -160,7 +148,7 @@ public class RouteTemplateController {
       return "redirect:/application-types/" + applicationTypeId + "/route-template";
     }
     try {
-      routeTemplateUseCase.updateStep(
+      routeTemplateCommandUseCase.updateStep(
           applicationTypeId,
           stepId,
           command.stepType(),
@@ -200,7 +188,7 @@ public class RouteTemplateController {
       RedirectAttributes redirectAttributes,
       Locale locale) {
     try {
-      routeTemplateUseCase.deleteStep(stepId);
+      routeTemplateCommandUseCase.deleteStep(stepId);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("routeTemplate.step.deleted", null, locale));
     } catch (RouteTemplateStepNotFoundException e) {
@@ -221,11 +209,8 @@ public class RouteTemplateController {
   ResponseEntity<Void> reorderSteps(
       @PathVariable Long applicationTypeId,
       @RequestBody @Valid ReorderRouteTemplateStepsCommand command) {
-    RouteTemplate template =
-        routeTemplateUseCase
-            .findByApplicationTypeId(applicationTypeId)
-            .orElseThrow(() -> new RouteTemplateNotFoundException(applicationTypeId));
-    routeTemplateUseCase.reorderSteps(template.id(), command.orderedIds());
+    routeTemplateCommandUseCase.reorderStepsByApplicationTypeId(
+        applicationTypeId, command.orderedIds());
     return ResponseEntity.ok().build();
   }
 }

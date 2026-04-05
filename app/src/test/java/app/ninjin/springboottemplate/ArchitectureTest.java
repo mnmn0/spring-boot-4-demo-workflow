@@ -95,4 +95,14 @@ class ArchitectureTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName("org.springframework.security.core.context.SecurityContextHolder")
           .allowEmptyShould(true);
+
+  /** Presenter は application/presenter/ 配下にのみ配置すること。 */
+  @ArchTest
+  static final ArchRule presenters_should_reside_in_application_presenter_package =
+      com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes()
+          .that()
+          .haveSimpleNameEndingWith("Presenter")
+          .should()
+          .resideInAPackage("..application.presenter..")
+          .allowEmptyShould(true);
 }

@@ -6,17 +6,16 @@ import app.ninjin.springboottemplate.application.application.port.in.Application
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
+import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedException;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
@@ -36,11 +35,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 class ApplicationController {
 
-  private static final Set<ApplicationStatus> DEFAULT_STATUSES =
-      Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
-
   private final ApplicationCommandUseCase applicationCommandUseCase;
   private final ApplicationQueryUseCase applicationQueryUseCase;
+  private final ApplicationDetailPresenter applicationDetailPresenter;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
@@ -51,13 +48,9 @@ class ApplicationController {
       Model model,
       Locale locale) {
     Long applicantId = authenticatedUserHolder.getCurrentUserId();
+    ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, status, page);
 
-    Set<ApplicationStatus> statuses = parseStatuses(status);
-    ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, statuses, page);
-
-    model.addAttribute("page", appPage);
-    model.addAttribute("currentStatus", status);
-    model.addAttribute("activeMenu", "applications");
+    model.addAttribute("view", new ApplicationListView(appPage, status));
     return "applications/list";
   }
 
@@ -68,10 +61,7 @@ class ApplicationController {
       Locale locale) {
     NewFormData formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
 
-    model.addAttribute("applicationTypes", formData.applicationTypes());
-    model.addAttribute("formFields", formData.formFields());
-    model.addAttribute("selectedTypeId", formData.selectedTypeId());
-    model.addAttribute("activeMenu", "applications");
+    model.addAttribute("view", formData);
     return "applications/new";
   }
 
@@ -111,16 +101,11 @@ class ApplicationController {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
       EditFormData formData = applicationQueryUseCase.getEditFormData(id, applicantId);
 
-      if (formData.application().status() != ApplicationStatus.DRAFT
-          && formData.application().status() != ApplicationStatus.SENT_BACK) {
+      if (!formData.canEdit()) {
         return "redirect:/applications/" + id;
       }
 
-      model.addAttribute("currentApplication", formData.application());
-      model.addAttribute("applicationTypeName", formData.applicationTypeName());
-      model.addAttribute("formFields", formData.formFields());
-      model.addAttribute("formValues", formData.formValueMap());
-      model.addAttribute("activeMenu", "applications");
+      model.addAttribute("view", formData);
       return "applications/edit";
     } catch (ApplicationNotFoundException e) {
       return "redirect:/applications";
@@ -191,29 +176,11 @@ class ApplicationController {
   @GetMapping("/{id}")
   String detail(@PathVariable Long id, Model model, Locale locale) {
     try {
-      Long currentUserId = authenticatedUserHolder.getCurrentUserId();
       ApplicationDetail detail = applicationQueryUseCase.findDetailById(id);
-
-      model.addAttribute("detail", detail);
-      model.addAttribute("canApprove", detail.canApprove(currentUserId));
-      model.addAttribute("canResubmit", detail.canResubmit(currentUserId));
-      model.addAttribute("currentStepType", detail.currentStepType(currentUserId));
-      model.addAttribute("currentStepOrder", detail.currentStepOrder(currentUserId));
-      model.addAttribute("activeMenu", "applications");
+      model.addAttribute("view", applicationDetailPresenter.toView(detail));
       return "applications/detail";
     } catch (ApplicationNotFoundException e) {
       return "redirect:/applications";
-    }
-  }
-
-  private Set<ApplicationStatus> parseStatuses(@Nullable String status) {
-    if (status == null || status.isBlank()) {
-      return DEFAULT_STATUSES;
-    }
-    try {
-      return Set.of(ApplicationStatus.valueOf(status));
-    } catch (IllegalArgumentException e) {
-      return DEFAULT_STATUSES;
     }
   }
 }
