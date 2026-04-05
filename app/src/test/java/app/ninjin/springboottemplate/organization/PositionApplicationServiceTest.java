@@ -6,7 +6,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.organization.application.PositionApplicationService;
-import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.out.PositionRepository;
 import app.ninjin.springboottemplate.organization.domain.Position;
 import app.ninjin.springboottemplate.organization.domain.PositionNotFoundException;

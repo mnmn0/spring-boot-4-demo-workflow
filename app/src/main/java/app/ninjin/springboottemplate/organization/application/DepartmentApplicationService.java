@@ -1,8 +1,8 @@
 package app.ninjin.springboottemplate.organization.application;
 
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.application.port.out.DepartmentRepository;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
 import app.ninjin.springboottemplate.organization.domain.Department;

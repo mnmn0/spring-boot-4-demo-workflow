@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.organization.application.port.in;
+package app.ninjin.springboottemplate.organization.application.port.in.dto;
 
 import java.util.List;
 

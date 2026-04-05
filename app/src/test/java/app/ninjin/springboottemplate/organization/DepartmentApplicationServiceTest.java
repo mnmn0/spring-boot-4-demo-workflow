@@ -8,7 +8,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 import app.ninjin.springboottemplate.organization.application.DepartmentApplicationService;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.out.DepartmentRepository;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
 import app.ninjin.springboottemplate.organization.domain.Department;

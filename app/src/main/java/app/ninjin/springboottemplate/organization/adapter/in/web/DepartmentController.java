@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.organization.adapter.in.web;
 
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
 import app.ninjin.springboottemplate.organization.domain.CircularReferenceException;
 import app.ninjin.springboottemplate.organization.domain.DepartmentNotFoundException;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;

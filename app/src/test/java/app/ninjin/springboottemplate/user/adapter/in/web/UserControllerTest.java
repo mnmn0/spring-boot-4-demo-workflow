@@ -13,10 +13,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
-import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.PositionDto;
 import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
 import app.ninjin.springboottemplate.user.domain.User;

@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.organization.application.port.in;
 
+import app.ninjin.springboottemplate.organization.application.port.in.dto.PositionDto;
 import java.util.List;
 import java.util.Optional;
 
