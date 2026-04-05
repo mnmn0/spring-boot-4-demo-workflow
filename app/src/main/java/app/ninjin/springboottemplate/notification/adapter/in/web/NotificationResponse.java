@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.notification.adapter.in.web;
 
-import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase.NotificationSummary;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationSummary;
 import app.ninjin.springboottemplate.notification.domain.NotificationType;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;

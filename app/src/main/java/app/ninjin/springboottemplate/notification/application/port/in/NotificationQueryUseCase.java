@@ -1,8 +1,6 @@
 package app.ninjin.springboottemplate.notification.application.port.in;
 
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
-import java.time.OffsetDateTime;
-import java.util.List;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationPage;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,35 +36,4 @@ public interface NotificationQueryUseCase {
    * @throws IllegalStateException ユーザーが見つからない場合
    */
   Long resolveUserId(String email);
-
-  /**
-   * ページネーション付き通知一覧。
-   *
-   * @param items 通知サマリーのリスト
-   * @param totalCount 全件数
-   * @param currentPage 現在のページ番号（1始まり）
-   * @param totalPages 全ページ数
-   */
-  record NotificationPage(
-      List<NotificationSummary> items, long totalCount, int currentPage, int totalPages) {}
-
-  /**
-   * 通知サマリー。
-   *
-   * @param id 通知 ID
-   * @param type 通知種別
-   * @param applicationId 関連する申請 ID
-   * @param title 通知タイトル
-   * @param message 通知メッセージ
-   * @param read 既読フラグ
-   * @param createdAt 作成日時
-   */
-  record NotificationSummary(
-      Long id,
-      NotificationType type,
-      @Nullable Long applicationId,
-      String title,
-      String message,
-      boolean read,
-      OffsetDateTime createdAt) {}
 }

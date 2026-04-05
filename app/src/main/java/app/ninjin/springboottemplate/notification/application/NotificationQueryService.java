@@ -1,6 +1,8 @@
 package app.ninjin.springboottemplate.notification.application;
 
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationPage;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationSummary;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationRepository;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationUserReferenceRepository;
 import app.ninjin.springboottemplate.notification.domain.Notification;
