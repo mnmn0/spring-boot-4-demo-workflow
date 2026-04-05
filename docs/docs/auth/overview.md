@@ -16,15 +16,19 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant Mail as メール送信
 
+    User ->> Browser: GET /login（メールアドレス入力画面）
     User ->> Browser: メールアドレス入力
-    Browser ->> App: POST /login（email）
+    Browser ->> App: POST /login/magic-link（email）
     App ->> DB: users から email で検索
-    DB -->> App: ユーザー情報
     App ->> DB: magic_link_tokens にトークン（ハッシュ）を発行
     App ->> Mail: マジックリンク URL を送付
+    App -->> Browser: /login?sent へリダイレクト（列挙防止のため常に同じ応答）
     Mail -->> User: メール受信
     User ->> Browser: メール内リンクをクリック
-    Browser ->> App: GET /login/magic-link?token=...
+    Browser ->> App: GET /login/verify?token=xxx
+    App -->> Browser: 確認画面を表示（メールスキャナ対策でトークンは未消費）
+    User ->> Browser: 「ログイン」ボタンをクリック
+    Browser ->> App: POST /login/verify（token）
     App ->> DB: token_hash を検索し有効性を確認
     App ->> DB: used_at を設定（使い捨て）
     App -->> Browser: セッション発行・リダイレクト（/applications）
@@ -70,5 +74,9 @@ sequenceDiagram
 |---|---|
 | 保存形式 | SHA-256 ハッシュ（平文トークンは DB に残さない） |
 | 使い捨て | 1 回使用で `used_at` を記録し再利用不可 |
-| 有効期限 | `MagicLinkProperties` で設定（デフォルト短時間） |
-| 開発時のメール送信 | `LogEmailSender` でログ出力のみ（実送信しない） |
+| 有効期限 | `MagicLinkService` で 15 分固定 |
+| 列挙防止 | 存在しないメールアドレスに対しても常に同じ応答を返す |
+| メールスキャナ対策 | GET `/login/verify` ではトークンを消費せず、POST `/login/verify` で消費する |
+| 開発時のメール送信 | `LogEmailSender` でログ出力のみ（`SesEmailSender` は本番プロファイルで有効化） |
+
+`MagicLinkProperties`（`auth.magic-link.*`）は送信元メールアドレス（`fromEmail`）とアプリのベース URL（`baseUrl`）のみを保持する。
