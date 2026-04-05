@@ -43,8 +43,10 @@ class ProxyApprovalCommandServiceTest {
   class Create {
 
     @Test
-    @DisplayName("代理承認設定が正常に作成されること")
-    void creates_proxy_approval() {
+    @DisplayName("本人が自身の代理承認設定を作成できること")
+    void creates_proxy_approval_for_self() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(100L);
       given(proxyApprovalRepository.existsOverlap(100L, START, END, null)).willReturn(false);
       given(proxyApprovalRepository.existsAsOriginalUser(200L)).willReturn(false);
       given(proxyApprovalRepository.insert(100L, 200L, START, END)).willReturn(1L);
@@ -58,8 +60,36 @@ class ProxyApprovalCommandServiceTest {
     }
 
     @Test
+    @DisplayName("管理者が他人の代理承認設定を作成できること")
+    void admin_creates_proxy_for_others() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(true);
+      given(proxyApprovalRepository.existsOverlap(100L, START, END, null)).willReturn(false);
+      given(proxyApprovalRepository.existsAsOriginalUser(200L)).willReturn(false);
+      given(proxyApprovalRepository.insert(100L, 200L, START, END)).willReturn(1L);
+      given(proxyApprovalRepository.findById(1L))
+          .willReturn(Optional.of(new ProxyApproval(1L, 100L, 200L, START, END, NOW, NOW)));
+
+      var result = service.create(100L, 200L, START, END);
+
+      assertThat(result.originalUserId()).isEqualTo(100L);
+    }
+
+    @Test
+    @DisplayName("他人の代理承認設定を一般ユーザーが作成しようとすると例外がスローされること")
+    void throws_when_creating_for_other_user() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(999L);
+
+      assertThatThrownBy(() -> service.create(100L, 200L, START, END))
+          .isInstanceOf(NotProxyApprovalOwnerException.class);
+    }
+
+    @Test
     @DisplayName("自分自身を代理者に設定しようとすると例外がスローされること")
     void throws_when_self_proxy() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(100L);
+
       assertThatThrownBy(() -> service.create(100L, 100L, START, END))
           .isInstanceOf(SelfProxyException.class);
     }
@@ -67,6 +97,8 @@ class ProxyApprovalCommandServiceTest {
     @Test
     @DisplayName("期間が重複する場合、例外がスローされること")
     void throws_when_overlap() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(100L);
       given(proxyApprovalRepository.existsOverlap(100L, START, END, null)).willReturn(true);
 
       assertThatThrownBy(() -> service.create(100L, 200L, START, END))
@@ -76,6 +108,8 @@ class ProxyApprovalCommandServiceTest {
     @Test
     @DisplayName("循環代理の場合、例外がスローされること")
     void throws_when_circular() {
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(100L);
       given(proxyApprovalRepository.existsOverlap(100L, START, END, null)).willReturn(false);
       given(proxyApprovalRepository.existsAsOriginalUser(200L)).willReturn(true);
 

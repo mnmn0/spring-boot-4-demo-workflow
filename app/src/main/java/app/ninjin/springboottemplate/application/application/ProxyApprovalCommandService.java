@@ -28,6 +28,7 @@ public class ProxyApprovalCommandService implements ProxyApprovalCommandUseCase 
   @Override
   public ProxyApprovalDto create(
       Long originalUserId, Long proxyUserId, LocalDate startDate, LocalDate endDate) {
+    assertAuthorizedForOriginalUser(originalUserId);
     validateProxy(originalUserId, proxyUserId, startDate, endDate, null);
 
     Long id = proxyApprovalRepository.insert(originalUserId, proxyUserId, startDate, endDate);
@@ -84,6 +85,16 @@ public class ProxyApprovalCommandService implements ProxyApprovalCommandUseCase 
     Long requesterId = authenticatedUserHolder.getCurrentUserId();
     if (!proxyApproval.originalUserId().equals(requesterId)) {
       throw new NotProxyApprovalOwnerException(proxyApproval.id(), requesterId);
+    }
+  }
+
+  private void assertAuthorizedForOriginalUser(Long originalUserId) {
+    if (authenticatedUserHolder.isCurrentUserAdmin()) {
+      return;
+    }
+    Long requesterId = authenticatedUserHolder.getCurrentUserId();
+    if (!originalUserId.equals(requesterId)) {
+      throw new NotProxyApprovalOwnerException(null, requesterId);
     }
   }
 }

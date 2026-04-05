@@ -62,6 +62,9 @@ class ProxyApprovalController {
           command.originalUserId(), command.proxyUserId(), command.startDate(), command.endDate());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.created", null, locale));
+    } catch (NotProxyApprovalOwnerException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.notAuthorized", null, locale));
     } catch (SelfProxyException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("proxyApproval.selfProxy", null, locale));

@@ -131,14 +131,14 @@ application/
     port/in/
       DashboardQueryUseCase.java      ← 新規
       ApplicationQueryUseCase.java    ← 拡張
-      ApprovalUseCase.java            ← 拡張
+      ApprovalQueryUseCase.java       ← 拡張
     port/out/
       ApplicationRepository.java      ← 拡張
       ApprovalActionRepository.java   ← 拡張
       ApprovalRouteRepository.java    ← 拡張
     DashboardQueryService.java        ← 新規
     ApplicationQueryService.java      ← 拡張
-    ApprovalService.java              ← 拡張
+    ApprovalQueryService.java         ← 拡張
   adapter/
     in/web/
       DashboardController.java        ← 新規
