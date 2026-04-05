@@ -322,6 +322,31 @@ List<DepartmentDto> findAll();
 
 **検証**：ArchUnit ルール `port_in_should_not_depend_on_domain_types` と `port_in_should_not_depend_on_port_out_types` が、`port/in/` 配下から `..domain..` または `..application.port.out..` への依存を検出する。さらにモジュールごとに `*_internals_should_not_be_accessed_from_other_modules` ルールが、`domain` / `adapter` / `application`（`port.in`・`event` 以外）への他モジュールからの直接参照を禁止する。
 
+### ArchUnit と Modulith の役割分担
+
+`ModuleStructureTest`（`ApplicationModules.verify()`）と `ArchitectureTest`（ArchUnit）は目的が異なる。
+
+| 観点 | Modulith `verify()` | ArchUnit |
+|---|---|---|
+| モジュール境界（`allowedDependencies` / `@NamedInterface`） | **唯一の真実**として検証 | エラーメッセージ明確化のため一部重複して検証 |
+| 循環依存 | 検知 | — |
+| モジュール内レイヤー方向（domain / application / adapter） | — | 検証 |
+| port.in の公開 API 純度 | — | 検証 |
+| Spring stereotype の配置 | — | 検証 |
+| `SecurityContextHolder` の使用制限 | — | 検証 |
+
+`ArchitectureTest.java` の 20 ルールは 7 セクションに整理されている：
+
+1. **Domain 純度**：`domain` は Spring / MyBatis / Web / adapter / application に依存しない
+2. **Application 層境界**：`application` 層は adapter / Web / Servlet に依存しない
+3. **Adapter 境界**：`adapter.in ↔ adapter.out` 相互禁止、`adapter.in → port.out` 禁止
+4. **port.in 公開 API 純度**：`port.in` は `domain` と `port.out` に依存しない
+5. **Spring stereotype 配置**：`@Controller` / `@Service` / `@Repository` / `@Mapper` は正しい層に配置（Flat モジュール `auth` は例外）
+6. **Security アクセス制限**：`SecurityContextHolder` は `auth` モジュール外から参照禁止
+7. **モジュール内部隠蔽**：各モジュールの `domain` / `adapter` / 非公開 `application` は他モジュールから直接参照禁止
+
+`adapter.in` レイヤーは port.in（UseCase）のみを呼び出し、`port.out`（Repository インターフェース）にも `adapter.out`（MyBatis 実装）にも一切触れない。この制約は ArchUnit ルール `adapter_in_must_not_depend_on_port_out` / `adapter_in_must_not_depend_on_adapter_out` で機械的に保証される。`adapter.in.events`（notification のイベントリスナー）は `adapter.in` のサブパッケージなのでこれらのルールで自動的にカバーされる。
+
 ### Reference Repository パターン
 
 モジュール間のデータ参照で Java 型の依存を避けたい場合は、参照元モジュール内に Reference Repository（出力ポート）を定義し、SQL で直接他モジュールのテーブルを参照する。
