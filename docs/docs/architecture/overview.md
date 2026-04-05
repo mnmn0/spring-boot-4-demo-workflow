@@ -47,8 +47,14 @@ graph TD
 
 ## モジュール構成
 
-アプリケーション全体を Spring Modulith で 6 つのモジュールに分割する。
-モジュール間の依存は UseCase インターフェースまたは Reference Repository を経由し、ドメインオブジェクトの直接受け渡しを避ける。
+アプリケーション全体を Spring Modulith で 6 つのモジュールに分割する。各モジュールの公開面は以下のみに限定される：
+
+- `application/port/in/` — UseCase インターフェース（`@NamedInterface("api")`）
+- `application/port/in/dto/` — 公開 DTO（`@NamedInterface("api")`）
+- `application/event/` — ドメインイベント（`@NamedInterface("events")`、発行元のみ）
+- `auth/api/` — 認証 API（`@NamedInterface("api")`、auth モジュールのみ）
+
+モジュール間の依存は上記の公開面を経由するか、Reference Repository（SQL 直接参照）を使う。UseCase の戻り値・引数にドメイン型（`domain.*`）や出力ポート型（`port.out.*`）は現れない。
 
 ```mermaid
 graph LR
