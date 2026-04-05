@@ -84,7 +84,7 @@ graph LR
 flowchart LR
     subgraph "Template A（Hexagonal）"
         direction LR
-        C["adapter/in/web\nController"]
+        C["adapter/in/web/controller\nController"]
         UC["port/in\nUseCase"]
         S["application\nService"]
         RP["port/out\nRepository"]
@@ -118,7 +118,7 @@ flowchart LR
 
 | レイヤー | 責務 | 持ってはいけないもの |
 |---|---|---|
-| Controller（adapter/in/web） | HTTP 入出力・バリデーション・認証ユーザー解決 | ビジネスロジック |
+| Controller（adapter/in/web/controller） | HTTP 入出力・バリデーション・認証ユーザー解決 | ビジネスロジック |
 | イベントリスナー（adapter/in/events） | ドメインイベントの受信・UseCase 呼び出しへの変換 | ビジネスロジック |
 | UseCase（port/in） | ビジネス操作のインターフェース定義 | 実装・SQL |
 | Service（application） | ビジネスルール・トランザクション管理 | HTTP の知識・SQL |

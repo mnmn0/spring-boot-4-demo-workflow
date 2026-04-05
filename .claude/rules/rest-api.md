@@ -1,7 +1,7 @@
 ---
 paths:
-  - "app/src/main/java/**/adapter/in/web/*ApiController.java"
-  - "app/src/main/java/**/adapter/in/web/*Api*.java"
+  - "app/src/main/java/**/adapter/in/web/controller/*ApiController.java"
+  - "app/src/main/java/**/adapter/in/web/controller/*Api*.java"
 ---
 
 # REST API 設計ルール
