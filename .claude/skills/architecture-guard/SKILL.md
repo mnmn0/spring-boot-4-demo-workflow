@@ -36,6 +36,8 @@ description: Use when adding modules, moving packages, splitting services, or ch
 3. `ModuleStructureTest` と ArchUnit の前提が崩れていないか確認する
 4. 変更が大きい場合は ADR 追記を検討する
 
+ArchUnit / Modulith テストを変更する場合は `.claude/rules/archunit.md` のルールに従う（`..application..` 名前衝突、`allowEmptyShould` の使い所、`areMetaAnnotatedWith` の活用、新モジュール追加時のチェックリスト）。
+
 ## このリポジトリで特に防ぎたい崩れ方
 
 - `user` だけフラット構成、他は ports/adapters という混在
