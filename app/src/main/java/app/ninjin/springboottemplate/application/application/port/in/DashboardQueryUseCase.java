@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.DashboardSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.dashboard.DashboardSummaryDto;
 
 /**
  * ダッシュボードの参照系ユースケースを定義するインターフェース。

@@ -1,9 +1,9 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.UserOptionDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalListDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.shared.UserOptionDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ProxyApprovalRepository;
 import app.ninjin.springboottemplate.application.domain.CircularProxyException;

@@ -8,7 +8,7 @@ import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.application.application.ApplicationCommandService;
 import app.ninjin.springboottemplate.application.application.RouteResolutionService;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;

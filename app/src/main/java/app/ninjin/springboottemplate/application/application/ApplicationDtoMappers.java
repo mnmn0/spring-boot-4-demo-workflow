@@ -1,16 +1,16 @@
 package app.ninjin.springboottemplate.application.application;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalActionTypeDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalRouteDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepStatusDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepTypeDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.FormFieldInfoDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.UserOptionDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.ApprovalActionTypeDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.ApprovalRouteDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.ApprovalStepDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.ApprovalStepStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.ApprovalStepTypeDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.forms.FormFieldInfoDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.shared.ApplicationTypeReferenceDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.shared.UserOptionDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
 import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;

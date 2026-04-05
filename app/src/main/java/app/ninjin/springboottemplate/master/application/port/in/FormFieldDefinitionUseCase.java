@@ -1,9 +1,9 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FormFieldIndexDataDto;
 import java.util.List;
 
 /** フォームフィールド定義に関するユースケースを定義するインターフェース。 */

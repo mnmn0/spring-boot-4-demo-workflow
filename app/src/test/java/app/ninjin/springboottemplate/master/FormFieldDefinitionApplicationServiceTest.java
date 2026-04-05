@@ -8,8 +8,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.master.application.FormFieldDefinitionApplicationService;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;

@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;

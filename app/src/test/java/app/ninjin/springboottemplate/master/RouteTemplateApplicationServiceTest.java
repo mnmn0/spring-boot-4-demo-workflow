@@ -8,8 +8,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.master.application.RouteTemplateApplicationService;
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.StepTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;

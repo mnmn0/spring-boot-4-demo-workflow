@@ -33,11 +33,25 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 │   └── port/
 │       ├── in/                          # 駆動ポート（UseCase インターフェース）
 │       ├── in/dto/                      # 公開DTO（port.in で使う値オブジェクト）
+│       │   └── {feature}/               # 大きいモジュールでは機能単位にサブ分割
 │       └── out/                         # 被駆動ポート（Repository インターフェース）
 └── adapter/
-    ├── in/web/                          # Controller・Command DTO
+    ├── in/web/
+    │   ├── controller/                  # Controller
+    │   ├── command/                     # Command DTO（入力）
+    │   └── support/                     # View・Response DTO／画面ヘルパー
     └── out/persistence/                 # MyBatis*Repository・*Mapper・*Row
 ```
+
+`adapter/in/web/` は `controller/` / `command/` / `support/` の 3 サブパッケージに分割する（`support/` や `command/` が空になる場合は作らない）。
+
+`application/port/in/dto/` は DTO が多いモジュール（目安 6 個以上）では機能単位のサブパッケージに分割する：
+
+- `application` モジュール: `applications/`・`approvals/`・`proxy/`・`dashboard/`・`forms/`・`shared/`
+- `master` モジュール: `applicationtype/`・`formfield/`・`routetemplate/`・`shared/`
+- `user`・`organization`・`notification` モジュール: DTO 数が少ないためフラット配置
+
+DTO サブパッケージごとに `package-info.java` で `@NullMarked` と `@NamedInterface("api")` を宣言して公開面に含める。
 
 ### Template C: Flat
 
@@ -88,14 +102,13 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   │   │   ├── ApprovalUseCase.java
 │   │   │   │   ├── DashboardQueryUseCase.java
 │   │   │   │   ├── ProxyApprovalUseCase.java
-│   │   │   │   └── dto/                     # @NamedInterface("api")
-│   │   │   │       ├── ApplicationDto.java
-│   │   │   │       ├── ApplicationDetailDto.java
-│   │   │   │       ├── ApplicationStatusDto.java  # Enum（domain Enum の DTO コピー）
-│   │   │   │       ├── ApprovalRouteDto.java
-│   │   │   │       ├── ApprovalStepDto.java
-│   │   │   │       ├── ProxyApprovalDto.java
-│   │   │   │       └── ... (公開 DTO 群)
+│   │   │   │   └── dto/                     # サブパッケージごとに @NamedInterface("api")
+│   │   │   │       ├── applications/        # 申請本体 DTO（5 クラス）
+│   │   │   │       ├── approvals/           # 承認 DTO（8 クラス）
+│   │   │   │       ├── proxy/               # 代理承認 DTO（2 クラス）
+│   │   │   │       ├── dashboard/           # ダッシュボード DTO（1 クラス）
+│   │   │   │       ├── forms/               # フォーム表示 DTO（4 クラス）
+│   │   │   │       └── shared/              # 共有/参照 DTO（3 クラス）
 │   │   │   └── out/
 │   │   │       ├── ApplicationRepository.java
 │   │   │       ├── ApprovalRouteRepository.java
@@ -108,17 +121,16 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │
 │   └── adapter/
 │       ├── in/web/
-│       │   ├── ApplicationController.java
-│       │   ├── ApprovalController.java
-│       │   ├── ProxyApprovalController.java
-│       │   └── *Command.java                # 入力 DTO（8 クラス）
+│       │   ├── controller/                  # Controller（4 クラス）
+│       │   ├── command/                     # 入力 Command DTO（8 クラス）
+│       │   └── support/                     # 画面ヘルパー（FormValueExtractor, ApplicationStatusQueryParser）
 │       └── out/persistence/
 │           ├── MyBatis*Repository.java       # Repository 実装（8 クラス）
 │           ├── *Mapper.java                  # MyBatis @Mapper
 │           └── *Row.java                     # DB 行マッピング用 Record
 ```
 
-`organization`・`master` モジュールも同一構造。
+`master` モジュールも同様に `port/in/dto/` を機能単位（`applicationtype/`・`formfield/`・`routetemplate/`・`shared/`）でサブ分割する。`organization`・`user`・`notification` モジュールは DTO 数が少ないため `port/in/dto/` 配下はフラット配置を維持する。
 
 ### user（Template A — ユーザー管理）
 
@@ -141,11 +153,14 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │           └── UserRepository.java
 │   └── adapter/
 │       ├── in/web/
-│       │   ├── UserController.java
-│       │   ├── UserApiController.java
-│       │   ├── UserResponse.java
-│       │   ├── CreateUserCommand.java
-│       │   └── UpdateUserCommand.java
+│       │   ├── controller/
+│       │   │   ├── UserController.java
+│       │   │   └── UserApiController.java
+│       │   ├── command/
+│       │   │   ├── CreateUserCommand.java
+│       │   │   └── UpdateUserCommand.java
+│       │   └── support/
+│       │       └── UserResponse.java
 │       └── out/persistence/
 │           ├── MyBatisUserRepository.java
 │           └── UserMapper.java
@@ -268,10 +283,10 @@ app/src/test/java/app/ninjin/springboottemplate/
 | 入力ポート | `UseCase` | `application/port/in/` | `UserUseCase` |
 | 出力ポート | `Repository` | `application/port/out/` | `UserRepository` |
 | アプリケーションサービス | `ApplicationService` | `application/` | `UserApplicationService` |
-| コントローラ | `Controller` | `adapter/in/web/` | `UserController` |
-| コマンド DTO | `Command` | `adapter/in/web/` | `CreateUserCommand` |
-| レスポンス DTO | `Response` | `adapter/in/web/` | `UserResponse` |
-| 表示用 DTO | `View` | `adapter/in/web/` | `DepartmentView` |
+| コントローラ | `Controller` | `adapter/in/web/controller/` | `UserController` |
+| コマンド DTO | `Command` | `adapter/in/web/command/` | `CreateUserCommand` |
+| レスポンス DTO | `Response` | `adapter/in/web/support/` | `UserResponse` |
+| 表示用 DTO | `View` | `adapter/in/web/support/` | `DepartmentView` |
 | 永続化アダプタ | `MyBatis*Repository` | `adapter/out/persistence/` | `MyBatisUserRepository` |
 | マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
 | DB 行マッピング | `Row` | `adapter/out/persistence/` | `ApplicationRow` |

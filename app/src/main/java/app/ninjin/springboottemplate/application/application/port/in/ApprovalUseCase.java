@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalPageDto;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 

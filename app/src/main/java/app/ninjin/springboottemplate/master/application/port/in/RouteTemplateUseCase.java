@@ -1,10 +1,10 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.StepTypeDto;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;

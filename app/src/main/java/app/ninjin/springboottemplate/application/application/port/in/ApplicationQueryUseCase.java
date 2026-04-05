@@ -1,12 +1,12 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoSummaryDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.forms.EditFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.forms.NewFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.shared.ApplicationTypeInfoSummaryDto;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;

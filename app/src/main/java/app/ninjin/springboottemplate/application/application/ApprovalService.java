@@ -7,8 +7,8 @@ import app.ninjin.springboottemplate.application.application.event.ApplicationSe
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.event.ProxyApprovedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
