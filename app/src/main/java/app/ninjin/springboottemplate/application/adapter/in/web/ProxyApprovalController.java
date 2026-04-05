@@ -1,8 +1,10 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
 import app.ninjin.springboottemplate.application.domain.CircularProxyException;
+import app.ninjin.springboottemplate.application.domain.NotProxyApprovalOwnerException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
 import app.ninjin.springboottemplate.application.domain.SelfProxyException;
@@ -26,14 +28,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 class ProxyApprovalController {
 
-  private final ProxyApprovalUseCase proxyApprovalUseCase;
+  private final ProxyApprovalCommandUseCase proxyApprovalCommandUseCase;
+  private final ProxyApprovalQueryUseCase proxyApprovalQueryUseCase;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
   @GetMapping
   String list(Model model, Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    ProxyApprovalListDataDto data = proxyApprovalUseCase.loadListData(userId);
+    ProxyApprovalListDataDto data = proxyApprovalQueryUseCase.loadListData(userId);
 
     model.addAttribute("proxyApprovals", data.proxyApprovals());
     model.addAttribute("userNames", data.userNames());
@@ -55,7 +58,7 @@ class ProxyApprovalController {
     }
 
     try {
-      proxyApprovalUseCase.create(
+      proxyApprovalCommandUseCase.create(
           command.originalUserId(), command.proxyUserId(), command.startDate(), command.endDate());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.created", null, locale));
@@ -86,13 +89,16 @@ class ProxyApprovalController {
     }
 
     try {
-      proxyApprovalUseCase.update(
+      proxyApprovalCommandUseCase.update(
           id, command.proxyUserId(), command.startDate(), command.endDate());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.updated", null, locale));
     } catch (ProxyApprovalNotFoundException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("proxyApproval.notFound", null, locale));
+    } catch (NotProxyApprovalOwnerException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("proxyApproval.notAuthorized", null, locale));
     } catch (SelfProxyException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("proxyApproval.selfProxy", null, locale));
@@ -109,13 +115,13 @@ class ProxyApprovalController {
   @PostMapping("/{id}/delete")
   String delete(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      proxyApprovalUseCase.delete(id);
+      proxyApprovalCommandUseCase.delete(id);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.deleted", null, locale));
     } catch (ProxyApprovalNotFoundException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("proxyApproval.notFound", null, locale));
-    } catch (IllegalArgumentException e) {
+    } catch (NotProxyApprovalOwnerException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("proxyApproval.notAuthorized", null, locale));
     }

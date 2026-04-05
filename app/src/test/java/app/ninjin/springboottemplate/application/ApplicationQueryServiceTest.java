@@ -32,6 +32,7 @@ import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
 import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
+import app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -401,7 +402,7 @@ class ApplicationQueryServiceTest {
       given(applicationRepository.findById(1L)).willReturn(Optional.of(draftApp(1L, 100L)));
 
       assertThatThrownBy(() -> service.getEditFormData(1L, 999L))
-          .isInstanceOf(IllegalArgumentException.class);
+          .isInstanceOf(NotApplicationOwnerException.class);
     }
 
     @Test

@@ -1,13 +1,16 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotApprovableException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
 import app.ninjin.springboottemplate.application.domain.InvalidSendBackTargetException;
 import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
+import app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException;
 import app.ninjin.springboottemplate.application.domain.NotCurrentStepAssigneeException;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
@@ -30,8 +33,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 class ApprovalController {
 
+  private final ApplicationCommandUseCase applicationCommandUseCase;
   private final ApplicationQueryUseCase applicationQueryUseCase;
-  private final ApprovalUseCase approvalUseCase;
+  private final ApprovalCommandUseCase approvalCommandUseCase;
+  private final ApprovalQueryUseCase approvalQueryUseCase;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
@@ -44,7 +49,7 @@ class ApprovalController {
       Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
     PendingApprovalPageDto pendingPage =
-        approvalUseCase.listPendingApprovals(userId, applicationTypeId, applicantName, page);
+        approvalQueryUseCase.listPendingApprovals(userId, applicationTypeId, applicantName, page);
 
     model.addAttribute("page", pendingPage);
     model.addAttribute("currentTypeId", applicationTypeId);
@@ -61,7 +66,7 @@ class ApprovalController {
       Locale locale) {
     try {
       Long actorId = authenticatedUserHolder.getCurrentUserId();
-      approvalUseCase.approve(id, actorId, null, command.comment());
+      approvalCommandUseCase.approve(id, actorId, null, command.comment());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("approval.approved", null, locale));
     } catch (ApplicationNotFoundException e) {
@@ -91,7 +96,7 @@ class ApprovalController {
 
     try {
       Long actorId = authenticatedUserHolder.getCurrentUserId();
-      approvalUseCase.reject(id, actorId, null, command.comment());
+      approvalCommandUseCase.reject(id, actorId, null, command.comment());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("approval.rejected", null, locale));
     } catch (ApplicationNotFoundException e) {
@@ -126,7 +131,8 @@ class ApprovalController {
 
     try {
       Long actorId = authenticatedUserHolder.getCurrentUserId();
-      approvalUseCase.sendBack(id, actorId, null, command.sendBackToStepOrder(), command.comment());
+      approvalCommandUseCase.sendBack(
+          id, actorId, null, command.sendBackToStepOrder(), command.comment());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("approval.sentBack", null, locale));
     } catch (ApplicationNotFoundException e) {
@@ -159,7 +165,7 @@ class ApprovalController {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
       Map<Long, String> formValues = FormValueExtractor.extract(allParams);
-      approvalUseCase.resubmit(id, applicantId, command.title(), formValues);
+      applicationCommandUseCase.resubmit(id, applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("approval.resubmitted", null, locale));
       return "redirect:/applications/" + id;
@@ -171,7 +177,7 @@ class ApprovalController {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("approval.notSentBack", null, locale));
       return "redirect:/applications/" + id;
-    } catch (IllegalArgumentException e) {
+    } catch (NotApplicationOwnerException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/applications";
@@ -182,7 +188,7 @@ class ApprovalController {
   String circulate(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
       Long actorId = authenticatedUserHolder.getCurrentUserId();
-      approvalUseCase.circulate(id, actorId, null);
+      approvalCommandUseCase.circulate(id, actorId, null);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("approval.circulated", null, locale));
     } catch (ApplicationNotFoundException e) {
@@ -205,7 +211,7 @@ class ApprovalController {
   @GetMapping("/circulations")
   String circulationList(@RequestParam(defaultValue = "1") int page, Model model, Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    PendingApprovalPageDto pendingPage = approvalUseCase.listPendingCirculations(userId, page);
+    PendingApprovalPageDto pendingPage = approvalQueryUseCase.listPendingCirculations(userId, page);
 
     model.addAttribute("page", pendingPage);
     return "circulations/list";
