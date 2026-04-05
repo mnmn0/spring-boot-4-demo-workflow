@@ -33,6 +33,7 @@ Spring Modulith による **6 モジュール構成**。モジュール間の依
   domain/                     ドメインモデル（Record）・例外
   application/
     port/in/                  駆動ポート（*UseCase インターフェース）
+    port/in/dto/              公開 DTO（モジュール外へ返す型）
     port/out/                 被駆動ポート（*Repository インターフェース）
     *Service.java             ビジネスロジック実装
   adapter/
@@ -40,12 +41,17 @@ Spring Modulith による **6 モジュール構成**。モジュール間の依
     out/persistence/          MyBatis*Repository・*Mapper・*Row
 ```
 
+`port/in/` と `port/in/dto/` の両方に `@NamedInterface("api")` を付与して「api」名義で公開する。UseCase の戻り値・引数はドメイン型（`domain.*`）や出力ポート型（`port.out.*`）を避け、`port/in/dto/` の DTO のみを使う。
+
 ### Flat モジュールの内部構造（auth）
 
 ```
 <module>/
-  *.java                      全クラスをフラットに配置（サブパッケージなし）
+  api/                        他モジュールに公開するクラス（@NamedInterface("api")）
+  *.java                      モジュール内部実装（全クラスをフラットに配置）
 ```
+
+他モジュールは `auth.api` のみ参照可能で、`auth` 直下のクラスは内部実装として隠蔽する。
 
 詳細は `docs/docs/architecture/package-structure.md` を参照。
 

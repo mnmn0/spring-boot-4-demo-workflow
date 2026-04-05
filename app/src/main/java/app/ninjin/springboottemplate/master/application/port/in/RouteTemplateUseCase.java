@@ -1,15 +1,11 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
-import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
-import app.ninjin.springboottemplate.master.domain.ApprovalType;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
-import app.ninjin.springboottemplate.master.domain.RouteTemplate;
-import app.ninjin.springboottemplate.master.domain.RouteTemplateStep;
-import app.ninjin.springboottemplate.master.domain.StepType;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -24,31 +20,7 @@ public interface RouteTemplateUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException
    *     申請種別が見つからない場合
    */
-  RouteTemplateIndexData loadIndexData(Long applicationTypeId);
-
-  /**
-   * ルートテンプレート管理画面の一覧表示データ。
-   *
-   * @param applicationType 申請種別
-   * @param routeTemplate ルートテンプレート（存在しない場合は null）
-   * @param steps ステップのリスト
-   * @param conditionFields 条件分岐に使用するフォームフィールド定義のリスト
-   * @param conditionJsonMap ステップ ID → 条件 JSON 文字列のマップ
-   * @param userNameMap ユーザー ID → ユーザー名のマップ
-   * @param positionNameMap 役職 ID → 役職名のマップ
-   * @param users ユーザー選択肢のリスト
-   * @param positions 役職選択肢のリスト
-   */
-  record RouteTemplateIndexData(
-      ApplicationType applicationType,
-      @Nullable RouteTemplate routeTemplate,
-      List<RouteTemplateStep> steps,
-      List<FormFieldDefinition> conditionFields,
-      Map<Long, String> conditionJsonMap,
-      Map<Long, String> userNameMap,
-      Map<Long, String> positionNameMap,
-      List<UserReferenceRepository.UserReference> users,
-      List<PositionReferenceRepository.PositionReference> positions) {}
+  RouteTemplateIndexDataDto loadIndexData(Long applicationTypeId);
 
   /**
    * 指定された申請種別のルートテンプレートを取得する。
@@ -56,7 +28,7 @@ public interface RouteTemplateUseCase {
    * @param applicationTypeId 申請種別 ID
    * @return ルートテンプレート（存在しない場合は空）
    */
-  Optional<RouteTemplate> findByApplicationTypeId(Long applicationTypeId);
+  Optional<RouteTemplateDto> findByApplicationTypeId(Long applicationTypeId);
 
   /**
    * 指定されたルートテンプレートのステップ一覧を取得する。
@@ -64,7 +36,7 @@ public interface RouteTemplateUseCase {
    * @param routeTemplateId ルートテンプレート ID
    * @return ステップのリスト（step_order 昇順）
    */
-  List<RouteTemplateStep> findStepsByRouteTemplateId(Long routeTemplateId);
+  List<RouteTemplateStepDto> findStepsByRouteTemplateId(Long routeTemplateId);
 
   /**
    * ルートテンプレートを新規作成する（ステップなし）。
@@ -76,7 +48,7 @@ public interface RouteTemplateUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.RouteTemplateAlreadyExistsException
    *     既にルートテンプレートが存在する場合
    */
-  RouteTemplate create(Long applicationTypeId);
+  RouteTemplateDto create(Long applicationTypeId);
 
   /**
    * ルートテンプレートにステップを追加する。
@@ -95,10 +67,10 @@ public interface RouteTemplateUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException
    *     条件分岐のフィールドが無効な場合
    */
-  RouteTemplateStep addStep(
+  RouteTemplateStepDto addStep(
       Long applicationTypeId,
-      StepType stepType,
-      ApprovalType approvalType,
+      StepTypeDto stepType,
+      ApprovalTypeDto approvalType,
       @Nullable Long assigneeUserId,
       @Nullable Long assigneePositionId,
       @Nullable String conditionJson);
@@ -119,11 +91,11 @@ public interface RouteTemplateUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException
    *     条件分岐のフィールドが無効な場合
    */
-  RouteTemplateStep updateStep(
+  RouteTemplateStepDto updateStep(
       Long applicationTypeId,
       Long stepId,
-      StepType stepType,
-      ApprovalType approvalType,
+      StepTypeDto stepType,
+      ApprovalTypeDto approvalType,
       @Nullable Long assigneeUserId,
       @Nullable Long assigneePositionId,
       @Nullable String conditionJson);

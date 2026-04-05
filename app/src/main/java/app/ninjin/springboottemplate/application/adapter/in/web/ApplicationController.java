@@ -2,17 +2,17 @@ package app.ninjin.springboottemplate.application.adapter.in.web;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
-import app.ninjin.springboottemplate.application.domain.Application;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedException;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -38,8 +38,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 class ApplicationController {
 
-  private static final Set<ApplicationStatus> DEFAULT_STATUSES =
-      Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
+  private static final Set<ApplicationStatusDto> DEFAULT_STATUSES =
+      Set.of(ApplicationStatusDto.DRAFT, ApplicationStatusDto.IN_PROGRESS);
 
   private final ApplicationCommandUseCase applicationCommandUseCase;
   private final ApplicationQueryUseCase applicationQueryUseCase;
@@ -57,11 +57,11 @@ class ApplicationController {
       Locale locale) {
     Long applicantId = authenticatedUserHolder.getCurrentUserId();
 
-    Set<ApplicationStatus> statuses = parseStatuses(status);
+    Set<ApplicationStatusDto> statuses = parseStatuses(status);
     LocalDate parsedDateFrom = parseDate(dateFrom);
     LocalDate parsedDateTo = parseDate(dateTo);
 
-    ApplicationPage appPage =
+    ApplicationPageDto appPage =
         applicationQueryUseCase.listByApplicant(
             applicantId, statuses, applicationTypeId, parsedDateFrom, parsedDateTo, page);
 
@@ -80,7 +80,7 @@ class ApplicationController {
       @RequestParam(required = false) @Nullable Long applicationTypeId,
       Model model,
       Locale locale) {
-    NewFormData formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
+    NewFormDataDto formData = applicationQueryUseCase.getNewFormData(applicationTypeId);
 
     model.addAttribute("applicationTypes", formData.applicationTypes());
     model.addAttribute("formFields", formData.formFields());
@@ -106,7 +106,7 @@ class ApplicationController {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
       Map<Long, String> formValues = FormValueExtractor.extract(allParams);
 
-      Application app =
+      ApplicationDto app =
           applicationCommandUseCase.create(
               command.applicationTypeId(), applicantId, command.title(), formValues);
       redirectAttributes.addFlashAttribute(
@@ -123,10 +123,10 @@ class ApplicationController {
   String editForm(@PathVariable Long id, Model model, Locale locale) {
     try {
       Long applicantId = authenticatedUserHolder.getCurrentUserId();
-      EditFormData formData = applicationQueryUseCase.getEditFormData(id, applicantId);
+      EditFormDataDto formData = applicationQueryUseCase.getEditFormData(id, applicantId);
 
-      if (formData.application().status() != ApplicationStatus.DRAFT
-          && formData.application().status() != ApplicationStatus.SENT_BACK) {
+      if (formData.application().status() != ApplicationStatusDto.DRAFT
+          && formData.application().status() != ApplicationStatusDto.SENT_BACK) {
         return "redirect:/applications/" + id;
       }
 
@@ -206,7 +206,7 @@ class ApplicationController {
   String detail(@PathVariable Long id, Model model, Locale locale) {
     try {
       Long currentUserId = authenticatedUserHolder.getCurrentUserId();
-      ApplicationDetail detail = applicationQueryUseCase.findDetailById(id);
+      ApplicationDetailDto detail = applicationQueryUseCase.findDetailById(id);
 
       model.addAttribute("detail", detail);
       model.addAttribute("canApprove", detail.canApprove(currentUserId));
@@ -231,12 +231,12 @@ class ApplicationController {
     }
   }
 
-  private Set<ApplicationStatus> parseStatuses(@Nullable String status) {
+  private Set<ApplicationStatusDto> parseStatuses(@Nullable String status) {
     if (status == null || status.isBlank()) {
       return DEFAULT_STATUSES;
     }
     try {
-      return Set.of(ApplicationStatus.valueOf(status));
+      return Set.of(ApplicationStatusDto.valueOf(status));
     } catch (IllegalArgumentException e) {
       return DEFAULT_STATUSES;
     }

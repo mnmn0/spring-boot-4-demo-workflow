@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.user.adapter.in.web;
 
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

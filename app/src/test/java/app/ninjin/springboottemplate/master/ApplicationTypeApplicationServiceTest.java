@@ -39,7 +39,11 @@ class ApplicationTypeApplicationServiceTest {
     var types = List.of(type(1L, "休暇申請", true), type(2L, "経費申請", true));
     given(applicationTypeRepository.findAll()).willReturn(types);
 
-    assertThat(applicationTypeService.findAll()).isEqualTo(types);
+    var result = applicationTypeService.findAll();
+
+    assertThat(result).hasSize(2);
+    assertThat(result.get(0).name()).isEqualTo("休暇申請");
+    assertThat(result.get(1).name()).isEqualTo("経費申請");
   }
 
   @Test
@@ -48,7 +52,11 @@ class ApplicationTypeApplicationServiceTest {
     var types = List.of(type(1L, "休暇申請", true));
     given(applicationTypeRepository.findAllEnabled()).willReturn(types);
 
-    assertThat(applicationTypeService.findAllEnabled()).isEqualTo(types);
+    var result = applicationTypeService.findAllEnabled();
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().name()).isEqualTo("休暇申請");
+    assertThat(result.getFirst().enabled()).isTrue();
   }
 
   @Test
@@ -57,7 +65,10 @@ class ApplicationTypeApplicationServiceTest {
     var applicationType = type(1L, "休暇申請", true);
     given(applicationTypeRepository.findById(1L)).willReturn(Optional.of(applicationType));
 
-    assertThat(applicationTypeService.findById(1L)).hasValue(applicationType);
+    var result = applicationTypeService.findById(1L);
+
+    assertThat(result).isPresent();
+    assertThat(result.get().name()).isEqualTo("休暇申請");
   }
 
   @Test

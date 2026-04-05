@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.organization.adapter.in.web.PositionController;
-import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.PositionDto;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

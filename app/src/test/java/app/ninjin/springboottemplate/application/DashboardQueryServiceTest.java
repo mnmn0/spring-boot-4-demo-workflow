@@ -5,13 +5,13 @@ import static org.mockito.BDDMockito.given;
 
 import app.ninjin.springboottemplate.application.application.DashboardQueryService;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationSummary;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalSummary;
-import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase.DashboardSummary;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.DashboardSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.out.NotificationCountReferenceRepository;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -40,31 +40,32 @@ class DashboardQueryServiceTest {
   void returns_aggregated_dashboard_summary() {
     var countByStatus =
         Map.of(
-            ApplicationStatus.DRAFT, 2L,
-            ApplicationStatus.IN_PROGRESS, 3L,
-            ApplicationStatus.APPROVED, 1L,
-            ApplicationStatus.REJECTED, 0L,
-            ApplicationStatus.SENT_BACK, 0L);
+            ApplicationStatusDto.DRAFT, 2L,
+            ApplicationStatusDto.IN_PROGRESS, 3L,
+            ApplicationStatusDto.APPROVED, 1L,
+            ApplicationStatusDto.REJECTED, 0L,
+            ApplicationStatusDto.SENT_BACK, 0L);
     given(applicationQueryUseCase.countByApplicantGroupedByStatus(USER_ID))
         .willReturn(countByStatus);
 
-    var recentApp = new ApplicationSummary(10L, "テスト申請", "経費精算", ApplicationStatus.DRAFT, NOW);
+    var recentApp =
+        new ApplicationSummaryDto(10L, "テスト申請", "経費精算", ApplicationStatusDto.DRAFT, NOW);
     given(applicationQueryUseCase.listRecentByApplicant(USER_ID, 5)).willReturn(List.of(recentApp));
 
     var pendingApproval =
-        new PendingApprovalSummary(50L, 10L, "テスト申請", "経費精算", "申請者太郎", 0, false, null, NOW);
+        new PendingApprovalSummaryDto(50L, 10L, "テスト申請", "経費精算", "申請者太郎", 0, false, null, NOW);
     given(approvalUseCase.listPendingApprovals(USER_ID, 1))
-        .willReturn(new PendingApprovalPage(List.of(pendingApproval), 1L, 1, 1));
+        .willReturn(new PendingApprovalPageDto(List.of(pendingApproval), 1L, 1, 1));
 
     given(approvalUseCase.listPendingCirculations(USER_ID, 1))
-        .willReturn(new PendingApprovalPage(List.of(), 0L, 1, 1));
+        .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
 
     given(notificationCountReferenceRepository.countUnreadByUserId(USER_ID)).willReturn(5L);
 
-    DashboardSummary result = service.getDashboardSummary(USER_ID);
+    DashboardSummaryDto result = service.getDashboardSummary(USER_ID);
 
     assertThat(result.totalApplicationCount()).isEqualTo(6L);
-    assertThat(result.applicationCountByStatus().get(ApplicationStatus.DRAFT)).isEqualTo(2L);
+    assertThat(result.applicationCountByStatus().get(ApplicationStatusDto.DRAFT)).isEqualTo(2L);
     assertThat(result.pendingApprovalCount()).isEqualTo(1L);
     assertThat(result.pendingCirculationCount()).isEqualTo(0L);
     assertThat(result.unreadNotificationCount()).isEqualTo(5L);
@@ -78,21 +79,21 @@ class DashboardQueryServiceTest {
   void returns_empty_summary_when_no_data() {
     var emptyCountByStatus =
         Map.of(
-            ApplicationStatus.DRAFT, 0L,
-            ApplicationStatus.IN_PROGRESS, 0L,
-            ApplicationStatus.APPROVED, 0L,
-            ApplicationStatus.REJECTED, 0L,
-            ApplicationStatus.SENT_BACK, 0L);
+            ApplicationStatusDto.DRAFT, 0L,
+            ApplicationStatusDto.IN_PROGRESS, 0L,
+            ApplicationStatusDto.APPROVED, 0L,
+            ApplicationStatusDto.REJECTED, 0L,
+            ApplicationStatusDto.SENT_BACK, 0L);
     given(applicationQueryUseCase.countByApplicantGroupedByStatus(USER_ID))
         .willReturn(emptyCountByStatus);
     given(applicationQueryUseCase.listRecentByApplicant(USER_ID, 5)).willReturn(List.of());
     given(approvalUseCase.listPendingApprovals(USER_ID, 1))
-        .willReturn(new PendingApprovalPage(List.of(), 0L, 1, 1));
+        .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
     given(approvalUseCase.listPendingCirculations(USER_ID, 1))
-        .willReturn(new PendingApprovalPage(List.of(), 0L, 1, 1));
+        .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
     given(notificationCountReferenceRepository.countUnreadByUserId(USER_ID)).willReturn(0L);
 
-    DashboardSummary result = service.getDashboardSummary(USER_ID);
+    DashboardSummaryDto result = service.getDashboardSummary(USER_ID);
 
     assertThat(result.totalApplicationCount()).isEqualTo(0L);
     assertThat(result.pendingApprovalCount()).isEqualTo(0L);

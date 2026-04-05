@@ -5,9 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 import app.ninjin.springboottemplate.application.application.ApplicationQueryService;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalRouteDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepTypeDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository;
@@ -61,8 +67,14 @@ class ApplicationQueryServiceTest {
     return new Application(id, 1L, applicantId, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
   }
 
-  private Application sentBackApp(Long id, Long applicantId) {
-    return new Application(id, 1L, applicantId, "テスト申請", ApplicationStatus.SENT_BACK, NOW, NOW);
+  private ApplicationDto inProgressAppDto(Long id, Long applicantId) {
+    return new ApplicationDto(
+        id, 1L, applicantId, "テスト申請", ApplicationStatusDto.IN_PROGRESS, NOW, NOW);
+  }
+
+  private ApplicationDto sentBackAppDto(Long id, Long applicantId) {
+    return new ApplicationDto(
+        id, 1L, applicantId, "テスト申請", ApplicationStatusDto.SENT_BACK, NOW, NOW);
   }
 
   @Nested
@@ -119,8 +131,7 @@ class ApplicationQueryServiceTest {
 
       assertThat(result.approvalActions()).hasSize(1);
       assertThat(result.approvalActions().getFirst().actorName()).isEqualTo("承認者花子");
-      assertThat(result.approvalActions().getFirst().actionType())
-          .isEqualTo(ApprovalActionType.APPROVE);
+      assertThat(result.approvalActions().getFirst().actionType().name()).isEqualTo("APPROVE");
       assertThat(result.approvalActions().getFirst().comment()).isEqualTo("承認します");
     }
 
@@ -135,22 +146,29 @@ class ApplicationQueryServiceTest {
   }
 
   @Nested
-  @DisplayName("ApplicationDetail のビュー判定メソッド")
+  @DisplayName("ApplicationDetailDto のビュー判定メソッド")
   class DetailViewMethods {
 
     @Test
     @DisplayName("現在のステップの担当者の場合、canApprove が true を返すこと")
     void canApprove_returns_true_when_assignee() {
       var step =
-          new ApprovalStep(
-              50L, 10L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
+          new ApprovalStepDto(
+              50L,
+              10L,
+              0,
+              200L,
+              ApprovalStepTypeDto.APPROVE,
+              ApprovalStepStatusDto.CURRENT,
+              NOW,
+              NOW);
       var detail =
-          new ApplicationDetail(
-              inProgressApp(1L, 100L),
+          new ApplicationDetailDto(
+              inProgressAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
-              new ApprovalRoute(10L, 1L, NOW),
+              new ApprovalRouteDto(10L, 1L, NOW),
               List.of(step),
               java.util.Map.of(50L, "承認者"),
               List.of());
@@ -162,15 +180,22 @@ class ApplicationQueryServiceTest {
     @DisplayName("担当者でない場合、canApprove が false を返すこと")
     void canApprove_returns_false_when_not_assignee() {
       var step =
-          new ApprovalStep(
-              50L, 10L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
+          new ApprovalStepDto(
+              50L,
+              10L,
+              0,
+              200L,
+              ApprovalStepTypeDto.APPROVE,
+              ApprovalStepStatusDto.CURRENT,
+              NOW,
+              NOW);
       var detail =
-          new ApplicationDetail(
-              inProgressApp(1L, 100L),
+          new ApplicationDetailDto(
+              inProgressAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
-              new ApprovalRoute(10L, 1L, NOW),
+              new ApprovalRouteDto(10L, 1L, NOW),
               List.of(step),
               java.util.Map.of(50L, "承認者"),
               List.of());
@@ -182,8 +207,8 @@ class ApplicationQueryServiceTest {
     @DisplayName("差し戻し申請の申請者の場合、canResubmit が true を返すこと")
     void canResubmit_returns_true_for_applicant_of_sent_back() {
       var detail =
-          new ApplicationDetail(
-              sentBackApp(1L, 100L),
+          new ApplicationDetailDto(
+              sentBackAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
@@ -199,8 +224,8 @@ class ApplicationQueryServiceTest {
     @DisplayName("差し戻し申請の申請者でない場合、canResubmit が false を返すこと")
     void canResubmit_returns_false_for_non_applicant() {
       var detail =
-          new ApplicationDetail(
-              sentBackApp(1L, 100L),
+          new ApplicationDetailDto(
+              sentBackAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
@@ -216,15 +241,22 @@ class ApplicationQueryServiceTest {
     @DisplayName("現在のステップの承認種別名を取得できること")
     void currentStepType_returns_type_name() {
       var step =
-          new ApprovalStep(
-              50L, 10L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
+          new ApprovalStepDto(
+              50L,
+              10L,
+              0,
+              200L,
+              ApprovalStepTypeDto.APPROVE,
+              ApprovalStepStatusDto.CURRENT,
+              NOW,
+              NOW);
       var detail =
-          new ApplicationDetail(
-              inProgressApp(1L, 100L),
+          new ApplicationDetailDto(
+              inProgressAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
-              new ApprovalRoute(10L, 1L, NOW),
+              new ApprovalRouteDto(10L, 1L, NOW),
               List.of(step),
               java.util.Map.of(50L, "承認者"),
               List.of());
@@ -237,15 +269,22 @@ class ApplicationQueryServiceTest {
     @DisplayName("担当者でない場合、currentStepType が null を返すこと")
     void currentStepType_returns_null_when_not_assignee() {
       var step =
-          new ApprovalStep(
-              50L, 10L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
+          new ApprovalStepDto(
+              50L,
+              10L,
+              0,
+              200L,
+              ApprovalStepTypeDto.APPROVE,
+              ApprovalStepStatusDto.CURRENT,
+              NOW,
+              NOW);
       var detail =
-          new ApplicationDetail(
-              inProgressApp(1L, 100L),
+          new ApplicationDetailDto(
+              inProgressAppDto(1L, 100L),
               "経費精算",
               "申請者",
               List.of(),
-              new ApprovalRoute(10L, 1L, NOW),
+              new ApprovalRouteDto(10L, 1L, NOW),
               List.of(step),
               java.util.Map.of(50L, "承認者"),
               List.of());
@@ -262,17 +301,20 @@ class ApplicationQueryServiceTest {
     @Test
     @DisplayName("ページネーション付きで申請一覧を取得できること")
     void returns_paginated_list() {
-      var statuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
+      var dtoStatuses = Set.of(ApplicationStatusDto.DRAFT, ApplicationStatusDto.IN_PROGRESS);
+      var domainStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
       var summaryRow =
           new ApplicationRepository.ApplicationSummaryRow(1L, "テスト申請", "経費精算", "DRAFT", NOW);
       given(
               applicationRepository.findByApplicantIdFiltered(
-                  100L, statuses, null, null, null, 0, 20))
+                  100L, domainStatuses, null, null, null, 0, 20))
           .willReturn(List.of(summaryRow));
-      given(applicationRepository.countByApplicantIdFiltered(100L, statuses, null, null, null))
+      given(
+              applicationRepository.countByApplicantIdFiltered(
+                  100L, domainStatuses, null, null, null))
           .willReturn(1L);
 
-      var result = service.listByApplicant(100L, statuses, 1);
+      var result = service.listByApplicant(100L, dtoStatuses, 1);
 
       assertThat(result.items()).hasSize(1);
       assertThat(result.currentPage()).isEqualTo(1);
@@ -296,7 +338,7 @@ class ApplicationQueryServiceTest {
           .willReturn(
               List.of(new FormFieldReference(20L, "reason", "理由", "TEXT", true, null, false)));
 
-      NewFormData result = service.getNewFormData(2L);
+      NewFormDataDto result = service.getNewFormData(2L);
 
       assertThat(result.applicationTypes()).hasSize(2);
       assertThat(result.selectedTypeId()).isEqualTo(2L);
@@ -311,7 +353,7 @@ class ApplicationQueryServiceTest {
       given(applicationTypeReferenceRepository.findAllEnabled()).willReturn(types);
       given(formFieldReferenceRepository.findByApplicationTypeId(1L)).willReturn(List.of());
 
-      NewFormData result = service.getNewFormData(null);
+      NewFormDataDto result = service.getNewFormData(null);
 
       assertThat(result.selectedTypeId()).isEqualTo(1L);
     }
@@ -321,7 +363,7 @@ class ApplicationQueryServiceTest {
     void returns_empty_when_no_types() {
       given(applicationTypeReferenceRepository.findAllEnabled()).willReturn(List.of());
 
-      NewFormData result = service.getNewFormData(null);
+      NewFormDataDto result = service.getNewFormData(null);
 
       assertThat(result.applicationTypes()).isEmpty();
       assertThat(result.formFields()).isEmpty();
@@ -345,7 +387,7 @@ class ApplicationQueryServiceTest {
       given(applicationRepository.findFormValuesByApplicationId(1L))
           .willReturn(List.of(new ApplicationFormValue(1L, 1L, 10L, "5000", NOW)));
 
-      EditFormData result = service.getEditFormData(1L, 100L);
+      EditFormDataDto result = service.getEditFormData(1L, 100L);
 
       assertThat(result.application().id()).isEqualTo(1L);
       assertThat(result.applicationTypeName()).isEqualTo("経費精算");

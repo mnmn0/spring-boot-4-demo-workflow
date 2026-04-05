@@ -1,10 +1,10 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase.FormFieldIndexData;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.FieldOption;
-import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
 import jakarta.validation.Valid;
@@ -42,12 +42,12 @@ public class FormFieldDefinitionController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    FormFieldIndexData data = formFieldDefinitionUseCase.loadIndexData(applicationTypeId);
+    FormFieldIndexDataDto data = formFieldDefinitionUseCase.loadIndexData(applicationTypeId);
 
     model.addAttribute("applicationType", data.applicationType());
     model.addAttribute("formFields", data.formFields());
     model.addAttribute("optionsJsonMap", data.optionsJsonMap());
-    model.addAttribute("fieldTypes", FieldType.values());
+    model.addAttribute("fieldTypes", FieldTypeDto.values());
     model.addAttribute("activeMenu", "applicationTypes");
     return "form-field-definitions";
   }
@@ -75,7 +75,7 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
+      List<FieldOptionDto> options = optionsJsonParser.parse(command.optionsJson());
       formFieldDefinitionUseCase.create(
           applicationTypeId,
           command.fieldName(),
@@ -127,7 +127,7 @@ public class FormFieldDefinitionController {
       return "redirect:/application-types/" + applicationTypeId + "/form-fields";
     }
     try {
-      List<FieldOption> options = optionsJsonParser.parse(command.optionsJson());
+      List<FieldOptionDto> options = optionsJsonParser.parse(command.optionsJson());
       formFieldDefinitionUseCase.update(
           id,
           command.fieldName(),

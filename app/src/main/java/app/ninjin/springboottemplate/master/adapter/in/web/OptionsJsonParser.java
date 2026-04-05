@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
-import app.ninjin.springboottemplate.master.domain.FieldOption;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -15,17 +15,17 @@ class OptionsJsonParser {
   private final JsonMapper jsonMapper;
 
   /**
-   * オプション JSON 文字列を {@link FieldOption} リストにパースする。
+   * オプション JSON 文字列を {@link FieldOptionDto} リストにパースする。
    *
    * @param optionsJson JSON 文字列（null または空文字列の場合は空リスト）
    * @return パースされた選択肢リスト
    */
-  List<FieldOption> parse(@Nullable String optionsJson) {
+  List<FieldOptionDto> parse(@Nullable String optionsJson) {
     if (optionsJson == null || optionsJson.isBlank()) {
       return List.of();
     }
     return jsonMapper.readValue(
         optionsJson,
-        jsonMapper.getTypeFactory().constructCollectionType(List.class, FieldOption.class));
+        jsonMapper.getTypeFactory().constructCollectionType(List.class, FieldOptionDto.class));
   }
 }

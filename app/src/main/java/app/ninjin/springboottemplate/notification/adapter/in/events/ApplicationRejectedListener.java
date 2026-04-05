@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.notification.adapter.in.events;
 
 import app.ninjin.springboottemplate.application.application.event.ApplicationRejectedEvent;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -30,6 +30,10 @@ class ApplicationRejectedListener {
             java.util.Locale.JAPANESE);
 
     notificationCommandUseCase.create(
-        event.recipientUserId(), NotificationType.REJECTED, event.applicationId(), title, message);
+        event.recipientUserId(),
+        NotificationTypeDto.REJECTED,
+        event.applicationId(),
+        title,
+        message);
   }
 }

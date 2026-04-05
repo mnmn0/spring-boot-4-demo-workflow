@@ -7,9 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase.DashboardSummary;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.DashboardSummaryDto;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,13 +41,13 @@ class DashboardControllerTest {
   @DisplayName("ダッシュボードページが表示されること")
   void dashboard_returns_view_with_summary() throws Exception {
     var summary =
-        new DashboardSummary(
+        new DashboardSummaryDto(
             Map.of(
-                ApplicationStatus.DRAFT, 0L,
-                ApplicationStatus.IN_PROGRESS, 0L,
-                ApplicationStatus.APPROVED, 0L,
-                ApplicationStatus.REJECTED, 0L,
-                ApplicationStatus.SENT_BACK, 0L),
+                ApplicationStatusDto.DRAFT, 0L,
+                ApplicationStatusDto.IN_PROGRESS, 0L,
+                ApplicationStatusDto.APPROVED, 0L,
+                ApplicationStatusDto.REJECTED, 0L,
+                ApplicationStatusDto.SENT_BACK, 0L),
             0L,
             0L,
             0L,

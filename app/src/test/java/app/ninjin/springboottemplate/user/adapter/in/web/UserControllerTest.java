@@ -13,13 +13,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
-import app.ninjin.springboottemplate.organization.application.port.in.PositionDto;
 import app.ninjin.springboottemplate.organization.application.port.in.PositionUseCase;
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.PositionDto;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
-import app.ninjin.springboottemplate.user.domain.User;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserDto;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import java.time.OffsetDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -70,7 +70,8 @@ class UserControllerTest {
   @DisplayName("ユーザーを作成して成功フラッシュ付きでリダイレクトされること")
   void create_redirects_with_success() throws Exception {
     given(userUseCase.create("Alice", "alice@example.com", null, null, "USER"))
-        .willReturn(new User(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW));
+        .willReturn(
+            new UserDto(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW));
 
     mockMvc
         .perform(
@@ -105,7 +106,7 @@ class UserControllerTest {
   @DisplayName("ユーザーを更新してリダイレクトされること")
   void update_redirects_with_success() throws Exception {
     given(userUseCase.update(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN"))
-        .willReturn(new User(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN", true, NOW, NOW));
+        .willReturn(new UserDto(1L, "Bob", "bob@example.com", 1L, 1L, "ADMIN", true, NOW, NOW));
 
     mockMvc
         .perform(

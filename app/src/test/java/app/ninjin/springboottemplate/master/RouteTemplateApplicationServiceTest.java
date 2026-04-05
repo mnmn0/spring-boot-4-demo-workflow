@@ -8,6 +8,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.master.application.RouteTemplateApplicationService;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
@@ -117,9 +119,10 @@ class RouteTemplateApplicationServiceTest {
     given(routeTemplateRepository.findStepById(10L)).willReturn(Optional.of(expected));
 
     var result =
-        service.addStep(5L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null);
+        service.addStep(
+            5L, StepTypeDto.APPLICANT_MANAGER, ApprovalTypeDto.APPROVE, null, null, null);
 
-    assertThat(result.stepType()).isEqualTo(StepType.APPLICANT_MANAGER);
+    assertThat(result.stepType()).isEqualTo(StepTypeDto.APPLICANT_MANAGER);
   }
 
   @Test
@@ -130,7 +133,7 @@ class RouteTemplateApplicationServiceTest {
     assertThatThrownBy(
             () ->
                 service.addStep(
-                    99L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null))
+                    99L, StepTypeDto.APPLICANT_MANAGER, ApprovalTypeDto.APPROVE, null, null, null))
         .isInstanceOf(RouteTemplateNotFoundException.class);
   }
 
@@ -144,7 +147,7 @@ class RouteTemplateApplicationServiceTest {
     assertThatThrownBy(
             () ->
                 service.addStep(
-                    5L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null))
+                    5L, StepTypeDto.APPLICANT_MANAGER, ApprovalTypeDto.APPROVE, null, null, null))
         .isInstanceOf(RouteTemplateStepLimitExceededException.class);
   }
 
@@ -157,7 +160,8 @@ class RouteTemplateApplicationServiceTest {
 
     assertThatThrownBy(
             () ->
-                service.addStep(5L, StepType.SPECIFIC_USER, ApprovalType.APPROVE, null, null, null))
+                service.addStep(
+                    5L, StepTypeDto.SPECIFIC_USER, ApprovalTypeDto.APPROVE, null, null, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -171,7 +175,8 @@ class RouteTemplateApplicationServiceTest {
 
     assertThatThrownBy(
             () ->
-                service.addStep(5L, StepType.SPECIFIC_USER, ApprovalType.APPROVE, 999L, null, null))
+                service.addStep(
+                    5L, StepTypeDto.SPECIFIC_USER, ApprovalTypeDto.APPROVE, 999L, null, null))
         .isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -193,8 +198,8 @@ class RouteTemplateApplicationServiceTest {
             () ->
                 service.addStep(
                     5L,
-                    StepType.DEPARTMENT_MANAGER,
-                    ApprovalType.APPROVE,
+                    StepTypeDto.DEPARTMENT_MANAGER,
+                    ApprovalTypeDto.APPROVE,
                     null,
                     null,
                     conditionJson))
@@ -227,9 +232,9 @@ class RouteTemplateApplicationServiceTest {
     var conditionJson = "{\"fieldName\":\"amount\",\"operator\":\">=\",\"value\":\"100000\"}";
     var result =
         service.addStep(
-            5L, StepType.DEPARTMENT_MANAGER, ApprovalType.APPROVE, null, null, conditionJson);
+            5L, StepTypeDto.DEPARTMENT_MANAGER, ApprovalTypeDto.APPROVE, null, null, conditionJson);
 
-    assertThat(result.stepType()).isEqualTo(StepType.DEPARTMENT_MANAGER);
+    assertThat(result.stepType()).isEqualTo(StepTypeDto.DEPARTMENT_MANAGER);
   }
 
   @Test
@@ -266,9 +271,9 @@ class RouteTemplateApplicationServiceTest {
 
     var result =
         service.updateStep(
-            5L, 10L, StepType.DEPARTMENT_MANAGER, ApprovalType.CIRCULATION, null, null, null);
+            5L, 10L, StepTypeDto.DEPARTMENT_MANAGER, ApprovalTypeDto.CIRCULATION, null, null, null);
 
-    assertThat(result.stepType()).isEqualTo(StepType.DEPARTMENT_MANAGER);
+    assertThat(result.stepType()).isEqualTo(StepTypeDto.DEPARTMENT_MANAGER);
   }
 
   @Test
@@ -279,7 +284,13 @@ class RouteTemplateApplicationServiceTest {
     assertThatThrownBy(
             () ->
                 service.updateStep(
-                    5L, 99L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null))
+                    5L,
+                    99L,
+                    StepTypeDto.APPLICANT_MANAGER,
+                    ApprovalTypeDto.APPROVE,
+                    null,
+                    null,
+                    null))
         .isInstanceOf(RouteTemplateStepNotFoundException.class);
   }
 
@@ -361,7 +372,7 @@ class RouteTemplateApplicationServiceTest {
 
       var result = service.loadIndexData(5L);
 
-      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.applicationType().id()).isEqualTo(5L);
       assertThat(result.routeTemplate()).isNotNull();
       assertThat(result.steps()).hasSize(2);
       assertThat(result.conditionFields()).hasSize(1);
@@ -385,7 +396,7 @@ class RouteTemplateApplicationServiceTest {
 
       var result = service.loadIndexData(5L);
 
-      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.applicationType().id()).isEqualTo(5L);
       assertThat(result.routeTemplate()).isNull();
       assertThat(result.steps()).isEmpty();
       assertThat(result.conditionFields()).isEmpty();

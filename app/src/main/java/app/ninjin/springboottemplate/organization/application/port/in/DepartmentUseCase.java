@@ -1,5 +1,7 @@
 package app.ninjin.springboottemplate.organization.application.port.in;
 
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentTreeNode;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;

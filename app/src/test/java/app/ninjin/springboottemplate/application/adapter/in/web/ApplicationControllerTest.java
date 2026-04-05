@@ -15,14 +15,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationDetail;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationPage;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.EditFormData;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.NewFormData;
-import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
-import app.ninjin.springboottemplate.application.domain.Application;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +56,7 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("申請一覧ページが表示されること")
   void list_returns_view_with_page_data() throws Exception {
-    var page = new ApplicationPage(List.of(), 0L, 1, 0);
+    var page = new ApplicationPageDto(List.of(), 0L, 1, 0);
     given(
             applicationQueryUseCase.listByApplicant(
                 eq(TEST_USER_ID), any(), any(), any(), any(), eq(1)))
@@ -74,8 +74,8 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("新規申請フォームが表示されること")
   void newForm_returns_view_with_form_data() throws Exception {
-    var types = List.of(new ApplicationTypeReference(1L, "経費精算", null, true));
-    var data = new NewFormData(types, List.of(), 1L);
+    var types = List.of(new ApplicationTypeReferenceDto(1L, "経費精算", null, true));
+    var data = new NewFormDataDto(types, List.of(), 1L);
     given(applicationQueryUseCase.getNewFormData(1L)).willReturn(data);
 
     mockMvc
@@ -89,7 +89,8 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("申請を作成して編集画面にリダイレクトされること")
   void create_redirects_on_success() throws Exception {
-    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
+    var app =
+        new ApplicationDto(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatusDto.DRAFT, NOW, NOW);
     given(applicationCommandUseCase.create(eq(1L), eq(TEST_USER_ID), eq("テスト申請"), any()))
         .willReturn(app);
 
@@ -107,8 +108,9 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("編集フォームが表示されること")
   void editForm_returns_view_with_edit_data() throws Exception {
-    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
-    var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
+    var app =
+        new ApplicationDto(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatusDto.DRAFT, NOW, NOW);
+    var editData = new EditFormDataDto(app, "経費精算", List.of(), Map.of());
     given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
 
     mockMvc
@@ -122,9 +124,10 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("申請詳細ページが表示されること")
   void detail_returns_view_with_detail_data() throws Exception {
-    var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
+    var app =
+        new ApplicationDto(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatusDto.DRAFT, NOW, NOW);
     var detail =
-        new ApplicationDetail(
+        new ApplicationDetailDto(
             app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of(), List.of());
     given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
 
@@ -178,8 +181,9 @@ class ApplicationControllerTest {
   @DisplayName("DRAFT/SENT_BACK以外の申請を編集しようとすると詳細にリダイレクトされること")
   void editForm_redirects_when_not_editable_status() throws Exception {
     var app =
-        new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
-    var editData = new EditFormData(app, "経費精算", List.of(), Map.of());
+        new ApplicationDto(
+            10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatusDto.IN_PROGRESS, NOW, NOW);
+    var editData = new EditFormDataDto(app, "経費精算", List.of(), Map.of());
     given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID)).willReturn(editData);
 
     mockMvc

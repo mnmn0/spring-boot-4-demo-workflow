@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.domain.Application;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
 import java.util.Map;
 
 /**
@@ -19,7 +19,7 @@ public interface ApplicationCommandUseCase {
    * @param formValues フォーム入力値（フォームフィールド定義 ID → 値）
    * @return 作成された申請
    */
-  Application create(
+  ApplicationDto create(
       Long applicationTypeId, Long applicantId, String title, Map<Long, String> formValues);
 
   /**

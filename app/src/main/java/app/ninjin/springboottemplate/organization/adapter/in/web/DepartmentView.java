@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.organization.adapter.in.web;
 
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentTreeNode;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -1,6 +1,13 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.PositionOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.UserOptionDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
@@ -8,7 +15,6 @@ import app.ninjin.springboottemplate.master.application.port.out.RouteTemplateRe
 import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplate;
@@ -51,7 +57,7 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public RouteTemplateIndexData loadIndexData(Long applicationTypeId) {
+  public RouteTemplateIndexDataDto loadIndexData(Long applicationTypeId) {
     ApplicationType applicationType =
         applicationTypeRepository
             .findById(applicationTypeId)
@@ -89,33 +95,40 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
       }
     }
 
-    return new RouteTemplateIndexData(
-        applicationType,
-        routeTemplate,
-        steps,
-        conditionFields,
+    return new RouteTemplateIndexDataDto(
+        MasterDtoMapper.toDto(applicationType),
+        routeTemplate != null ? MasterDtoMapper.toDto(routeTemplate) : null,
+        MasterDtoMapper.toRouteTemplateStepDtoList(steps),
+        MasterDtoMapper.toFormFieldDefinitionDtoList(conditionFields),
         conditionJsonMap,
         userNameMap,
         positionNameMap,
-        userReferenceRepository.findAllEnabled(),
-        positionReferenceRepository.findAll());
+        userReferenceRepository.findAllEnabled().stream()
+            .map(u -> new UserOptionDto(u.id(), u.name()))
+            .toList(),
+        positionReferenceRepository.findAll().stream()
+            .map(p -> new PositionOptionDto(p.id(), p.name()))
+            .toList());
   }
 
   @Override
   @Transactional(readOnly = true)
-  public Optional<RouteTemplate> findByApplicationTypeId(Long applicationTypeId) {
-    return routeTemplateRepository.findByApplicationTypeId(applicationTypeId);
+  public Optional<RouteTemplateDto> findByApplicationTypeId(Long applicationTypeId) {
+    return routeTemplateRepository
+        .findByApplicationTypeId(applicationTypeId)
+        .map(MasterDtoMapper::toDto);
   }
 
   @Override
   @Transactional(readOnly = true)
-  public List<RouteTemplateStep> findStepsByRouteTemplateId(Long routeTemplateId) {
-    return routeTemplateRepository.findStepsByRouteTemplateId(routeTemplateId);
+  public List<RouteTemplateStepDto> findStepsByRouteTemplateId(Long routeTemplateId) {
+    return MasterDtoMapper.toRouteTemplateStepDtoList(
+        routeTemplateRepository.findStepsByRouteTemplateId(routeTemplateId));
   }
 
   @Override
-  public RouteTemplate create(Long applicationTypeId) {
-    var applicationType =
+  public RouteTemplateDto create(Long applicationTypeId) {
+    ApplicationType applicationType =
         applicationTypeRepository
             .findById(applicationTypeId)
             .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
@@ -126,19 +139,21 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
 
     try {
       routeTemplateRepository.insert(applicationType.id());
-      return routeTemplateRepository
-          .findByApplicationTypeId(applicationType.id())
-          .orElseThrow(() -> new RouteTemplateNotFoundException(applicationType.id()));
+      RouteTemplate created =
+          routeTemplateRepository
+              .findByApplicationTypeId(applicationType.id())
+              .orElseThrow(() -> new RouteTemplateNotFoundException(applicationType.id()));
+      return MasterDtoMapper.toDto(created);
     } catch (DuplicateKeyException e) {
       throw new RouteTemplateAlreadyExistsException(applicationType.id());
     }
   }
 
   @Override
-  public RouteTemplateStep addStep(
+  public RouteTemplateStepDto addStep(
       Long applicationTypeId,
-      StepType stepType,
-      ApprovalType approvalType,
+      StepTypeDto stepType,
+      ApprovalTypeDto approvalType,
       @Nullable Long assigneeUserId,
       @Nullable Long assigneePositionId,
       @Nullable String conditionJson) {
@@ -152,29 +167,32 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
       throw new RouteTemplateStepLimitExceededException();
     }
 
-    validateAssignee(stepType, assigneeUserId, assigneePositionId);
+    StepType domainStepType = MasterDtoMapper.toDomain(stepType);
+    validateAssignee(domainStepType, assigneeUserId, assigneePositionId);
     String normalizedCondition = normalizeConditionJson(conditionJson);
     validateCondition(applicationTypeId, normalizedCondition);
 
     Long stepId =
         routeTemplateRepository.insertStep(
             template.id(),
-            stepType,
-            approvalType,
+            domainStepType,
+            MasterDtoMapper.toDomain(approvalType),
             assigneeUserId,
             assigneePositionId,
             normalizedCondition);
-    return routeTemplateRepository
-        .findStepById(stepId)
-        .orElseThrow(() -> new RouteTemplateStepNotFoundException(stepId));
+    RouteTemplateStep created =
+        routeTemplateRepository
+            .findStepById(stepId)
+            .orElseThrow(() -> new RouteTemplateStepNotFoundException(stepId));
+    return MasterDtoMapper.toDto(created);
   }
 
   @Override
-  public RouteTemplateStep updateStep(
+  public RouteTemplateStepDto updateStep(
       Long applicationTypeId,
       Long stepId,
-      StepType stepType,
-      ApprovalType approvalType,
+      StepTypeDto stepType,
+      ApprovalTypeDto approvalType,
       @Nullable Long assigneeUserId,
       @Nullable Long assigneePositionId,
       @Nullable String conditionJson) {
@@ -191,24 +209,27 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
       throw new RouteTemplateStepNotFoundException(stepId);
     }
 
-    validateAssignee(stepType, assigneeUserId, assigneePositionId);
+    StepType domainStepType = MasterDtoMapper.toDomain(stepType);
+    validateAssignee(domainStepType, assigneeUserId, assigneePositionId);
     String normalizedCondition = normalizeConditionJson(conditionJson);
     validateCondition(applicationTypeId, normalizedCondition);
 
     int affected =
         routeTemplateRepository.updateStep(
             stepId,
-            stepType,
-            approvalType,
+            domainStepType,
+            MasterDtoMapper.toDomain(approvalType),
             assigneeUserId,
             assigneePositionId,
             normalizedCondition);
     if (affected == 0) {
       throw new RouteTemplateStepNotFoundException(stepId);
     }
-    return routeTemplateRepository
-        .findStepById(stepId)
-        .orElseThrow(() -> new RouteTemplateStepNotFoundException(stepId));
+    RouteTemplateStep updated =
+        routeTemplateRepository
+            .findStepById(stepId)
+            .orElseThrow(() -> new RouteTemplateStepNotFoundException(stepId));
+    return MasterDtoMapper.toDto(updated);
   }
 
   @Override

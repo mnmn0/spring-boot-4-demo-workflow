@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.notification.adapter.in.events;
 
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -32,7 +32,7 @@ class ApprovalRequestedListener {
     for (Long recipientUserId : event.recipientUserIds()) {
       notificationCommandUseCase.create(
           recipientUserId,
-          NotificationType.APPROVAL_REQUEST,
+          NotificationTypeDto.APPROVAL_REQUEST,
           event.applicationId(),
           title,
           message);

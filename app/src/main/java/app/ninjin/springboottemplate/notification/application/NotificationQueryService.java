@@ -1,6 +1,9 @@
 package app.ninjin.springboottemplate.notification.application;
 
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationPage;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationSummary;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationRepository;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationUserReferenceRepository;
 import app.ninjin.springboottemplate.notification.domain.Notification;
@@ -37,7 +40,7 @@ public class NotificationQueryService implements NotificationQueryUseCase {
                 n ->
                     new NotificationSummary(
                         n.id(),
-                        n.type(),
+                        NotificationTypeDto.valueOf(n.type().name()),
                         n.applicationId(),
                         n.title(),
                         n.message(),

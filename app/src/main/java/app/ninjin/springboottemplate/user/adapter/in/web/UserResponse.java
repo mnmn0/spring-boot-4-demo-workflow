@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.user.adapter.in.web;
 
-import app.ninjin.springboottemplate.user.domain.User;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserDto;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
@@ -29,12 +29,12 @@ record UserResponse(
     OffsetDateTime updatedAt) {
 
   /**
-   * User ドメインレコードからレスポンスDTOを生成する。
+   * ユーザー DTO からレスポンスDTOを生成する。
    *
-   * @param user 変換元のユーザードメインレコード
+   * @param user 変換元のユーザー DTO
    * @return レスポンスDTO
    */
-  static UserResponse from(User user) {
+  static UserResponse from(UserDto user) {
     return new UserResponse(
         user.id(),
         user.name(),

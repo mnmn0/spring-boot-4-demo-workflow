@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.user.adapter.out.persistence;
 
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import app.ninjin.springboottemplate.user.domain.User;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;

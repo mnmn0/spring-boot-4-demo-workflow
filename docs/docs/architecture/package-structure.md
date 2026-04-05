@@ -84,8 +84,16 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   │   │   ├── ApplicationCommandUseCase.java
 │   │   │   │   ├── ApplicationQueryUseCase.java
 │   │   │   │   ├── ApprovalUseCase.java
+│   │   │   │   ├── DashboardQueryUseCase.java
 │   │   │   │   ├── ProxyApprovalUseCase.java
-│   │   │   │   └── FormValueDisplay.java
+│   │   │   │   └── dto/                     # @NamedInterface("api")
+│   │   │   │       ├── ApplicationDto.java
+│   │   │   │       ├── ApplicationDetailDto.java
+│   │   │   │       ├── ApplicationStatusDto.java  # Enum（domain Enum の DTO コピー）
+│   │   │   │       ├── ApprovalRouteDto.java
+│   │   │   │       ├── ApprovalStepDto.java
+│   │   │   │       ├── ProxyApprovalDto.java
+│   │   │   │       └── ... (公開 DTO 群)
 │   │   │   └── out/
 │   │   │       ├── ApplicationRepository.java
 │   │   │       ├── ApprovalRouteRepository.java
@@ -124,7 +132,9 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   └── port/
 │   │       ├── in/                          # @NamedInterface("api")
 │   │       │   ├── UserUseCase.java
-│   │       │   └── UserListItem.java
+│   │       │   └── dto/                     # @NamedInterface("api")
+│   │       │       ├── UserDto.java
+│   │       │       └── UserListItem.java
 │   │       └── out/
 │   │           └── UserRepository.java
 │   └── adapter/
@@ -146,13 +156,15 @@ app/src/main/java/app/ninjin/springboottemplate/
 ```
 ├── auth/
 │   ├── package-info.java
+│   ├── api/                               # @NamedInterface("api") — 他モジュールの公開面
+│   │   ├── package-info.java
+│   │   └── AuthenticatedUserHolder.java
 │   ├── SecurityConfig.java
 │   ├── AuthConfig.java
 │   ├── ActiveUserCheckFilter.java
 │   ├── AuthUser.java
 │   ├── AuthUserDetails.java
 │   ├── AuthUserMapper.java
-│   ├── AuthenticatedUserHolder.java
 │   ├── LoginController.java
 │   ├── MagicLinkService.java
 │   ├── MagicLinkToken.java
@@ -265,15 +277,17 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 
 ### 公開面の定義
 
+各モジュールは UseCase インターフェースを `application/port/in/`、公開 DTO を `application/port/in/dto/` に配置する（両方に `@NamedInterface("api")` を付与して「api」名義に含める）。他モジュールは `port/in` と `port/in/dto` のみ参照でき、`port/out` や `domain` の型は境界を越えない。
+
 | モジュール | Named Interface | パッケージ | 公開する型 |
 |---|---|---|---|
-| `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
-| `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
-| `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
-| `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
+| `auth` | `api` | `auth/api/` | `AuthenticatedUserHolder` |
+| `organization` | `api` | `application/port/in/` + `application/port/in/dto/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
+| `user` | `api` | `application/port/in/` + `application/port/in/dto/` | `UserUseCase`, `UserDto`, `UserListItem` |
+| `master` | `api` | `application/port/in/` + `application/port/in/dto/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase`, `*Dto` 群（`ApplicationTypeDto`, `FormFieldDefinitionDto`, `RouteTemplateDto`, `RouteTemplateStepDto` 等 + enum DTO） |
+| `application` | `api` | `application/port/in/` + `application/port/in/dto/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `DashboardQueryUseCase`, `ProxyApprovalUseCase` + `*Dto` 群 |
 | `application` | `events` | `application/event/` | ワークフローイベント（`ApprovalRequestedEvent` 等） |
-| `notification` | `api` | `application/port/in/` | `NotificationCommandUseCase`, `NotificationQueryUseCase` |
-| `auth` | （デフォルト） | ルートパッケージ | `AuthenticatedUserHolder` 等（フラット構造） |
+| `notification` | `api` | `application/port/in/` + `application/port/in/dto/` | `NotificationCommandUseCase`, `NotificationQueryUseCase`, `NotificationSummary`, `NotificationPage`, `NotificationTypeDto` |
 
 新しいモジュール間参照を追加する際は、参照先パッケージに `@NamedInterface` を付けてから依存を宣言する。
 
@@ -287,14 +301,14 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `auth` | `allowedDependencies = {}` | 他モジュールへの Java 依存を一切持たない（横断的関心事） |
 | `master` | `allowedDependencies = {}` | Java 型の依存は持たず、`user` / `organization` のテーブルを Reference Repository で SQL 直接参照 |
 | `user` | `allowedDependencies = {"organization :: api"}` | `organization` の公開 API のみ参照 |
-| `application` | `allowedDependencies = {"auth"}` | `auth` のみ Java 依存。`user` / `master` / `organization` のデータは Reference Repository で参照 |
-| `notification` | `allowedDependencies = {"auth", "application :: events"}` | `auth` とワークフローイベントのみ参照 |
+| `application` | `allowedDependencies = {"auth :: api"}` | `auth` の公開 API のみ Java 依存。`user` / `master` / `organization` のデータは Reference Repository で参照 |
+| `notification` | `allowedDependencies = {"auth :: api", "application :: events"}` | `auth` の公開 API とワークフローイベントのみ参照 |
 
 `allowedDependencies` を宣言しない場合 Modulith は全依存を許可する（センチネル値）。基盤・横断モジュールでは `{}` を明示して「依存ゼロ」を意図として固定する。
 
 ### UseCase の戻り値と DTO
 
-UseCase インターフェースの戻り値にはドメインオブジェクトを使わず、`port/in/` に定義した DTO レコードを使用する。これにより、ドメインモデルの変更がモジュール境界を超えて伝播しない。
+UseCase インターフェースの戻り値・引数にはドメインオブジェクト（`domain.*`）や被駆動ポートの型（`port.out.*`）を使わず、`port/in/dto/` に定義した DTO レコードを使用する。これにより、ドメインモデルやインフラ都合のスキーマがモジュール境界を越えて伝播しない。
 
 ```java
 // NG: ドメイン型を外部に漏洩
@@ -303,6 +317,10 @@ List<Department> findAll();
 // OK: DTO で公開
 List<DepartmentDto> findAll();
 ```
+
+**enum の扱い**：ドメイン層の enum（例：`ApplicationStatus`, `ApprovalActionType`, `NotificationType`）は `port/in/dto/` に同名・同値の DTO enum（`ApplicationStatusDto` 等）を作成し、Service 層で `Enum.valueOf(name())` により 1:1 変換する。Thymeleaf SpEL が `T(...).DRAFT` 等で文字列比較できるよう、定数名は維持する。
+
+**検証**：ArchUnit ルール `port_in_should_not_depend_on_domain_types` と `port_in_should_not_depend_on_port_out_types` が、`port/in/` 配下から `..domain..` または `..application.port.out..` への依存を検出する。さらにモジュールごとに `*_internals_should_not_be_accessed_from_other_modules` ルールが、`domain` / `adapter` / `application`（`port.in`・`event` 以外）への他モジュールからの直接参照を禁止する。
 
 ### Reference Repository パターン
 
@@ -343,12 +361,12 @@ master/application/port/out/UserReferenceRepository             → users テー
        └──────────────┘
 ```
 
-- **auth**: 他モジュールに依存しない。`AuthenticatedUserHolder` を各モジュールの Controller が参照
+- **auth**: 他モジュールに依存しない。`auth.api.AuthenticatedUserHolder` を各モジュールの Controller が参照
 - **organization**: 他モジュールに依存しない。`@NamedInterface("api")` で UseCase を公開
 - **user**: `organization :: api` に依存
 - **master**: Reference Repository パターンで `user`・`organization` のテーブルを参照
-- **application**: `auth` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照。`@NamedInterface("events")` でワークフローイベントを公開
-- **notification**: `auth` と `application :: events` に依存。ワークフローイベントを受信して通知を生成。ユーザー情報は Reference Repository パターンで参照
+- **application**: `auth :: api` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照。`@NamedInterface("events")` でワークフローイベントを公開
+- **notification**: `auth :: api` と `application :: events` に依存。ワークフローイベントを受信して通知を生成。ユーザー情報は Reference Repository パターンで参照
 
 ---
 
@@ -420,7 +438,7 @@ notification/
 
 ### 依存関係
 
-- `allowedDependencies = {"auth", "application :: events"}`
+- `allowedDependencies = {"auth :: api", "application :: events"}`
 - `application` モジュールのイベントのみ参照（`application :: api` や内部型には依存しない）
 - ユーザー情報は Reference Repository パターンで `users` テーブルを直接参照
 

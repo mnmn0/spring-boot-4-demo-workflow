@@ -13,9 +13,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.organization.adapter.in.web.DepartmentController;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentDto;
-import app.ninjin.springboottemplate.organization.application.port.in.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.application.port.in.DepartmentUseCase;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentDto;
+import app.ninjin.springboottemplate.organization.application.port.in.dto.DepartmentTreeNode;
 import app.ninjin.springboottemplate.organization.domain.HasChildDepartmentsException;
 import java.util.List;
 import java.util.Optional;

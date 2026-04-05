@@ -3,7 +3,7 @@ package app.ninjin.springboottemplate.notification.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase.NotificationPage;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationPage;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationRepository;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationUserReferenceRepository;
 import app.ninjin.springboottemplate.notification.domain.Notification;

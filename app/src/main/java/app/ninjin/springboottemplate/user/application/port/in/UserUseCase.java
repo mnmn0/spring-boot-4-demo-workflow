@@ -1,6 +1,7 @@
 package app.ninjin.springboottemplate.user.application.port.in;
 
-import app.ninjin.springboottemplate.user.domain.User;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserDto;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -12,10 +13,10 @@ public interface UserUseCase {
   List<UserListItem> findAll();
 
   /** IDでユーザーを取得する。 */
-  Optional<User> findById(Long id);
+  Optional<UserDto> findById(Long id);
 
   /** 新規ユーザーを作成する。 */
-  User create(
+  UserDto create(
       String name,
       String email,
       @Nullable Long departmentId,
@@ -23,7 +24,7 @@ public interface UserUseCase {
       String role);
 
   /** ユーザー情報を更新する。 */
-  User update(
+  UserDto update(
       Long id,
       String name,
       String email,

@@ -8,6 +8,8 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
 import app.ninjin.springboottemplate.master.application.FormFieldDefinitionApplicationService;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
@@ -54,7 +56,11 @@ class FormFieldDefinitionApplicationServiceTest {
     var fields = List.of(field(1L, 5L, "amount", FieldType.NUMBER));
     given(formFieldDefinitionRepository.findByApplicationTypeId(5L)).willReturn(fields);
 
-    assertThat(service.findByApplicationTypeId(5L)).isEqualTo(fields);
+    var result = service.findByApplicationTypeId(5L);
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst().fieldName()).isEqualTo("amount");
+    assertThat(result.getFirst().fieldType()).isEqualTo(FieldTypeDto.NUMBER);
   }
 
   @Test
@@ -63,7 +69,10 @@ class FormFieldDefinitionApplicationServiceTest {
     var f = field(1L, 5L, "amount", FieldType.NUMBER);
     given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(f));
 
-    assertThat(service.findById(1L)).isEqualTo(f);
+    var result = service.findById(1L);
+
+    assertThat(result.fieldName()).isEqualTo("amount");
+    assertThat(result.fieldType()).isEqualTo(FieldTypeDto.NUMBER);
   }
 
   @Test
@@ -89,7 +98,7 @@ class FormFieldDefinitionApplicationServiceTest {
     var expected = field(1L, 5L, "amount", FieldType.NUMBER);
     given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(expected));
 
-    var result = service.create(5L, "amount", "金額", FieldType.NUMBER, true, List.of(), false);
+    var result = service.create(5L, "amount", "金額", FieldTypeDto.NUMBER, true, List.of(), false);
 
     assertThat(result.fieldName()).isEqualTo("amount");
   }
@@ -100,7 +109,7 @@ class FormFieldDefinitionApplicationServiceTest {
     given(applicationTypeRepository.findById(99L)).willReturn(Optional.empty());
 
     assertThatThrownBy(
-            () -> service.create(99L, "amount", "金額", FieldType.NUMBER, true, List.of(), false))
+            () -> service.create(99L, "amount", "金額", FieldTypeDto.NUMBER, true, List.of(), false))
         .isInstanceOf(ApplicationTypeNotFoundException.class);
   }
 
@@ -113,7 +122,7 @@ class FormFieldDefinitionApplicationServiceTest {
         .willReturn(true);
 
     assertThatThrownBy(
-            () -> service.create(5L, "amount", "金額", FieldType.NUMBER, true, List.of(), false))
+            () -> service.create(5L, "amount", "金額", FieldTypeDto.NUMBER, true, List.of(), false))
         .isInstanceOf(FormFieldNameAlreadyExistsException.class);
   }
 
@@ -154,7 +163,7 @@ class FormFieldDefinitionApplicationServiceTest {
         .willReturn(Optional.of(existing))
         .willReturn(Optional.of(updated));
 
-    var result = service.update(1L, "new_name", "新ラベル", FieldType.TEXT, false, List.of(), false);
+    var result = service.update(1L, "new_name", "新ラベル", FieldTypeDto.TEXT, false, List.of(), false);
 
     assertThat(result.fieldName()).isEqualTo("new_name");
   }
@@ -171,7 +180,8 @@ class FormFieldDefinitionApplicationServiceTest {
 
     assertThatThrownBy(
             () ->
-                service.update(1L, "existing_name", "ラベル", FieldType.TEXT, false, List.of(), false))
+                service.update(
+                    1L, "existing_name", "ラベル", FieldTypeDto.TEXT, false, List.of(), false))
         .isInstanceOf(FormFieldNameAlreadyExistsException.class);
   }
 
@@ -181,7 +191,7 @@ class FormFieldDefinitionApplicationServiceTest {
     given(formFieldDefinitionRepository.findById(99L)).willReturn(Optional.empty());
 
     assertThatThrownBy(
-            () -> service.update(99L, "name", "ラベル", FieldType.TEXT, false, List.of(), false))
+            () -> service.update(99L, "name", "ラベル", FieldTypeDto.TEXT, false, List.of(), false))
         .isInstanceOf(FormFieldDefinitionNotFoundException.class);
   }
 
@@ -217,7 +227,7 @@ class FormFieldDefinitionApplicationServiceTest {
   @Test
   @DisplayName("SELECTタイプでオプションを含むフィールドを作成できること")
   void create_with_options() {
-    var options = List.of(new FieldOption("opt1", "選択肢1"), new FieldOption("opt2", "選択肢2"));
+    var options = List.of(new FieldOptionDto("opt1", "選択肢1"), new FieldOptionDto("opt2", "選択肢2"));
     given(applicationTypeRepository.findById(5L))
         .willReturn(Optional.of(new ApplicationType(5L, "経費精算", null, true, NOW, NOW)));
     given(formFieldDefinitionRepository.existsByApplicationTypeIdAndFieldName(5L, "category"))
@@ -241,14 +251,14 @@ class FormFieldDefinitionApplicationServiceTest {
             "カテゴリ",
             FieldType.SELECT,
             false,
-            options,
+            List.of(new FieldOption("opt1", "選択肢1"), new FieldOption("opt2", "選択肢2")),
             false,
             false,
             NOW,
             NOW);
     given(formFieldDefinitionRepository.findById(1L)).willReturn(Optional.of(expected));
 
-    var result = service.create(5L, "category", "カテゴリ", FieldType.SELECT, false, options, false);
+    var result = service.create(5L, "category", "カテゴリ", FieldTypeDto.SELECT, false, options, false);
 
     assertThat(result.options()).hasSize(2);
     assertThat(result.options().getFirst().value()).isEqualTo("opt1");
@@ -287,7 +297,8 @@ class FormFieldDefinitionApplicationServiceTest {
 
       var result = service.loadIndexData(5L);
 
-      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.applicationType().id()).isEqualTo(5L);
+      assertThat(result.applicationType().name()).isEqualTo("経費精算");
       assertThat(result.formFields()).hasSize(2);
       assertThat(result.optionsJsonMap()).containsKey(1L);
       assertThat(result.optionsJsonMap()).doesNotContainKey(2L);
@@ -302,7 +313,7 @@ class FormFieldDefinitionApplicationServiceTest {
 
       var result = service.loadIndexData(5L);
 
-      assertThat(result.applicationType()).isEqualTo(appType);
+      assertThat(result.applicationType().id()).isEqualTo(5L);
       assertThat(result.formFields()).isEmpty();
       assertThat(result.optionsJsonMap()).isEmpty();
     }

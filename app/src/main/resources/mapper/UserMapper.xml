@@ -3,7 +3,7 @@
     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="app.ninjin.springboottemplate.user.adapter.out.persistence.UserMapper">
 
-  <select id="findAllWithOrganization" resultType="app.ninjin.springboottemplate.user.application.port.in.UserListItem">
+  <select id="findAllWithOrganization" resultType="app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem">
     SELECT u.id, u.name, u.email,
            u.department_id,
            d.name AS department_name,
