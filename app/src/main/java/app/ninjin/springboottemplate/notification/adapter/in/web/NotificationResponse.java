@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.notification.adapter.in.web;
 
 import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationSummary;
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  */
 record NotificationResponse(
     Long id,
-    NotificationType type,
+    NotificationTypeDto type,
     @Nullable Long applicationId,
     String title,
     String message,

@@ -1,6 +1,5 @@
 package app.ninjin.springboottemplate.notification.application.port.in.dto;
 
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
@@ -17,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record NotificationSummary(
     Long id,
-    NotificationType type,
+    NotificationTypeDto type,
     @Nullable Long applicationId,
     String title,
     String message,

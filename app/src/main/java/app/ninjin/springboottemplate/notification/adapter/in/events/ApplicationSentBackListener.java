@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.notification.adapter.in.events;
 
 import app.ninjin.springboottemplate.application.application.event.ApplicationSentBackEvent;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -30,6 +30,10 @@ class ApplicationSentBackListener {
             java.util.Locale.JAPANESE);
 
     notificationCommandUseCase.create(
-        event.recipientUserId(), NotificationType.SENT_BACK, event.applicationId(), title, message);
+        event.recipientUserId(),
+        NotificationTypeDto.SENT_BACK,
+        event.applicationId(),
+        title,
+        message);
   }
 }

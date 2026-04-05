@@ -1,6 +1,7 @@
 package app.ninjin.springboottemplate.notification.application;
 
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationRepository;
 import app.ninjin.springboottemplate.notification.domain.Notification;
 import app.ninjin.springboottemplate.notification.domain.NotificationNotFoundException;
@@ -21,11 +22,12 @@ public class NotificationCommandService implements NotificationCommandUseCase {
   @Override
   public void create(
       Long recipientUserId,
-      NotificationType type,
+      NotificationTypeDto type,
       @Nullable Long applicationId,
       String title,
       String message) {
-    notificationRepository.insert(recipientUserId, type, applicationId, title, message);
+    notificationRepository.insert(
+        recipientUserId, NotificationType.valueOf(type.name()), applicationId, title, message);
   }
 
   @Override

@@ -1,7 +1,5 @@
 package app.ninjin.springboottemplate.master.application.port.in.dto;
 
-import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;
-import app.ninjin.springboottemplate.master.application.port.out.UserReferenceRepository;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -27,8 +25,8 @@ public record RouteTemplateIndexDataDto(
     Map<Long, String> conditionJsonMap,
     Map<Long, String> userNameMap,
     Map<Long, String> positionNameMap,
-    List<UserReferenceRepository.UserReference> users,
-    List<PositionReferenceRepository.PositionReference> positions) {
+    List<UserOptionDto> users,
+    List<PositionOptionDto> positions) {
 
   public RouteTemplateIndexDataDto {
     steps = List.copyOf(steps);

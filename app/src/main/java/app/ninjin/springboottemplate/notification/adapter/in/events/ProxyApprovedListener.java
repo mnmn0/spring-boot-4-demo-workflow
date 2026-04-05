@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.notification.adapter.in.events;
 
 import app.ninjin.springboottemplate.application.application.event.ProxyApprovedEvent;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.modulith.events.ApplicationModuleListener;
@@ -31,7 +31,7 @@ class ProxyApprovedListener {
 
     notificationCommandUseCase.create(
         event.recipientUserId(),
-        NotificationType.PROXY_APPROVED,
+        NotificationTypeDto.PROXY_APPROVED,
         event.applicationId(),
         title,
         message);

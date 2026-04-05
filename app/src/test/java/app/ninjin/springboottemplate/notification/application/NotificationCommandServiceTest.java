@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import app.ninjin.springboottemplate.notification.application.port.out.NotificationRepository;
 import app.ninjin.springboottemplate.notification.domain.Notification;
 import app.ninjin.springboottemplate.notification.domain.NotificationNotFoundException;
@@ -36,7 +37,7 @@ class NotificationCommandServiceTest {
   @Test
   @DisplayName("通知を作成してリポジトリに保存すること")
   void create_inserts_notification() {
-    notificationCommandService.create(1L, NotificationType.APPROVED, 10L, "タイトル", "メッセージ");
+    notificationCommandService.create(1L, NotificationTypeDto.APPROVED, 10L, "タイトル", "メッセージ");
 
     then(notificationRepository)
         .should()

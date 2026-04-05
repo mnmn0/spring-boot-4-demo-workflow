@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.notification.application.port.in;
 
-import app.ninjin.springboottemplate.notification.domain.NotificationType;
+import app.ninjin.springboottemplate.notification.application.port.in.dto.NotificationTypeDto;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,7 +21,7 @@ public interface NotificationCommandUseCase {
    */
   void create(
       Long recipientUserId,
-      NotificationType type,
+      NotificationTypeDto type,
       @Nullable Long applicationId,
       String title,
       String message);
