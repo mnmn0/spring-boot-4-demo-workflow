@@ -26,15 +26,22 @@ sidebar_position: 1
 
 | ファイル | 内容 | Phase |
 |---|---|---|
-| `V1__create_organization_tables.sql` | departments, positions | Phase 1: 基盤 |
-| `V2__create_users.sql` | users | Phase 1: 基盤 |
-| `V3__create_application_types.sql` | application_types | Phase 2: ワークフロー定義 |
-| `V4__create_form_field_definitions.sql` | form_field_definitions | Phase 2: ワークフロー定義 |
-| `V5__create_route_templates.sql` | route_templates, route_template_steps | Phase 2: ワークフロー定義 |
-| `V6__create_applications.sql` | applications, application_form_values, approval_routes, approval_steps | Phase 3: ワークフロー実行 |
-| `V7__create_approval_actions.sql` | approval_actions | Phase 3: ワークフロー実行 |
-| `V8__create_proxy_approvals.sql` | proxy_approvals | Phase 3: ワークフロー実行 |
-| `V9__create_notifications.sql` | notifications | Phase 4: UX |
+| `V1__init.sql` | departments, positions, users（初期スキーマ） | Phase 1: 基盤 |
+| `V2__add_password_hash_to_users.sql` | users.password_hash 追加 | Phase 1: 基盤 |
+| `V3__create_departments_and_positions.sql` | departments / positions の拡張 | Phase 1: 基盤 |
+| `V4__extend_users_for_management.sql` | users のユーザー管理向け拡張 | Phase 1: 基盤 |
+| `V5__add_users_position_index_and_role_check.sql` | インデックス・ロール制約 | Phase 1: 基盤 |
+| `V6__create_application_types.sql` | application_types | Phase 2: ワークフロー定義 |
+| `V7__add_unique_constraint_to_application_type_name.sql` | application_types.name UNIQUE | Phase 2: ワークフロー定義 |
+| `V8__create_form_field_definitions.sql` | form_field_definitions | Phase 2: ワークフロー定義 |
+| `V9__create_route_templates.sql` | route_templates, route_template_steps | Phase 2: ワークフロー定義 |
+| `V10__create_applications.sql` | applications, application_form_values, approval_routes, approval_steps | Phase 3: ワークフロー実行 |
+| `V11__create_approval_actions.sql` | approval_actions | Phase 3: ワークフロー実行 |
+| `V12__create_proxy_approvals.sql` | proxy_approvals | Phase 3: ワークフロー実行 |
+| `V13__create_magic_link_tokens.sql` | magic_link_tokens（パスワードレス認証） | Phase 4: 認証強化 |
+| `V14__make_password_hash_nullable.sql` | users.password_hash を NULL 許容に変更 | Phase 4: 認証強化 |
+| `V15__create_event_publication.sql` | event_publication（Spring Modulith JDBC） | Phase 5: イベント基盤 |
+| `V16__create_notifications.sql` | notifications | Phase 5: UX |
 
 ## モジュールとテーブルの対応
 
@@ -76,7 +83,7 @@ erDiagram
         bigint id PK
         varchar name
         varchar email "UNIQUE"
-        varchar password "BCrypt ハッシュ"
+        varchar password_hash "NULL 許容 - マジックリンク認証に移行済み"
         bigint department_id FK
         bigint position_id FK
         varchar role "ADMIN / USER"
@@ -204,17 +211,30 @@ erDiagram
         timestamptz updated_at
     }
 
-    %% ===== Phase 4: UX =====
+    %% ===== Phase 4: 認証強化（パスワードレス） =====
+    users ||--o{ magic_link_tokens : "ログイントークン"
+
+    magic_link_tokens {
+        bigint id PK
+        varchar email
+        varchar token_hash "UNIQUE - SHA-256"
+        timestamptz expires_at
+        timestamptz used_at "NULL = 未使用"
+        timestamptz created_at
+    }
+
+    %% ===== Phase 5: UX =====
     users ||--o{ notifications : "通知先"
+    applications ||--o{ notifications : "関連申請"
 
     notifications {
         bigint id PK
-        bigint user_id FK
+        bigint recipient_user_id FK
+        varchar type "APPROVAL_REQUEST 等"
+        bigint application_id FK "関連する申請（NULL 可）"
         varchar title
         text message
-        varchar notification_type "APPROVAL_REQUEST 等"
-        bigint reference_id "関連する申請ID"
-        boolean is_read "DEFAULT FALSE"
+        boolean read "DEFAULT FALSE"
         timestamptz created_at
     }
 ```
@@ -251,8 +271,9 @@ stateDiagram-v2
 
 | 項目 | 決定 | 理由 |
 |---|---|---|
-| 通知の `is_read` | `read` ではなく `is_read` | PostgreSQL の予約語との混同を回避 |
+| 通知の既読カラム | カラム名は `read`（`is_read` ではない） | V16 で採用。ドメイン語彙としても簡潔 |
+| 認証方式 | マジックリンク（パスワードレス） | V14 で `password_hash` を NULL 許容化、V13 で `magic_link_tokens` を追加 |
 | `approval_actions.action_type` | APPROVE / REJECT / SEND_BACK / CIRCULATE | 回覧確認（#13）を操作履歴として統一的に記録 |
 | `approval_actions.proxy_for_user_id` | 代理承認時に元ユーザーを記録 | 操作履歴で「誰の代理か」を追跡可能にする（#12） |
 | タイムスタンプ型 | `TIMESTAMP WITH TIME ZONE` | タイムゾーン対応。Java 側は `OffsetDateTime` にマッピング |
-| 主キー生成 | `BIGSERIAL` | MyBatis + PostgreSQL で最もシンプルな自動採番方式 |
+| 主キー生成 | `BIGSERIAL` / `GENERATED ALWAYS AS IDENTITY` | MyBatis + PostgreSQL で扱いやすい自動採番方式 |

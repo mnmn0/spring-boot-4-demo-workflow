@@ -199,18 +199,23 @@ app/src/main/resources/
     ├── UserMapper.xml
     ├── UserReferenceMapper.xml
     ├── AuthUserMapper.xml
+    ├── MagicLinkTokenMapper.xml
     ├── ApplicationTypeMapper.xml
     ├── FormFieldDefinitionMapper.xml
     ├── RouteTemplateMapper.xml
-    └── application/                     # application モジュールのみサブディレクトリ
-        ├── ApplicationMapper.xml
-        ├── ApplicantRefMapper.xml
-        ├── ApplicationTypeRefMapper.xml
-        ├── ApprovalActionMapper.xml
-        ├── ApprovalRouteMapper.xml
-        ├── FormFieldRefMapper.xml
-        ├── ProxyApprovalMapper.xml
-        └── RouteTemplateRefMapper.xml
+    ├── application/                     # application モジュールのサブディレクトリ
+    │   ├── ApplicationMapper.xml
+    │   ├── ApplicantRefMapper.xml
+    │   ├── ApplicationTypeRefMapper.xml
+    │   ├── ApprovalActionMapper.xml
+    │   ├── ApprovalRouteMapper.xml
+    │   ├── FormFieldRefMapper.xml
+    │   ├── NotificationCountMapper.xml
+    │   ├── ProxyApprovalMapper.xml
+    │   └── RouteTemplateRefMapper.xml
+    └── notification/                    # notification モジュールのサブディレクトリ
+        ├── NotificationMapper.xml
+        └── NotificationUserRefMapper.xml
 ```
 
 ---
@@ -222,9 +227,10 @@ app/src/test/java/app/ninjin/springboottemplate/
 ├── ArchitectureTest.java          # ArchUnit: Hexagonal 依存方向の検証
 ├── ModuleStructureTest.java       # Spring Modulith: モジュール境界の検証
 ├── organization/
+├── user/
 ├── master/
 ├── application/
-├── user/
+├── notification/
 └── auth/
 ```
 
