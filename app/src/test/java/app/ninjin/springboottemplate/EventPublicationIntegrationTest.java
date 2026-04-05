@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>本テストは次を確認する。
  *
  * <ul>
- *   <li>Flyway V15 の `event_publication` テーブルが Modulith が期待する V2 スキーマと一致すること
+ *   <li>Flyway V15 + V17 によって `event_publication` テーブルが Modulith の V2 スキーマと一致すること
  *   <li>Modulith が起動時に発行する SELECT と同等のクエリが `BadSqlGrammarException` を起こさないこと
  * </ul>
  *
@@ -34,14 +34,14 @@ class EventPublicationIntegrationTest {
   void eventPublicationTableHasV2Schema() {
     Integer columnCount =
         jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'event_publication'",
+            "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'event_publication' AND table_schema = 'public'",
             Integer.class);
     assertThat(columnCount).as("event_publication テーブルは V2 スキーマの 9 カラムを持つべき").isEqualTo(9);
 
     String columnsCsv =
         jdbcTemplate.queryForObject(
             "SELECT STRING_AGG(column_name, ',' ORDER BY column_name) "
-                + "FROM information_schema.columns WHERE table_name = 'event_publication'",
+                + "FROM information_schema.columns WHERE table_name = 'event_publication' AND table_schema = 'public'",
             String.class);
     assertThat(columnsCsv)
         .contains("id")
