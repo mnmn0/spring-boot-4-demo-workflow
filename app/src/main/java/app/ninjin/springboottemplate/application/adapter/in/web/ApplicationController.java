@@ -14,6 +14,8 @@ import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedExc
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -47,16 +49,28 @@ class ApplicationController {
   @GetMapping
   String list(
       @RequestParam(required = false) @Nullable String status,
+      @RequestParam(required = false) @Nullable Long applicationTypeId,
+      @RequestParam(required = false) @Nullable String dateFrom,
+      @RequestParam(required = false) @Nullable String dateTo,
       @RequestParam(defaultValue = "1") int page,
       Model model,
       Locale locale) {
     Long applicantId = authenticatedUserHolder.getCurrentUserId();
 
     Set<ApplicationStatus> statuses = parseStatuses(status);
-    ApplicationPage appPage = applicationQueryUseCase.listByApplicant(applicantId, statuses, page);
+    LocalDate parsedDateFrom = parseDate(dateFrom);
+    LocalDate parsedDateTo = parseDate(dateTo);
+
+    ApplicationPage appPage =
+        applicationQueryUseCase.listByApplicant(
+            applicantId, statuses, applicationTypeId, parsedDateFrom, parsedDateTo, page);
 
     model.addAttribute("page", appPage);
     model.addAttribute("currentStatus", status);
+    model.addAttribute("currentTypeId", applicationTypeId);
+    model.addAttribute("currentDateFrom", dateFrom);
+    model.addAttribute("currentDateTo", dateTo);
+    model.addAttribute("applicationTypes", applicationQueryUseCase.listApplicationTypes());
     model.addAttribute("activeMenu", "applications");
     return "applications/list";
   }
@@ -203,6 +217,17 @@ class ApplicationController {
       return "applications/detail";
     } catch (ApplicationNotFoundException e) {
       return "redirect:/applications";
+    }
+  }
+
+  private static @Nullable LocalDate parseDate(@Nullable String date) {
+    if (date == null || date.isBlank()) {
+      return null;
+    }
+    try {
+      return LocalDate.parse(date);
+    } catch (DateTimeParseException e) {
+      return null;
     }
   }
 

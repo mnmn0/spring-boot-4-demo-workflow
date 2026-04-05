@@ -4,7 +4,10 @@ import app.ninjin.springboottemplate.application.application.port.out.Applicatio
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationFormValue;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -57,6 +60,60 @@ class MyBatisApplicationRepository implements ApplicationRepository {
     Set<String> statusStrings =
         statuses.stream().map(ApplicationStatus::name).collect(Collectors.toSet());
     return mapper.countByApplicantId(applicantId, statusStrings);
+  }
+
+  @Override
+  public List<ApplicationSummaryRow> findByApplicantIdFiltered(
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo,
+      int offset,
+      int limit) {
+    Set<String> statusStrings =
+        statuses.stream().map(ApplicationStatus::name).collect(Collectors.toSet());
+    return mapper
+        .findByApplicantIdFiltered(
+            applicantId, statusStrings, applicationTypeId, dateFrom, dateTo, offset, limit)
+        .stream()
+        .map(
+            r ->
+                new ApplicationSummaryRow(
+                    r.id(), r.title(), r.applicationTypeName(), r.status(), r.createdAt()))
+        .toList();
+  }
+
+  @Override
+  public long countByApplicantIdFiltered(
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo) {
+    Set<String> statusStrings =
+        statuses.stream().map(ApplicationStatus::name).collect(Collectors.toSet());
+    return mapper.countByApplicantIdFiltered(
+        applicantId, statusStrings, applicationTypeId, dateFrom, dateTo);
+  }
+
+  @Override
+  public Map<String, Long> countByApplicantIdGroupedByStatus(Long applicantId) {
+    Map<String, Long> result = new HashMap<>();
+    for (StatusCountRow row : mapper.countGroupByStatus(applicantId)) {
+      result.put(row.status(), row.count());
+    }
+    return result;
+  }
+
+  @Override
+  public List<ApplicationSummaryRow> findRecentByApplicantId(Long applicantId, int limit) {
+    return mapper.findRecentByApplicantId(applicantId, limit).stream()
+        .map(
+            r ->
+                new ApplicationSummaryRow(
+                    r.id(), r.title(), r.applicationTypeName(), r.status(), r.createdAt()))
+        .toList();
   }
 
   @Override

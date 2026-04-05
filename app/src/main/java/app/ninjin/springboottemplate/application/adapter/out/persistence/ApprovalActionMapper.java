@@ -18,4 +18,6 @@ interface ApprovalActionMapper {
       @Param("sendBackToStepOrder") @Nullable Integer sendBackToStepOrder);
 
   List<ApprovalActionRow> findByApprovalStepId(@Param("approvalStepId") Long approvalStepId);
+
+  List<ApprovalActionSummaryRow> findByApplicationId(@Param("applicationId") Long applicationId);
 }

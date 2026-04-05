@@ -8,6 +8,7 @@ import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 
 /** {@link ApprovalRouteRepository} の MyBatis による実装。 */
@@ -97,6 +98,42 @@ class MyBatisApprovalRouteRepository implements ApprovalRouteRepository {
   @Override
   public long countPendingApprovals(List<Long> assigneeIds, ApprovalStepType approvalType) {
     return mapper.countPendingApprovals(assigneeIds, approvalType.name());
+  }
+
+  @Override
+  public List<PendingApprovalRow> findPendingApprovalsFiltered(
+      List<Long> assigneeIds,
+      ApprovalStepType approvalType,
+      @Nullable Long applicationTypeId,
+      @Nullable String applicantName,
+      int offset,
+      int limit) {
+    return mapper
+        .findPendingApprovalsFiltered(
+            assigneeIds, approvalType.name(), applicationTypeId, applicantName, offset, limit)
+        .stream()
+        .map(
+            row ->
+                new PendingApprovalRow(
+                    row.stepId(),
+                    row.applicationId(),
+                    row.title(),
+                    row.applicationTypeName(),
+                    row.applicantName(),
+                    row.stepOrder(),
+                    row.assigneeId(),
+                    row.createdAt()))
+        .toList();
+  }
+
+  @Override
+  public long countPendingApprovalsFiltered(
+      List<Long> assigneeIds,
+      ApprovalStepType approvalType,
+      @Nullable Long applicationTypeId,
+      @Nullable String applicantName) {
+    return mapper.countPendingApprovalsFiltered(
+        assigneeIds, approvalType.name(), applicationTypeId, applicantName);
   }
 
   private ApprovalStep toStep(ApprovalStepRow row) {

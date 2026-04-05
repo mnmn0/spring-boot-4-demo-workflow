@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
 import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
@@ -32,6 +33,7 @@ class ApprovalControllerTest {
 
   @Autowired MockMvc mockMvc;
 
+  @MockitoBean ApplicationQueryUseCase applicationQueryUseCase;
   @MockitoBean ApprovalUseCase approvalUseCase;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
@@ -46,13 +48,15 @@ class ApprovalControllerTest {
   @DisplayName("承認待ち一覧ページが表示されること")
   void pendingList_returns_view_with_page_data() throws Exception {
     var page = new PendingApprovalPage(List.of(), 0L, 1, 0);
-    given(approvalUseCase.listPendingApprovals(TEST_USER_ID, 1)).willReturn(page);
+    given(approvalUseCase.listPendingApprovals(eq(TEST_USER_ID), any(), any(), eq(1)))
+        .willReturn(page);
+    given(applicationQueryUseCase.listApplicationTypes()).willReturn(List.of());
 
     mockMvc
         .perform(get("/approvals"))
         .andExpect(status().isOk())
         .andExpect(view().name("approvals/list"))
-        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attributeExists("page", "applicationTypes"))
         .andExpect(model().attribute("activeMenu", "approvals"));
   }
 

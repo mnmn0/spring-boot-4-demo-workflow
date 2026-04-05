@@ -376,10 +376,12 @@ class ApprovalServiceTest {
               50L, 1L, "テスト申請", "経費精算", "申請者", 0, 200L, NOW);
       given(proxyApprovalRepository.findActiveByProxyUserId(eq(200L), any())).willReturn(List.of());
       given(
-              approvalRouteRepository.findPendingApprovals(
-                  List.of(200L), ApprovalStepType.APPROVE, 0, 20))
+              approvalRouteRepository.findPendingApprovalsFiltered(
+                  List.of(200L), ApprovalStepType.APPROVE, null, null, 0, 20))
           .willReturn(List.of(row));
-      given(approvalRouteRepository.countPendingApprovals(List.of(200L), ApprovalStepType.APPROVE))
+      given(
+              approvalRouteRepository.countPendingApprovalsFiltered(
+                  List.of(200L), ApprovalStepType.APPROVE, null, null))
           .willReturn(1L);
 
       var result = service.listPendingApprovals(200L, 1);

@@ -18,6 +18,25 @@
         </div>
       </div>
 
+      <!-- Filters -->
+      <div class="card" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
+        <form th:action="@{/approvals}" method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end;">
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">申請種別</label>
+            <select name="applicationTypeId" class="form-input" style="min-width: 140px; padding: 0.35rem 0.5rem; font-size: 0.85rem;">
+              <option value="">すべて</option>
+              <option th:each="t : ${applicationTypes}" th:value="${t.id()}" th:text="${t.name()}" th:selected="${t.id() == currentTypeId}"></option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">申請者</label>
+            <input type="text" name="applicantName" class="form-input" placeholder="申請者名で検索" style="min-width: 140px; padding: 0.35rem 0.5rem; font-size: 0.85rem;" th:value="${currentApplicantName}">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">絞り込み</button>
+          <a th:href="@{/approvals}" class="btn btn-ghost btn-sm">クリア</a>
+        </form>
+      </div>
+
       <div class="card">
         <div class="table-wrapper">
           <table>
@@ -59,16 +78,16 @@
         <!-- Pagination -->
         <div th:if="${page.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
           <a th:if="${page.currentPage() > 1}"
-             th:href="@{/approvals(page=${page.currentPage() - 1})}"
+             th:href="@{/approvals(applicationTypeId=${currentTypeId}, applicantName=${currentApplicantName}, page=${page.currentPage() - 1})}"
              class="btn btn-ghost btn-sm">前へ</a>
           <span th:each="p : ${#numbers.sequence(1, page.totalPages())}">
             <a th:if="${p != page.currentPage()}"
-               th:href="@{/approvals(page=${p})}"
+               th:href="@{/approvals(applicationTypeId=${currentTypeId}, applicantName=${currentApplicantName}, page=${p})}"
                class="btn btn-ghost btn-sm" th:text="${p}">1</a>
             <span th:if="${p == page.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
           </span>
           <a th:if="${page.currentPage() < page.totalPages()}"
-             th:href="@{/approvals(page=${page.currentPage() + 1})}"
+             th:href="@{/approvals(applicationTypeId=${currentTypeId}, applicantName=${currentApplicantName}, page=${page.currentPage() + 1})}"
              class="btn btn-ghost btn-sm">次へ</a>
         </div>
       </div>

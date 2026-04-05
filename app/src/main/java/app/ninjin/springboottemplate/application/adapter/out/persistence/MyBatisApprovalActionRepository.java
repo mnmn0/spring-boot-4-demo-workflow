@@ -32,6 +32,20 @@ class MyBatisApprovalActionRepository implements ApprovalActionRepository {
     return mapper.findByApprovalStepId(approvalStepId).stream().map(this::toAction).toList();
   }
 
+  @Override
+  public List<ApprovalActionSummary> findByApplicationId(Long applicationId) {
+    return mapper.findByApplicationId(applicationId).stream().map(this::toSummary).toList();
+  }
+
+  private ApprovalActionSummary toSummary(ApprovalActionSummaryRow row) {
+    return new ApprovalActionSummary(
+        row.stepOrder(),
+        row.actorName(),
+        ApprovalActionType.valueOf(row.actionType()),
+        row.comment(),
+        row.actedAt());
+  }
+
   private ApprovalAction toAction(ApprovalActionRow row) {
     return new ApprovalAction(
         row.id(),

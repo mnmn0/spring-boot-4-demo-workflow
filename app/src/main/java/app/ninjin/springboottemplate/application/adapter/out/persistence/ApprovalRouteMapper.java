@@ -46,4 +46,18 @@ interface ApprovalRouteMapper {
 
   long countPendingApprovals(
       @Param("assigneeIds") List<Long> assigneeIds, @Param("approvalType") String approvalType);
+
+  List<PendingApprovalSummaryRow> findPendingApprovalsFiltered(
+      @Param("assigneeIds") List<Long> assigneeIds,
+      @Param("approvalType") String approvalType,
+      @Param("applicationTypeId") @Nullable Long applicationTypeId,
+      @Param("applicantName") @Nullable String applicantName,
+      @Param("offset") int offset,
+      @Param("limit") int limit);
+
+  long countPendingApprovalsFiltered(
+      @Param("assigneeIds") List<Long> assigneeIds,
+      @Param("approvalType") String approvalType,
+      @Param("applicationTypeId") @Nullable Long applicationTypeId,
+      @Param("applicantName") @Nullable String applicantName);
 }

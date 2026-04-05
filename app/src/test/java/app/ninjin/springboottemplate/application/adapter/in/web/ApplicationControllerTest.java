@@ -57,13 +57,17 @@ class ApplicationControllerTest {
   @DisplayName("申請一覧ページが表示されること")
   void list_returns_view_with_page_data() throws Exception {
     var page = new ApplicationPage(List.of(), 0L, 1, 0);
-    given(applicationQueryUseCase.listByApplicant(eq(TEST_USER_ID), any(), eq(1))).willReturn(page);
+    given(
+            applicationQueryUseCase.listByApplicant(
+                eq(TEST_USER_ID), any(), any(), any(), any(), eq(1)))
+        .willReturn(page);
+    given(applicationQueryUseCase.listApplicationTypes()).willReturn(List.of());
 
     mockMvc
         .perform(get("/applications"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/list"))
-        .andExpect(model().attributeExists("page"))
+        .andExpect(model().attributeExists("page", "applicationTypes"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 
@@ -120,7 +124,8 @@ class ApplicationControllerTest {
   void detail_returns_view_with_detail_data() throws Exception {
     var app = new Application(10L, 1L, TEST_USER_ID, "テスト申請", ApplicationStatus.DRAFT, NOW, NOW);
     var detail =
-        new ApplicationDetail(app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of());
+        new ApplicationDetail(
+            app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of(), List.of());
     given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
 
     mockMvc

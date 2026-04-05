@@ -243,25 +243,34 @@ public class ApprovalService implements ApprovalUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public PendingApprovalPage listPendingApprovals(Long userId, int page) {
-    return listPending(userId, ApprovalStepType.APPROVE, page);
+  public PendingApprovalPage listPendingApprovals(
+      Long userId, @Nullable Long applicationTypeId, @Nullable String applicantName, int page) {
+    return listPending(userId, ApprovalStepType.APPROVE, applicationTypeId, applicantName, page);
   }
 
   @Override
   @Transactional(readOnly = true)
   public PendingApprovalPage listPendingCirculations(Long userId, int page) {
-    return listPending(userId, ApprovalStepType.CIRCULATION, page);
+    return listPending(userId, ApprovalStepType.CIRCULATION, null, null, page);
   }
 
-  private PendingApprovalPage listPending(Long userId, ApprovalStepType approvalType, int page) {
+  private PendingApprovalPage listPending(
+      Long userId,
+      ApprovalStepType approvalType,
+      @Nullable Long applicationTypeId,
+      @Nullable String applicantName,
+      int page) {
     int safePage = Math.max(1, page);
     int offset = (safePage - 1) * PAGE_SIZE;
 
     List<Long> assigneeIds = buildAssigneeIds(userId);
 
     List<PendingApprovalRow> rows =
-        approvalRouteRepository.findPendingApprovals(assigneeIds, approvalType, offset, PAGE_SIZE);
-    long totalCount = approvalRouteRepository.countPendingApprovals(assigneeIds, approvalType);
+        approvalRouteRepository.findPendingApprovalsFiltered(
+            assigneeIds, approvalType, applicationTypeId, applicantName, offset, PAGE_SIZE);
+    long totalCount =
+        approvalRouteRepository.countPendingApprovalsFiltered(
+            assigneeIds, approvalType, applicationTypeId, applicantName);
     int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
 
     Set<Long> proxyOriginalUserIds =

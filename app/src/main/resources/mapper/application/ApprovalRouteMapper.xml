@@ -100,4 +100,50 @@
       </foreach>
   </select>
 
+  <select id="findPendingApprovalsFiltered" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.PendingApprovalSummaryRow">
+    SELECT s.id AS step_id, a.id AS application_id, a.title, at.name AS application_type_name,
+           u.name AS applicant_name, s.step_order, s.assignee_id, a.created_at
+    FROM approval_steps s
+    JOIN approval_routes r ON s.approval_route_id = r.id
+    JOIN applications a ON r.application_id = a.id
+    JOIN application_types at ON a.application_type_id = at.id
+    JOIN users u ON a.applicant_id = u.id
+    WHERE s.status = 'CURRENT'
+      AND a.status = 'IN_PROGRESS'
+      AND s.approval_type = #{approvalType}
+      AND s.assignee_id IN
+      <foreach item="id" collection="assigneeIds" open="(" separator="," close=")">
+        #{id}
+      </foreach>
+      <if test="applicationTypeId != null">
+        AND a.application_type_id = #{applicationTypeId}
+      </if>
+      <if test="applicantName != null and applicantName != ''">
+        AND u.name LIKE '%' || #{applicantName} || '%'
+      </if>
+    ORDER BY a.created_at
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countPendingApprovalsFiltered" resultType="long">
+    SELECT COUNT(*)
+    FROM approval_steps s
+    JOIN approval_routes r ON s.approval_route_id = r.id
+    JOIN applications a ON r.application_id = a.id
+    JOIN users u ON a.applicant_id = u.id
+    WHERE s.status = 'CURRENT'
+      AND a.status = 'IN_PROGRESS'
+      AND s.approval_type = #{approvalType}
+      AND s.assignee_id IN
+      <foreach item="id" collection="assigneeIds" open="(" separator="," close=")">
+        #{id}
+      </foreach>
+      <if test="applicationTypeId != null">
+        AND a.application_type_id = #{applicationTypeId}
+      </if>
+      <if test="applicantName != null and applicantName != ''">
+        AND u.name LIKE '%' || #{applicantName} || '%'
+      </if>
+  </select>
+
 </mapper>
