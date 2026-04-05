@@ -106,7 +106,13 @@ classes().that().areMetaAnnotatedWith(Controller.class)
    - `APPLICATION_LAYER_PACKAGES` に新モジュールの `application..` FQN を追加
    - `hexagonalInternals("<新モジュール名>")` で `*Internals` 述語を作り、対応する `*_internals_should_not_be_accessed_from_other_modules` ルールを追加
 4. `docs/docs/architecture/package-structure.md` のモジュール一覧・公開境界表を更新
-5. `./gradlew test --tests "*ArchitectureTest" --tests "*ModuleStructureTest"` で両テストが PASS することを確認
+5. 以下で両テストが PASS することを確認：
+   ```sh
+   ./gradlew test \
+     --tests "app.ninjin.springboottemplate.ArchitectureTest" \
+     --tests "app.ninjin.springboottemplate.ModuleStructureTest"
+   ```
+   （glob パターン `*ArchitectureTest` は Gradle のバージョンや実行環境によって `No tests found` になる場合があるため、完全修飾クラス名で指定する）
 
 ## 新 NamedInterface 追加時
 

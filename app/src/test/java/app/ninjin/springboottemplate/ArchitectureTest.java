@@ -155,6 +155,22 @@ class ArchitectureTest {
           .resideInAPackage("..adapter.in..");
 
   /**
+   * adapter.out は Web / Servlet フレームワークに依存してはならない。
+   *
+   * <p>永続化・外部 API 呼び出しなどの出力アダプタが Controller / Servlet API / UI コンポーネントを参照することは設計崩れ。 Spring MVC は
+   * adapter.in.web 専用。
+   */
+  @ArchTest
+  static final ArchRule adapter_out_must_not_depend_on_web_layer =
+      noClasses()
+          .that()
+          .resideInAPackage("..adapter.out..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "org.springframework.web..", "org.springframework.ui..", "jakarta.servlet..");
+
+  /**
    * adapter.in は port.out（出力ポート）に一切依存してはならない。
    *
    * <p>Controller / Listener は UseCase インターフェース（port.in）のみを呼び出し、Repository などの出力ポート実装詳細を知らない。

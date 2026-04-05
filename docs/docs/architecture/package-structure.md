@@ -335,17 +335,17 @@ List<DepartmentDto> findAll();
 | Spring stereotype の配置 | — | 検証 |
 | `SecurityContextHolder` の使用制限 | — | 検証 |
 
-`ArchitectureTest.java` の 20 ルールは 7 セクションに整理されている：
+`ArchitectureTest.java` の 21 ルールは 7 セクションに整理されている：
 
 1. **Domain 純度**：`domain` は Spring / MyBatis / Web / adapter / application に依存しない
 2. **Application 層境界**：`application` 層は adapter / Web / Servlet に依存しない
-3. **Adapter 境界**：`adapter.in ↔ adapter.out` 相互禁止、`adapter.in → port.out` 禁止
+3. **Adapter 境界**：`adapter.in ↔ adapter.out` 相互禁止、`adapter.in → port.out` 禁止、`adapter.out → Web/Servlet` 禁止
 4. **port.in 公開 API 純度**：`port.in` は `domain` と `port.out` に依存しない
 5. **Spring stereotype 配置**：`@Controller` / `@Service` / `@Repository` / `@Mapper` は正しい層に配置（Flat モジュール `auth` は例外）
 6. **Security アクセス制限**：`SecurityContextHolder` は `auth` モジュール外から参照禁止
 7. **モジュール内部隠蔽**：各モジュールの `domain` / `adapter` / 非公開 `application` は他モジュールから直接参照禁止
 
-`adapter.in` レイヤーは port.in（UseCase）のみを呼び出し、`port.out`（Repository インターフェース）にも `adapter.out`（MyBatis 実装）にも一切触れない。この制約は ArchUnit ルール `adapter_in_must_not_depend_on_port_out` / `adapter_in_must_not_depend_on_adapter_out` で機械的に保証される。`adapter.in.events`（notification のイベントリスナー）は `adapter.in` のサブパッケージなのでこれらのルールで自動的にカバーされる。
+`adapter.in` レイヤーは port.in（UseCase）のみを呼び出し、`port.out`（Repository インターフェース）にも `adapter.out`（MyBatis 実装）にも一切触れない。この制約は ArchUnit ルール `adapter_in_must_not_depend_on_port_out` / `adapter_in_must_not_depend_on_adapter_out` で機械的に保証される。`adapter.in.events`（notification のイベントリスナー）は `adapter.in` のサブパッケージなのでこれらのルールで自動的にカバーされる。`adapter.out` も `adapter.in` や Web/Servlet 層に依存できない（`adapter_out_must_not_depend_on_adapter_in` / `adapter_out_must_not_depend_on_web_layer`）。
 
 ### Reference Repository パターン
 
