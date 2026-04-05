@@ -278,16 +278,18 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 
 ### allowedDependencies
 
-`@ApplicationModule(allowedDependencies = {...})` で許可する依存先を明示し、意図しないモジュール間依存をテストで検出する。
+`@ApplicationModule(allowedDependencies = {...})` で許可する依存先を明示し、意図しないモジュール間依存を `ModuleStructureTest` で検出する。
 
-| モジュール | 許可する依存 |
-|---|---|
-| `organization` | なし（基盤モジュール） |
-| `auth` | なし |
-| `user` | `organization :: api` |
-| `application` | `auth` |
-| `master` | なし（Reference Repository パターンで SQL 直接参照） |
-| `notification` | `auth`, `application :: events` |
+| モジュール | 宣言 | 意味 |
+|---|---|---|
+| `organization` | `allowedDependencies = {}` | 他モジュールへの Java 依存を一切持たない（基盤モジュール） |
+| `auth` | `allowedDependencies = {}` | 他モジュールへの Java 依存を一切持たない（横断的関心事） |
+| `master` | `allowedDependencies = {}` | Java 型の依存は持たず、`user` / `organization` のテーブルを Reference Repository で SQL 直接参照 |
+| `user` | `allowedDependencies = {"organization :: api"}` | `organization` の公開 API のみ参照 |
+| `application` | `allowedDependencies = {"auth"}` | `auth` のみ Java 依存。`user` / `master` / `organization` のデータは Reference Repository で参照 |
+| `notification` | `allowedDependencies = {"auth", "application :: events"}` | `auth` とワークフローイベントのみ参照 |
+
+`allowedDependencies` を宣言しない場合 Modulith は全依存を許可する（センチネル値）。基盤・横断モジュールでは `{}` を明示して「依存ゼロ」を意図として固定する。
 
 ### UseCase の戻り値と DTO
 
@@ -358,6 +360,39 @@ HTTP コントローラー（`adapter/in/web/`）と対称的に、ドメイン�
 - ビジネスロジックはリスナーに書かない（UseCase に委譲する）
 
 ドメインイベントの型定義は発行元モジュールの `application/event/` に `@NamedInterface("events")` 付きで配置する。
+
+---
+
+## Spring Modulith JDBC 永続イベント
+
+`spring-modulith-starter-jdbc` を有効化し、`@ApplicationModuleListener` が受信したイベントを `event_publication` テーブルに永続化する。リスナー側でトランザクションが失敗・未完了でも再実行できる。
+
+### 採用方針
+
+- **発行元モジュール**：`application`（`application/event/` 配下の 6 イベント型）
+- **リスナー側モジュール**：`notification`（全 6 リスナーが `@ApplicationModuleListener`）
+- **ユースケース**：ワークフロー状態遷移（承認依頼・承認完了・却下・差戻し・回覧・代理承認）に対応する通知生成
+
+### スキーマ管理
+
+- `event_publication` テーブルは **Flyway V15** が管理する
+- Spring Modulith 自前のスキーマ初期化は `application.yaml` で明示的に無効化している：
+  ```yaml
+  spring:
+    modulith:
+      events:
+        jdbc:
+          schema-initialization:
+            enabled: false
+  ```
+- これにより Modulith と Flyway の二重管理を防ぎ、起動時の `EVENT_PUBLICATION` 関連警告を出さない
+
+### 新規イベント追加の流れ
+
+1. 発行元モジュールの `application/event/` に `record` を追加（`@NamedInterface("events")` 配下）
+2. `application/package-info.java` の `allowedDependencies` を確認（受信側モジュールの依存宣言が必要なら更新）
+3. 受信側モジュールの `adapter/in/events/` に `@ApplicationModuleListener` 実装を追加
+4. 受信側モジュールの `allowedDependencies` に `"<発行元> :: events"` を追加
 
 ---
 

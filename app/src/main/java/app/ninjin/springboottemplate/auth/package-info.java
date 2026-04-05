@@ -1,5 +1,5 @@
 @NullMarked
-@ApplicationModule
+@ApplicationModule(allowedDependencies = {})
 package app.ninjin.springboottemplate.auth;
 
 import org.jspecify.annotations.NullMarked;
