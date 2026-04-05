@@ -191,7 +191,8 @@ app/src/main/resources/
 │   ├── V13__create_magic_link_tokens.sql        # auth: マジックリンク認証
 │   ├── V14__make_password_hash_nullable.sql     # auth: パスワード欄の廃止準備
 │   ├── V15__create_event_publication.sql        # Spring Modulith JDBC 永続イベント
-│   └── V16__create_notifications.sql            # notification: アプリ内通知
+│   ├── V16__create_notifications.sql            # notification: アプリ内通知
+│   └── V17__upgrade_event_publication_to_v2_schema.sql  # Modulith V2 スキーマへの冪等な不足カラム追加
 └── mapper/
     ├── DepartmentMapper.xml
     ├── PositionMapper.xml
@@ -375,7 +376,7 @@ HTTP コントローラー（`adapter/in/web/`）と対称的に、ドメイン�
 
 ### スキーマ管理
 
-- `event_publication` テーブルは **Flyway V15** が管理する
+- `event_publication` テーブルは **Flyway V15** が管理する（V17 で V2 スキーマ 9 カラムへの冪等アップグレードを提供）
 - Spring Modulith 自前のスキーマ初期化は `application.yaml` で明示的に無効化している：
   ```yaml
   spring:
