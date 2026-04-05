@@ -35,7 +35,6 @@ public class UserController {
     model.addAttribute("users", userUseCase.findAll());
     model.addAttribute("departments", departmentUseCase.findAll());
     model.addAttribute("positions", positionUseCase.findAll());
-    model.addAttribute("activeMenu", "users");
     return "users";
   }
 

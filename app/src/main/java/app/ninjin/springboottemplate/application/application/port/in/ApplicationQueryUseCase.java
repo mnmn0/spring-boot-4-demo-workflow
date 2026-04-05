@@ -31,19 +31,6 @@ public interface ApplicationQueryUseCase {
   ApplicationDetailDto findDetailById(Long applicationId);
 
   /**
-   * 指定ユーザーの申請一覧をページネーション付きで取得する。
-   *
-   * @param applicantId 申請者のユーザー ID
-   * @param statuses フィルタするステータスの集合
-   * @param page ページ番号（1始まり）
-   * @return ページネーション付き申請一覧
-   */
-  default ApplicationPageDto listByApplicant(
-      Long applicantId, Set<ApplicationStatusDto> statuses, int page) {
-    return listByApplicant(applicantId, statuses, null, null, null, page);
-  }
-
-  /**
    * 指定ユーザーの申請一覧をフィルタ・ページネーション付きで取得する。
    *
    * @param applicantId 申請者のユーザー ID

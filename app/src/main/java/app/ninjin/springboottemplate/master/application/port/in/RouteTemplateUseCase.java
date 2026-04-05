@@ -116,4 +116,14 @@ public interface RouteTemplateUseCase {
    * @param orderedStepIds 並び替え後のステップ ID リスト（先頭が order=0）
    */
   void reorderSteps(Long routeTemplateId, List<Long> orderedStepIds);
+
+  /**
+   * 申請種別 ID からルートテンプレートを特定してステップ並び替えを行う。
+   *
+   * @param applicationTypeId 申請種別 ID
+   * @param orderedStepIds 並び替え後のステップ ID リスト（先頭が order=0）
+   * @throws app.ninjin.springboottemplate.master.domain.RouteTemplateNotFoundException
+   *     ルートテンプレートが見つからない場合
+   */
+  void reorderStepsByApplicationTypeId(Long applicationTypeId, List<Long> orderedStepIds);
 }

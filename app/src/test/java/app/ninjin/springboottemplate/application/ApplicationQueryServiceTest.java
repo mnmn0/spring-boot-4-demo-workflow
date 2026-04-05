@@ -314,7 +314,7 @@ class ApplicationQueryServiceTest {
                   100L, domainStatuses, null, null, null))
           .willReturn(1L);
 
-      var result = service.listByApplicant(100L, dtoStatuses, 1);
+      var result = service.listByApplicant(100L, dtoStatuses, null, null, null, 1);
 
       assertThat(result.items()).hasSize(1);
       assertThat(result.currentPage()).isEqualTo(1);

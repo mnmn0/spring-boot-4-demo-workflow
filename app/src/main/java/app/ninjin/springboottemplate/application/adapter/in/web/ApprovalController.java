@@ -50,7 +50,6 @@ class ApprovalController {
     model.addAttribute("currentTypeId", applicationTypeId);
     model.addAttribute("currentApplicantName", applicantName);
     model.addAttribute("applicationTypes", applicationQueryUseCase.listApplicationTypes());
-    model.addAttribute("activeMenu", "approvals");
     return "approvals/list";
   }
 
@@ -69,15 +68,10 @@ class ApprovalController {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/approvals";
-    } catch (ApplicationNotApprovableException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.notApprovable", null, locale));
-    } catch (NotCurrentStepAssigneeException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.notAssignee", null, locale));
-    } catch (NoCurrentStepException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.noCurrentStep", null, locale));
+    } catch (ApplicationNotApprovableException
+        | NotCurrentStepAssigneeException
+        | NoCurrentStepException e) {
+      addApprovalErrorFlash(e, redirectAttributes, locale);
     }
     return "redirect:/applications/" + id;
   }
@@ -139,18 +133,11 @@ class ApprovalController {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/approvals";
-    } catch (ApplicationNotApprovableException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.notApprovable", null, locale));
-    } catch (NotCurrentStepAssigneeException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.notAssignee", null, locale));
-    } catch (NoCurrentStepException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.noCurrentStep", null, locale));
-    } catch (InvalidSendBackTargetException e) {
-      redirectAttributes.addFlashAttribute(
-          "error", messageSource.getMessage("approval.invalidSendBackTarget", null, locale));
+    } catch (ApplicationNotApprovableException
+        | NotCurrentStepAssigneeException
+        | NoCurrentStepException
+        | InvalidSendBackTargetException e) {
+      addApprovalErrorFlash(e, redirectAttributes, locale);
     }
     return "redirect:/applications/" + id;
   }
@@ -221,7 +208,23 @@ class ApprovalController {
     PendingApprovalPageDto pendingPage = approvalUseCase.listPendingCirculations(userId, page);
 
     model.addAttribute("page", pendingPage);
-    model.addAttribute("activeMenu", "circulations");
     return "circulations/list";
+  }
+
+  private void addApprovalErrorFlash(
+      RuntimeException e, RedirectAttributes redirectAttributes, Locale locale) {
+    String key;
+    if (e instanceof ApplicationNotApprovableException) {
+      key = "approval.notApprovable";
+    } else if (e instanceof NotCurrentStepAssigneeException) {
+      key = "approval.notAssignee";
+    } else if (e instanceof NoCurrentStepException) {
+      key = "approval.noCurrentStep";
+    } else if (e instanceof InvalidSendBackTargetException) {
+      key = "approval.invalidSendBackTarget";
+    } else {
+      throw new IllegalStateException("Unexpected exception type: " + e.getClass(), e);
+    }
+    redirectAttributes.addFlashAttribute("error", messageSource.getMessage(key, null, locale));
   }
 }

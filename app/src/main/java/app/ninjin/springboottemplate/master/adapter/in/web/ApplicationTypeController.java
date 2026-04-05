@@ -29,7 +29,6 @@ public class ApplicationTypeController {
   @GetMapping
   String index(Model model) {
     model.addAttribute("applicationTypes", applicationTypeUseCase.findAll());
-    model.addAttribute("activeMenu", "applicationTypes");
     return "application-types";
   }
 

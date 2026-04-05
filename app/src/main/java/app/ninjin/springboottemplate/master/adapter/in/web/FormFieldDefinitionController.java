@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
+import app.ninjin.springboottemplate.master.application.OptionsJsonParser;
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
 import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
@@ -48,7 +49,6 @@ public class FormFieldDefinitionController {
     model.addAttribute("formFields", data.formFields());
     model.addAttribute("optionsJsonMap", data.optionsJsonMap());
     model.addAttribute("fieldTypes", FieldTypeDto.values());
-    model.addAttribute("activeMenu", "applicationTypes");
     return "form-field-definitions";
   }
 

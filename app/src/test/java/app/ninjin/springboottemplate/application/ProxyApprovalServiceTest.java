@@ -13,6 +13,7 @@ import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
 import app.ninjin.springboottemplate.application.domain.SelfProxyException;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -30,6 +31,7 @@ class ProxyApprovalServiceTest {
 
   @Mock ProxyApprovalRepository proxyApprovalRepository;
   @Mock ApplicantReferenceRepository applicantReferenceRepository;
+  @Mock AuthenticatedUserHolder authenticatedUserHolder;
 
   @InjectMocks ProxyApprovalService service;
 
@@ -92,9 +94,11 @@ class ProxyApprovalServiceTest {
     void deletes_own_proxy() {
       given(proxyApprovalRepository.findById(1L))
           .willReturn(Optional.of(new ProxyApproval(1L, 100L, 200L, START, END, NOW, NOW)));
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(100L);
       given(proxyApprovalRepository.delete(1L)).willReturn(1);
 
-      service.delete(1L, 100L, false);
+      service.delete(1L);
 
       then(proxyApprovalRepository).should().delete(1L);
     }
@@ -104,9 +108,10 @@ class ProxyApprovalServiceTest {
     void admin_deletes_others_proxy() {
       given(proxyApprovalRepository.findById(1L))
           .willReturn(Optional.of(new ProxyApproval(1L, 100L, 200L, START, END, NOW, NOW)));
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(true);
       given(proxyApprovalRepository.delete(1L)).willReturn(1);
 
-      service.delete(1L, 999L, true);
+      service.delete(1L);
 
       then(proxyApprovalRepository).should().delete(1L);
     }
@@ -116,9 +121,10 @@ class ProxyApprovalServiceTest {
     void throws_when_not_authorized() {
       given(proxyApprovalRepository.findById(1L))
           .willReturn(Optional.of(new ProxyApproval(1L, 100L, 200L, START, END, NOW, NOW)));
+      given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
+      given(authenticatedUserHolder.getCurrentUserId()).willReturn(999L);
 
-      assertThatThrownBy(() -> service.delete(1L, 999L, false))
-          .isInstanceOf(IllegalArgumentException.class);
+      assertThatThrownBy(() -> service.delete(1L)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -126,7 +132,7 @@ class ProxyApprovalServiceTest {
     void throws_when_not_found() {
       given(proxyApprovalRepository.findById(99L)).willReturn(Optional.empty());
 
-      assertThatThrownBy(() -> service.delete(99L, 100L, false))
+      assertThatThrownBy(() -> service.delete(99L))
           .isInstanceOf(ProxyApprovalNotFoundException.class);
     }
   }

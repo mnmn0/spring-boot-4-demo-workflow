@@ -22,7 +22,6 @@ class DashboardController {
     DashboardSummaryDto summary = dashboardQueryUseCase.getDashboardSummary(userId);
 
     model.addAttribute("summary", summary);
-    model.addAttribute("activeMenu", "dashboard");
     return "dashboard";
   }
 }

@@ -2,7 +2,6 @@ package app.ninjin.springboottemplate.master.adapter.in.web;
 
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
 import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
 import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
@@ -57,7 +56,6 @@ public class RouteTemplateController {
     model.addAttribute("positions", data.positions());
     model.addAttribute("stepTypes", StepTypeDto.values());
     model.addAttribute("approvalTypes", ApprovalTypeDto.values());
-    model.addAttribute("activeMenu", "applicationTypes");
     return "route-template";
   }
 
@@ -221,11 +219,7 @@ public class RouteTemplateController {
   ResponseEntity<Void> reorderSteps(
       @PathVariable Long applicationTypeId,
       @RequestBody @Valid ReorderRouteTemplateStepsCommand command) {
-    RouteTemplateDto template =
-        routeTemplateUseCase
-            .findByApplicationTypeId(applicationTypeId)
-            .orElseThrow(() -> new RouteTemplateNotFoundException(applicationTypeId));
-    routeTemplateUseCase.reorderSteps(template.id(), command.orderedIds());
+    routeTemplateUseCase.reorderStepsByApplicationTypeId(applicationTypeId, command.orderedIds());
     return ResponseEntity.ok().build();
   }
 }

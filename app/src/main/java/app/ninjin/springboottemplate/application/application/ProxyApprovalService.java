@@ -11,6 +11,7 @@ import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
 import app.ninjin.springboottemplate.application.domain.SelfProxyException;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
 
   private final ProxyApprovalRepository proxyApprovalRepository;
   private final ApplicantReferenceRepository applicantReferenceRepository;
+  private final AuthenticatedUserHolder authenticatedUserHolder;
 
   @Override
   @Transactional(readOnly = true)
@@ -75,30 +77,24 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
   }
 
   @Override
-  public void update(
-      Long id,
-      Long proxyUserId,
-      LocalDate startDate,
-      LocalDate endDate,
-      Long requesterId,
-      boolean isAdmin) {
+  public void update(Long id, Long proxyUserId, LocalDate startDate, LocalDate endDate) {
     ProxyApproval existing =
         proxyApprovalRepository
             .findById(id)
             .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
-    assertAuthorized(existing, requesterId, isAdmin);
+    assertAuthorized(existing);
 
     validateProxy(existing.originalUserId(), proxyUserId, startDate, endDate, id);
     proxyApprovalRepository.update(id, proxyUserId, startDate, endDate);
   }
 
   @Override
-  public void delete(Long id, Long requesterId, boolean isAdmin) {
+  public void delete(Long id) {
     ProxyApproval existing =
         proxyApprovalRepository
             .findById(id)
             .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
-    assertAuthorized(existing, requesterId, isAdmin);
+    assertAuthorized(existing);
 
     proxyApprovalRepository.delete(id);
   }
@@ -137,8 +133,12 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
     }
   }
 
-  private void assertAuthorized(ProxyApproval proxyApproval, Long requesterId, boolean isAdmin) {
-    if (!isAdmin && !proxyApproval.originalUserId().equals(requesterId)) {
+  private void assertAuthorized(ProxyApproval proxyApproval) {
+    if (authenticatedUserHolder.isCurrentUserAdmin()) {
+      return;
+    }
+    Long requesterId = authenticatedUserHolder.getCurrentUserId();
+    if (!proxyApproval.originalUserId().equals(requesterId)) {
       throw new IllegalArgumentException("この代理承認設定を操作する権限がありません");
     }
   }
