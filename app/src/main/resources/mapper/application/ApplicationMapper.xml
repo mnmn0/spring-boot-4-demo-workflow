@@ -50,6 +50,63 @@
       </foreach>
   </select>
 
+  <select id="findByApplicantIdFiltered" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationMapper$ApplicationSummaryRow">
+    SELECT a.id, a.title, at.name AS application_type_name, a.status, a.created_at
+    FROM applications a
+    JOIN application_types at ON a.application_type_id = at.id
+    WHERE a.applicant_id = #{applicantId}
+      AND a.status IN
+      <foreach item="s" collection="statuses" open="(" separator="," close=")">
+        #{s}
+      </foreach>
+      <if test="applicationTypeId != null">
+        AND a.application_type_id = #{applicationTypeId}
+      </if>
+      <if test="dateFrom != null">
+        AND a.created_at &gt;= #{dateFrom}::date
+      </if>
+      <if test="dateTo != null">
+        AND a.created_at &lt; (#{dateTo}::date + interval '1 day')
+      </if>
+    ORDER BY a.updated_at DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countByApplicantIdFiltered" resultType="long">
+    SELECT COUNT(*)
+    FROM applications a
+    WHERE a.applicant_id = #{applicantId}
+      AND a.status IN
+      <foreach item="s" collection="statuses" open="(" separator="," close=")">
+        #{s}
+      </foreach>
+      <if test="applicationTypeId != null">
+        AND a.application_type_id = #{applicationTypeId}
+      </if>
+      <if test="dateFrom != null">
+        AND a.created_at &gt;= #{dateFrom}::date
+      </if>
+      <if test="dateTo != null">
+        AND a.created_at &lt; (#{dateTo}::date + interval '1 day')
+      </if>
+  </select>
+
+  <select id="countGroupByStatus" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.StatusCountRow">
+    SELECT status, COUNT(*) AS count
+    FROM applications
+    WHERE applicant_id = #{applicantId}
+    GROUP BY status
+  </select>
+
+  <select id="findRecentByApplicantId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApplicationMapper$ApplicationSummaryRow">
+    SELECT a.id, a.title, at.name AS application_type_name, a.status, a.created_at
+    FROM applications a
+    JOIN application_types at ON a.application_type_id = at.id
+    WHERE a.applicant_id = #{applicantId}
+    ORDER BY a.updated_at DESC
+    LIMIT #{limit}
+  </select>
+
   <insert id="upsertFormValue">
     INSERT INTO application_form_values (application_id, form_field_definition_id, value)
     VALUES (#{applicationId}, #{formFieldDefinitionId}, #{value})

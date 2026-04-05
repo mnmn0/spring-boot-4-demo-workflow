@@ -16,4 +16,14 @@
     ORDER BY acted_at
   </select>
 
+  <select id="findByApplicationId" resultType="app.ninjin.springboottemplate.application.adapter.out.persistence.ApprovalActionSummaryRow">
+    SELECT s.step_order, u.name AS actor_name, aa.action_type, aa.comment, aa.acted_at
+    FROM approval_actions aa
+    JOIN approval_steps s ON aa.approval_step_id = s.id
+    JOIN approval_routes r ON s.approval_route_id = r.id
+    JOIN users u ON aa.actor_user_id = u.id
+    WHERE r.application_id = #{applicationId}
+    ORDER BY s.step_order, aa.acted_at
+  </select>
+
 </mapper>

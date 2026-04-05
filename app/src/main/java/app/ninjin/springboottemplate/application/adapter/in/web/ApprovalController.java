@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
+import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotApprovableException;
@@ -13,6 +14,7 @@ import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,16 +30,26 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 class ApprovalController {
 
+  private final ApplicationQueryUseCase applicationQueryUseCase;
   private final ApprovalUseCase approvalUseCase;
   private final AuthenticatedUserHolder authenticatedUserHolder;
   private final MessageSource messageSource;
 
   @GetMapping("/approvals")
-  String pendingList(@RequestParam(defaultValue = "1") int page, Model model, Locale locale) {
+  String pendingList(
+      @RequestParam(required = false) @Nullable Long applicationTypeId,
+      @RequestParam(required = false) @Nullable String applicantName,
+      @RequestParam(defaultValue = "1") int page,
+      Model model,
+      Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    PendingApprovalPage pendingPage = approvalUseCase.listPendingApprovals(userId, page);
+    PendingApprovalPage pendingPage =
+        approvalUseCase.listPendingApprovals(userId, applicationTypeId, applicantName, page);
 
     model.addAttribute("page", pendingPage);
+    model.addAttribute("currentTypeId", applicationTypeId);
+    model.addAttribute("currentApplicantName", applicantName);
+    model.addAttribute("applicationTypes", applicationQueryUseCase.listApplicationTypes());
     model.addAttribute("activeMenu", "approvals");
     return "approvals/list";
   }

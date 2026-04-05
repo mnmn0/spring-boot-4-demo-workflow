@@ -12,6 +12,8 @@ import app.ninjin.springboottemplate.application.application.port.out.ApplicantR
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
+import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
+import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository.ApprovalActionSummary;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
 import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
@@ -19,6 +21,7 @@ import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationFormValue;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import app.ninjin.springboottemplate.application.domain.ApprovalActionType;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
 import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
@@ -41,6 +44,7 @@ class ApplicationQueryServiceTest {
 
   @Mock ApplicationRepository applicationRepository;
   @Mock ApprovalRouteRepository approvalRouteRepository;
+  @Mock ApprovalActionRepository approvalActionRepository;
   @Mock ApplicationTypeReferenceRepository applicationTypeReferenceRepository;
   @Mock FormFieldReferenceRepository formFieldReferenceRepository;
   @Mock ApplicantReferenceRepository applicantReferenceRepository;
@@ -82,6 +86,7 @@ class ApplicationQueryServiceTest {
               50L, 10L, 0, 200L, ApprovalStepType.APPROVE, ApprovalStepStatus.CURRENT, NOW, NOW);
       given(approvalRouteRepository.findStepsByRouteId(10L)).willReturn(List.of(step));
       given(applicantReferenceRepository.findUserNameById(200L)).willReturn(Optional.of("承認者花子"));
+      given(approvalActionRepository.findByApplicationId(1L)).willReturn(List.of());
 
       var result = service.findDetailById(1L);
 
@@ -90,6 +95,33 @@ class ApplicationQueryServiceTest {
       assertThat(result.applicantName()).isEqualTo("申請者太郎");
       assertThat(result.approvalSteps()).hasSize(1);
       assertThat(result.stepAssigneeNames()).containsEntry(50L, "承認者花子");
+      assertThat(result.approvalActions()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("承認操作履歴を含む申請詳細を返すこと")
+    void returns_detail_with_approval_actions() {
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(inProgressApp(1L, 100L)));
+      given(applicationTypeReferenceRepository.findById(1L))
+          .willReturn(Optional.of(new ApplicationTypeReference(1L, "経費精算", null, true)));
+      given(applicantReferenceRepository.findUserNameById(100L)).willReturn(Optional.of("申請者太郎"));
+      given(applicationRepository.findFormValuesByApplicationId(1L)).willReturn(List.of());
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L)).willReturn(List.of());
+      given(approvalRouteRepository.findRouteByApplicationId(1L))
+          .willReturn(Optional.of(new ApprovalRoute(10L, 1L, NOW)));
+      given(approvalRouteRepository.findStepsByRouteId(10L)).willReturn(List.of());
+
+      var actionSummary =
+          new ApprovalActionSummary(0, "承認者花子", ApprovalActionType.APPROVE, "承認します", NOW);
+      given(approvalActionRepository.findByApplicationId(1L)).willReturn(List.of(actionSummary));
+
+      var result = service.findDetailById(1L);
+
+      assertThat(result.approvalActions()).hasSize(1);
+      assertThat(result.approvalActions().getFirst().actorName()).isEqualTo("承認者花子");
+      assertThat(result.approvalActions().getFirst().actionType())
+          .isEqualTo(ApprovalActionType.APPROVE);
+      assertThat(result.approvalActions().getFirst().comment()).isEqualTo("承認します");
     }
 
     @Test
@@ -120,7 +152,8 @@ class ApplicationQueryServiceTest {
               List.of(),
               new ApprovalRoute(10L, 1L, NOW),
               List.of(step),
-              java.util.Map.of(50L, "承認者"));
+              java.util.Map.of(50L, "承認者"),
+              List.of());
 
       assertThat(detail.canApprove(200L)).isTrue();
     }
@@ -139,7 +172,8 @@ class ApplicationQueryServiceTest {
               List.of(),
               new ApprovalRoute(10L, 1L, NOW),
               List.of(step),
-              java.util.Map.of(50L, "承認者"));
+              java.util.Map.of(50L, "承認者"),
+              List.of());
 
       assertThat(detail.canApprove(999L)).isFalse();
     }
@@ -149,7 +183,14 @@ class ApplicationQueryServiceTest {
     void canResubmit_returns_true_for_applicant_of_sent_back() {
       var detail =
           new ApplicationDetail(
-              sentBackApp(1L, 100L), "経費精算", "申請者", List.of(), null, List.of(), java.util.Map.of());
+              sentBackApp(1L, 100L),
+              "経費精算",
+              "申請者",
+              List.of(),
+              null,
+              List.of(),
+              java.util.Map.of(),
+              List.of());
 
       assertThat(detail.canResubmit(100L)).isTrue();
     }
@@ -159,7 +200,14 @@ class ApplicationQueryServiceTest {
     void canResubmit_returns_false_for_non_applicant() {
       var detail =
           new ApplicationDetail(
-              sentBackApp(1L, 100L), "経費精算", "申請者", List.of(), null, List.of(), java.util.Map.of());
+              sentBackApp(1L, 100L),
+              "経費精算",
+              "申請者",
+              List.of(),
+              null,
+              List.of(),
+              java.util.Map.of(),
+              List.of());
 
       assertThat(detail.canResubmit(999L)).isFalse();
     }
@@ -178,7 +226,8 @@ class ApplicationQueryServiceTest {
               List.of(),
               new ApprovalRoute(10L, 1L, NOW),
               List.of(step),
-              java.util.Map.of(50L, "承認者"));
+              java.util.Map.of(50L, "承認者"),
+              List.of());
 
       assertThat(detail.currentStepType(200L)).isEqualTo("APPROVE");
       assertThat(detail.currentStepOrder(200L)).isEqualTo(0);
@@ -198,7 +247,8 @@ class ApplicationQueryServiceTest {
               List.of(),
               new ApprovalRoute(10L, 1L, NOW),
               List.of(step),
-              java.util.Map.of(50L, "承認者"));
+              java.util.Map.of(50L, "承認者"),
+              List.of());
 
       assertThat(detail.currentStepType(999L)).isNull();
       assertThat(detail.currentStepOrder(999L)).isEqualTo(-1);
@@ -215,9 +265,12 @@ class ApplicationQueryServiceTest {
       var statuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
       var summaryRow =
           new ApplicationRepository.ApplicationSummaryRow(1L, "テスト申請", "経費精算", "DRAFT", NOW);
-      given(applicationRepository.findByApplicantId(100L, statuses, 0, 20))
+      given(
+              applicationRepository.findByApplicantIdFiltered(
+                  100L, statuses, null, null, null, 0, 20))
           .willReturn(List.of(summaryRow));
-      given(applicationRepository.countByApplicantId(100L, statuses)).willReturn(1L);
+      given(applicationRepository.countByApplicantIdFiltered(100L, statuses, null, null, null))
+          .willReturn(1L);
 
       var result = service.listByApplicant(100L, statuses, 1);
 

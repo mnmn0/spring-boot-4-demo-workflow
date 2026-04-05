@@ -1,5 +1,6 @@
 package app.ninjin.springboottemplate.application.adapter.out.persistence;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import org.apache.ibatis.annotations.Mapper;
@@ -30,6 +31,27 @@ interface ApplicationMapper {
 
   long countByApplicantId(
       @Param("applicantId") Long applicantId, @Param("statuses") Set<String> statuses);
+
+  List<ApplicationSummaryRow> findByApplicantIdFiltered(
+      @Param("applicantId") Long applicantId,
+      @Param("statuses") Set<String> statuses,
+      @Param("applicationTypeId") @Nullable Long applicationTypeId,
+      @Param("dateFrom") @Nullable LocalDate dateFrom,
+      @Param("dateTo") @Nullable LocalDate dateTo,
+      @Param("offset") int offset,
+      @Param("limit") int limit);
+
+  long countByApplicantIdFiltered(
+      @Param("applicantId") Long applicantId,
+      @Param("statuses") Set<String> statuses,
+      @Param("applicationTypeId") @Nullable Long applicationTypeId,
+      @Param("dateFrom") @Nullable LocalDate dateFrom,
+      @Param("dateTo") @Nullable LocalDate dateTo);
+
+  List<StatusCountRow> countGroupByStatus(@Param("applicantId") Long applicantId);
+
+  List<ApplicationSummaryRow> findRecentByApplicantId(
+      @Param("applicantId") Long applicantId, @Param("limit") int limit);
 
   void upsertFormValue(
       @Param("applicationId") Long applicationId,

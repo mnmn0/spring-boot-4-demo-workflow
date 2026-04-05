@@ -1,11 +1,13 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalActionDisplay;
 import app.ninjin.springboottemplate.application.application.port.in.FormValueDisplay;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
+import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
 import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
@@ -15,6 +17,7 @@ import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundExcep
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
 import app.ninjin.springboottemplate.application.domain.ApprovalStep;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
+  private final ApprovalActionRepository approvalActionRepository;
   private final ApplicationTypeReferenceRepository applicationTypeReferenceRepository;
   private final FormFieldReferenceRepository formFieldReferenceRepository;
   private final ApplicantReferenceRepository applicantReferenceRepository;
@@ -73,6 +77,14 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
           .ifPresent(name -> stepAssigneeNames.put(step.id(), name));
     }
 
+    List<ApprovalActionDisplay> approvalActions =
+        approvalActionRepository.findByApplicationId(applicationId).stream()
+            .map(
+                s ->
+                    new ApprovalActionDisplay(
+                        s.stepOrder(), s.actorName(), s.actionType(), s.comment(), s.actedAt()))
+            .toList();
+
     return new ApplicationDetail(
         app,
         applicationTypeName,
@@ -80,18 +92,27 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
         formValues,
         approvalRoute,
         approvalSteps,
-        stepAssigneeNames);
+        stepAssigneeNames,
+        approvalActions);
   }
 
   @Override
   public ApplicationPage listByApplicant(
-      Long applicantId, Set<ApplicationStatus> statuses, int page) {
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo,
+      int page) {
     int safePage = Math.max(1, page);
     int offset = (safePage - 1) * PAGE_SIZE;
 
     List<ApplicationRepository.ApplicationSummaryRow> rows =
-        applicationRepository.findByApplicantId(applicantId, statuses, offset, PAGE_SIZE);
-    long totalCount = applicationRepository.countByApplicantId(applicantId, statuses);
+        applicationRepository.findByApplicantIdFiltered(
+            applicantId, statuses, applicationTypeId, dateFrom, dateTo, offset, PAGE_SIZE);
+    long totalCount =
+        applicationRepository.countByApplicantIdFiltered(
+            applicantId, statuses, applicationTypeId, dateFrom, dateTo);
     int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
 
     List<ApplicationSummary> items =
@@ -107,6 +128,37 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
             .toList();
 
     return new ApplicationPage(items, totalCount, safePage, Math.max(1, totalPages));
+  }
+
+  @Override
+  public List<ApplicationTypeInfo> listApplicationTypes() {
+    return applicationTypeReferenceRepository.findAllEnabled().stream()
+        .map(t -> new ApplicationTypeInfo(t.id(), t.name()))
+        .toList();
+  }
+
+  @Override
+  public Map<ApplicationStatus, Long> countByApplicantGroupedByStatus(Long applicantId) {
+    Map<String, Long> raw = applicationRepository.countByApplicantIdGroupedByStatus(applicantId);
+    Map<ApplicationStatus, Long> result = new HashMap<>();
+    for (ApplicationStatus status : ApplicationStatus.values()) {
+      result.put(status, raw.getOrDefault(status.name(), 0L));
+    }
+    return result;
+  }
+
+  @Override
+  public List<ApplicationSummary> listRecentByApplicant(Long applicantId, int limit) {
+    return applicationRepository.findRecentByApplicantId(applicantId, limit).stream()
+        .map(
+            r ->
+                new ApplicationSummary(
+                    r.id(),
+                    r.title(),
+                    r.applicationTypeName(),
+                    ApplicationStatus.valueOf(r.status()),
+                    r.createdAt()))
+        .toList();
   }
 
   @Override

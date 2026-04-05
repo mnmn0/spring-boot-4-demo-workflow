@@ -97,6 +97,42 @@
         </div>
       </div>
 
+      <!-- Operation History -->
+      <div th:if="${not #lists.isEmpty(detail.approvalActions())}" class="card" style="margin-top: 1rem;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">
+          <h3 style="margin: 0; font-size: 1rem;">操作履歴</h3>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 80px;">ステップ</th>
+                <th>操作者</th>
+                <th>操作</th>
+                <th>コメント</th>
+                <th style="width: 140px;">日時</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="action : ${detail.approvalActions()}">
+                <td th:text="${action.stepOrder() + 1} + '番目'">1番目</td>
+                <td class="font-medium" th:text="${action.actorName()}">操作者</td>
+                <td>
+                  <span th:switch="${action.actionType().name()}">
+                    <span th:case="'APPROVE'" class="badge badge-success">承認</span>
+                    <span th:case="'REJECT'" class="badge badge-danger">却下</span>
+                    <span th:case="'SEND_BACK'" class="badge badge-warning">差し戻し</span>
+                    <span th:case="'CIRCULATE'" class="badge badge-secondary">回覧確認</span>
+                  </span>
+                </td>
+                <td class="text-sm text-muted" th:text="${action.comment() != null ? action.comment() : ''}"></td>
+                <td class="text-sm text-muted" th:text="${#temporals.format(action.actedAt(), 'yyyy/MM/dd HH:mm')}">日時</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Approval Actions (shown when current user is the assignee of the CURRENT step) -->
       <div th:if="${canApprove}" class="card" style="margin-top: 1rem;">
         <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200);">

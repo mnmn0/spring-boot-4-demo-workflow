@@ -24,20 +24,44 @@
         </div>
       </div>
 
+      <!-- Filters -->
+      <div class="card" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
+        <form th:action="@{/applications}" method="get" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end;">
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">申請種別</label>
+            <select name="applicationTypeId" class="form-input" style="min-width: 140px; padding: 0.35rem 0.5rem; font-size: 0.85rem;">
+              <option value="">すべて</option>
+              <option th:each="t : ${applicationTypes}" th:value="${t.id()}" th:text="${t.name()}" th:selected="${t.id() == currentTypeId}"></option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">申請日(From)</label>
+            <input type="date" name="dateFrom" class="form-input" style="padding: 0.35rem 0.5rem; font-size: 0.85rem;" th:value="${currentDateFrom}">
+          </div>
+          <div>
+            <label class="form-label" style="font-size: 0.75rem; margin-bottom: 0.25rem;">申請日(To)</label>
+            <input type="date" name="dateTo" class="form-input" style="padding: 0.35rem 0.5rem; font-size: 0.85rem;" th:value="${currentDateTo}">
+          </div>
+          <input type="hidden" name="status" th:if="${currentStatus != null}" th:value="${currentStatus}">
+          <button type="submit" class="btn btn-primary btn-sm">絞り込み</button>
+          <a th:href="@{/applications}" class="btn btn-ghost btn-sm">クリア</a>
+        </form>
+      </div>
+
       <!-- Status Filter -->
       <div class="card" style="margin-bottom: 1rem; padding: 0.75rem 1rem;">
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <a th:href="@{/applications}" class="btn btn-sm"
+          <a th:href="@{/applications(applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == null} ? ' btn-primary' : ' btn-ghost'">すべて (処理中)</a>
-          <a th:href="@{/applications(status='DRAFT')}" class="btn btn-sm"
+          <a th:href="@{/applications(status='DRAFT', applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == 'DRAFT'} ? ' btn-primary' : ' btn-ghost'">下書き</a>
-          <a th:href="@{/applications(status='IN_PROGRESS')}" class="btn btn-sm"
+          <a th:href="@{/applications(status='IN_PROGRESS', applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == 'IN_PROGRESS'} ? ' btn-primary' : ' btn-ghost'">承認待ち</a>
-          <a th:href="@{/applications(status='APPROVED')}" class="btn btn-sm"
+          <a th:href="@{/applications(status='APPROVED', applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == 'APPROVED'} ? ' btn-primary' : ' btn-ghost'">承認済み</a>
-          <a th:href="@{/applications(status='REJECTED')}" class="btn btn-sm"
+          <a th:href="@{/applications(status='REJECTED', applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == 'REJECTED'} ? ' btn-primary' : ' btn-ghost'">却下</a>
-          <a th:href="@{/applications(status='SENT_BACK')}" class="btn btn-sm"
+          <a th:href="@{/applications(status='SENT_BACK', applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo})}" class="btn btn-sm"
              th:classappend="${currentStatus == 'SENT_BACK'} ? ' btn-primary' : ' btn-ghost'">差し戻し</a>
         </div>
       </div>
@@ -92,16 +116,16 @@
         <!-- Pagination -->
         <div th:if="${page.totalPages() > 1}" style="display: flex; justify-content: center; gap: 0.5rem; padding: 1rem;">
           <a th:if="${page.currentPage() > 1}"
-             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() - 1})}"
+             th:href="@{/applications(status=${currentStatus}, applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo}, page=${page.currentPage() - 1})}"
              class="btn btn-ghost btn-sm">前へ</a>
           <span th:each="p : ${#numbers.sequence(1, page.totalPages())}">
             <a th:if="${p != page.currentPage()}"
-               th:href="@{/applications(status=${currentStatus}, page=${p})}"
+               th:href="@{/applications(status=${currentStatus}, applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo}, page=${p})}"
                class="btn btn-ghost btn-sm" th:text="${p}">1</a>
             <span th:if="${p == page.currentPage()}" class="btn btn-primary btn-sm" th:text="${p}">1</span>
           </span>
           <a th:if="${page.currentPage() < page.totalPages()}"
-             th:href="@{/applications(status=${currentStatus}, page=${page.currentPage() + 1})}"
+             th:href="@{/applications(status=${currentStatus}, applicationTypeId=${currentTypeId}, dateFrom=${currentDateFrom}, dateTo=${currentDateTo}, page=${page.currentPage() + 1})}"
              class="btn btn-ghost btn-sm">次へ</a>
         </div>
       </div>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ダッシュボード')}"></head>
+<body>
+<div class="layout">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+
+  <main class="main">
+    <header th:replace="~{fragments/layout :: topbar('ダッシュボード')}"></header>
+
+    <div class="content">
+      <div th:replace="~{fragments/layout :: alerts}"></div>
+
+      <div class="page-header">
+        <div class="page-header-text">
+          <h2>ダッシュボード</h2>
+          <p>申請状況と承認待ちを一目で確認できます。</p>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-grid">
+        <a th:href="@{/applications}" class="summary-card" style="text-decoration: none; color: inherit;">
+          <div class="summary-card-icon blue">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="summary-label">自分の申請</div>
+          <div class="summary-value" th:text="${summary.totalApplicationCount()}">0</div>
+          <div class="summary-sub">
+            <span th:text="'下書き ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.domain.ApplicationStatus).DRAFT)}">0</span>
+            <span> / </span>
+            <span th:text="'承認待ち ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.domain.ApplicationStatus).IN_PROGRESS)}">0</span>
+          </div>
+        </a>
+
+        <a th:href="@{/approvals}" class="summary-card" style="text-decoration: none; color: inherit;">
+          <div class="summary-card-icon amber">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="summary-label">承認待ち</div>
+          <div class="summary-value" th:text="${summary.pendingApprovalCount()}">0</div>
+          <div class="summary-sub">代理承認分を含む</div>
+        </a>
+
+        <a th:href="@{/circulations}" class="summary-card" style="text-decoration: none; color: inherit;">
+          <div class="summary-card-icon green">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="summary-label">回覧待ち</div>
+          <div class="summary-value" th:text="${summary.pendingCirculationCount()}">0</div>
+          <div class="summary-sub">確認が必要な申請</div>
+        </a>
+
+        <div class="summary-card">
+          <div class="summary-card-icon indigo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </div>
+          <div class="summary-label">未読通知</div>
+          <div class="summary-value" th:text="${summary.unreadNotificationCount()}">0</div>
+          <div class="summary-sub">新着のお知らせ</div>
+        </div>
+      </div>
+
+      <!-- Recent Applications -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="margin: 0; font-size: 1rem;">直近の申請</h3>
+          <a th:href="@{/applications}" class="text-sm" style="color: var(--primary);">すべて見る →</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>タイトル</th>
+                <th>申請種別</th>
+                <th>ステータス</th>
+                <th>作成日</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${summary.recentApplications()}">
+                <td class="font-medium">
+                  <a th:if="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}/edit(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
+                  <a th:unless="${item.status().name() == 'DRAFT'}" th:href="@{/applications/{id}(id=${item.id()})}" th:text="${item.title()}">タイトル</a>
+                </td>
+                <td class="text-sm text-muted" th:text="${item.applicationTypeName()}">種別</td>
+                <td>
+                  <span th:switch="${item.status().name()}">
+                    <span th:case="'DRAFT'" class="badge badge-secondary">下書き</span>
+                    <span th:case="'IN_PROGRESS'" class="badge badge-warning">承認待ち</span>
+                    <span th:case="'APPROVED'" class="badge badge-success">承認済み</span>
+                    <span th:case="'REJECTED'" class="badge badge-danger">却下</span>
+                    <span th:case="'SENT_BACK'" class="badge badge-warning">差し戻し</span>
+                  </span>
+                </td>
+                <td class="text-sm text-muted" th:text="${#temporals.format(item.createdAt(), 'yyyy/MM/dd')}">日付</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(summary.recentApplications())}">
+                <td colspan="4" style="text-align: center; color: var(--gray-400); padding: 2rem;">
+                  申請がありません。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Pending Approvals -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="margin: 0; font-size: 1rem;">承認待ち</h3>
+          <a th:href="@{/approvals}" class="text-sm" style="color: var(--primary);">すべて見る →</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>タイトル</th>
+                <th>申請種別</th>
+                <th>申請者</th>
+                <th>代理</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${summary.recentPendingApprovals()}">
+                <td class="font-medium">
+                  <a th:href="@{/applications/{id}(id=${item.applicationId()})}" th:text="${item.title()}">タイトル</a>
+                </td>
+                <td class="text-sm text-muted" th:text="${item.applicationTypeName()}">種別</td>
+                <td class="text-sm" th:text="${item.applicantName()}">申請者</td>
+                <td>
+                  <span th:if="${item.isProxy()}" class="badge badge-secondary">代理</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(summary.recentPendingApprovals())}">
+                <td colspan="4" style="text-align: center; color: var(--gray-400); padding: 2rem;">
+                  承認待ちの申請がありません。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Pending Circulations -->
+      <div class="card">
+        <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="margin: 0; font-size: 1rem;">回覧待ち</h3>
+          <a th:href="@{/circulations}" class="text-sm" style="color: var(--primary);">すべて見る →</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>タイトル</th>
+                <th>申請種別</th>
+                <th>申請者</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="item : ${summary.recentPendingCirculations()}">
+                <td class="font-medium">
+                  <a th:href="@{/applications/{id}(id=${item.applicationId()})}" th:text="${item.title()}">タイトル</a>
+                </td>
+                <td class="text-sm text-muted" th:text="${item.applicationTypeName()}">種別</td>
+                <td class="text-sm" th:text="${item.applicantName()}">申請者</td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(summary.recentPendingCirculations())}">
+                <td colspan="3" style="text-align: center; color: var(--gray-400); padding: 2rem;">
+                  回覧待ちの申請がありません。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

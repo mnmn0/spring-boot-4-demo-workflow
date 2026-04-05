@@ -7,6 +7,7 @@ import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
 import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +39,61 @@ public interface ApplicationQueryUseCase {
    * @param page ページ番号（1始まり）
    * @return ページネーション付き申請一覧
    */
-  ApplicationPage listByApplicant(Long applicantId, Set<ApplicationStatus> statuses, int page);
+  default ApplicationPage listByApplicant(
+      Long applicantId, Set<ApplicationStatus> statuses, int page) {
+    return listByApplicant(applicantId, statuses, null, null, null, page);
+  }
+
+  /**
+   * 指定ユーザーの申請一覧をフィルタ・ページネーション付きで取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @param statuses フィルタするステータスの集合
+   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
+   * @param dateFrom 申請日(From)（null の場合はフィルタなし）
+   * @param dateTo 申請日(To)（null の場合はフィルタなし）
+   * @param page ページ番号（1始まり）
+   * @return ページネーション付き申請一覧
+   */
+  ApplicationPage listByApplicant(
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo,
+      int page);
+
+  /**
+   * 有効な申請種別を全件取得する。
+   *
+   * @return 申請種別のリスト
+   */
+  List<ApplicationTypeInfo> listApplicationTypes();
+
+  /**
+   * 申請種別の情報。
+   *
+   * @param id 申請種別 ID
+   * @param name 申請種別名
+   */
+  record ApplicationTypeInfo(Long id, String name) {}
+
+  /**
+   * 指定ユーザーの申請件数をステータス別に取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @return ステータス → 件数のマップ
+   */
+  Map<ApplicationStatus, Long> countByApplicantGroupedByStatus(Long applicantId);
+
+  /**
+   * 指定ユーザーの直近の申請一覧を取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @param limit 取得件数
+   * @return 申請サマリーのリスト
+   */
+  List<ApplicationSummary> listRecentByApplicant(Long applicantId, int limit);
 
   /**
    * 新規申請フォーム表示用のデータを取得する。
@@ -70,6 +125,7 @@ public interface ApplicationQueryUseCase {
    * @param approvalRoute 承認ルート（未提出の場合は null）
    * @param approvalSteps 承認ステップ一覧
    * @param stepAssigneeNames ステップ ID → 担当者名のマップ
+   * @param approvalActions 承認操作履歴の表示用リスト
    */
   record ApplicationDetail(
       Application application,
@@ -78,7 +134,8 @@ public interface ApplicationQueryUseCase {
       List<FormValueDisplay> formValues,
       @Nullable ApprovalRoute approvalRoute,
       List<ApprovalStep> approvalSteps,
-      Map<Long, String> stepAssigneeNames) {
+      Map<Long, String> stepAssigneeNames,
+      List<ApprovalActionDisplay> approvalActions) {
 
     /** 指定ユーザーが現在のステップの承認者かどうかを判定する。 */
     public boolean canApprove(Long currentUserId) {

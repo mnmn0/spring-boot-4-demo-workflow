@@ -3,6 +3,7 @@ package app.ninjin.springboottemplate.application.application.port.out;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationFormValue;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -61,6 +62,44 @@ public interface ApplicationRepository {
       Long applicantId, Set<ApplicationStatus> statuses, int offset, int limit);
 
   /**
+   * 指定された申請者の申請一覧をフィルタ付きで取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @param statuses フィルタするステータスの集合
+   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
+   * @param dateFrom 申請日(From)（null の場合はフィルタなし）
+   * @param dateTo 申請日(To)（null の場合はフィルタなし）
+   * @param offset オフセット
+   * @param limit 取得件数
+   * @return 申請サマリー行のリスト
+   */
+  List<ApplicationSummaryRow> findByApplicantIdFiltered(
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo,
+      int offset,
+      int limit);
+
+  /**
+   * 指定された申請者の申請件数をフィルタ付きで取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @param statuses フィルタするステータスの集合
+   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
+   * @param dateFrom 申請日(From)（null の場合はフィルタなし）
+   * @param dateTo 申請日(To)（null の場合はフィルタなし）
+   * @return 申請件数
+   */
+  long countByApplicantIdFiltered(
+      Long applicantId,
+      Set<ApplicationStatus> statuses,
+      @Nullable Long applicationTypeId,
+      @Nullable LocalDate dateFrom,
+      @Nullable LocalDate dateTo);
+
+  /**
    * 指定された申請者の申請件数をステータスフィルタ付きで取得する。
    *
    * @param applicantId 申請者のユーザー ID
@@ -68,6 +107,23 @@ public interface ApplicationRepository {
    * @return 申請件数
    */
   long countByApplicantId(Long applicantId, Set<ApplicationStatus> statuses);
+
+  /**
+   * 指定された申請者の申請件数をステータス別にグループ化して取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @return ステータス文字列 → 件数のマップ
+   */
+  java.util.Map<String, Long> countByApplicantIdGroupedByStatus(Long applicantId);
+
+  /**
+   * 指定された申請者の直近の申請を取得する。
+   *
+   * @param applicantId 申請者のユーザー ID
+   * @param limit 取得件数
+   * @return 申請サマリー行のリスト（updated_at 降順）
+   */
+  List<ApplicationSummaryRow> findRecentByApplicantId(Long applicantId, int limit);
 
   /**
    * フォーム入力値を挿入または更新する（UPSERT）。

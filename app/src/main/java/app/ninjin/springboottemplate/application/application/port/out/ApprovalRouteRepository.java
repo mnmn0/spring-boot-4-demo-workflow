@@ -6,6 +6,7 @@ import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /** 承認ルートおよびステップの永続化を担う出力ポート。 */
 public interface ApprovalRouteRepository {
@@ -121,6 +122,40 @@ public interface ApprovalRouteRepository {
    * @return 件数
    */
   long countPendingApprovals(List<Long> assigneeIds, ApprovalStepType approvalType);
+
+  /**
+   * 承認待ち一覧をフィルタ付きで取得する。
+   *
+   * @param assigneeIds 担当者のユーザー ID リスト
+   * @param approvalType 承認タイプでフィルタ
+   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
+   * @param applicantName 申請者名（部分一致、null の場合はフィルタなし）
+   * @param offset オフセット
+   * @param limit 取得件数
+   * @return 承認待ちサマリー行のリスト
+   */
+  List<PendingApprovalRow> findPendingApprovalsFiltered(
+      List<Long> assigneeIds,
+      ApprovalStepType approvalType,
+      @Nullable Long applicationTypeId,
+      @Nullable String applicantName,
+      int offset,
+      int limit);
+
+  /**
+   * 承認待ち件数をフィルタ付きで取得する。
+   *
+   * @param assigneeIds 担当者のユーザー ID リスト
+   * @param approvalType 承認タイプでフィルタ
+   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
+   * @param applicantName 申請者名（部分一致、null の場合はフィルタなし）
+   * @return 件数
+   */
+  long countPendingApprovalsFiltered(
+      List<Long> assigneeIds,
+      ApprovalStepType approvalType,
+      @Nullable Long applicationTypeId,
+      @Nullable String applicantName);
 
   /**
    * 承認待ち一覧の行レコード。
