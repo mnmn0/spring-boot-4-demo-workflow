@@ -1,16 +1,16 @@
 package app.ninjin.springboottemplate.master.adapter.in.web;
 
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
-import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.InvalidConditionFieldException;
-import app.ninjin.springboottemplate.master.domain.RouteTemplate;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateNotFoundException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepLimitExceededException;
 import app.ninjin.springboottemplate.master.domain.RouteTemplateStepNotFoundException;
-import app.ninjin.springboottemplate.master.domain.StepType;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +44,7 @@ public class RouteTemplateController {
    */
   @GetMapping
   String index(@PathVariable Long applicationTypeId, Model model) {
-    RouteTemplateIndexData data = routeTemplateUseCase.loadIndexData(applicationTypeId);
+    RouteTemplateIndexDataDto data = routeTemplateUseCase.loadIndexData(applicationTypeId);
 
     model.addAttribute("applicationType", data.applicationType());
     model.addAttribute("routeTemplate", data.routeTemplate());
@@ -55,8 +55,8 @@ public class RouteTemplateController {
     model.addAttribute("positionNameMap", data.positionNameMap());
     model.addAttribute("users", data.users());
     model.addAttribute("positions", data.positions());
-    model.addAttribute("stepTypes", StepType.values());
-    model.addAttribute("approvalTypes", ApprovalType.values());
+    model.addAttribute("stepTypes", StepTypeDto.values());
+    model.addAttribute("approvalTypes", ApprovalTypeDto.values());
     model.addAttribute("activeMenu", "applicationTypes");
     return "route-template";
   }
@@ -221,7 +221,7 @@ public class RouteTemplateController {
   ResponseEntity<Void> reorderSteps(
       @PathVariable Long applicationTypeId,
       @RequestBody @Valid ReorderRouteTemplateStepsCommand command) {
-    RouteTemplate template =
+    RouteTemplateDto template =
         routeTemplateUseCase
             .findByApplicationTypeId(applicationTypeId)
             .orElseThrow(() -> new RouteTemplateNotFoundException(applicationTypeId));

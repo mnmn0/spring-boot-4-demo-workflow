@@ -1,12 +1,15 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FieldOption;
-import app.ninjin.springboottemplate.master.domain.FieldType;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
@@ -32,7 +35,7 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
 
   @Override
   @Transactional(readOnly = true)
-  public FormFieldIndexData loadIndexData(Long applicationTypeId) {
+  public FormFieldIndexDataDto loadIndexData(Long applicationTypeId) {
     ApplicationType applicationType =
         applicationTypeRepository
             .findById(applicationTypeId)
@@ -48,33 +51,39 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
       }
     }
 
-    return new FormFieldIndexData(applicationType, formFields, optionsJsonMap);
+    return new FormFieldIndexDataDto(
+        MasterDtoMapper.toDto(applicationType),
+        MasterDtoMapper.toFormFieldDefinitionDtoList(formFields),
+        optionsJsonMap);
   }
 
   @Override
   @Transactional(readOnly = true)
-  public List<FormFieldDefinition> findByApplicationTypeId(Long applicationTypeId) {
-    return formFieldDefinitionRepository.findByApplicationTypeId(applicationTypeId);
+  public List<FormFieldDefinitionDto> findByApplicationTypeId(Long applicationTypeId) {
+    return MasterDtoMapper.toFormFieldDefinitionDtoList(
+        formFieldDefinitionRepository.findByApplicationTypeId(applicationTypeId));
   }
 
   @Override
   @Transactional(readOnly = true)
-  public FormFieldDefinition findById(Long id) {
-    return formFieldDefinitionRepository
-        .findById(id)
-        .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+  public FormFieldDefinitionDto findById(Long id) {
+    FormFieldDefinition field =
+        formFieldDefinitionRepository
+            .findById(id)
+            .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+    return MasterDtoMapper.toDto(field);
   }
 
   @Override
-  public FormFieldDefinition create(
+  public FormFieldDefinitionDto create(
       Long applicationTypeId,
       String fieldName,
       String label,
-      FieldType fieldType,
+      FieldTypeDto fieldType,
       boolean required,
-      List<FieldOption> options,
+      List<FieldOptionDto> options,
       boolean usedForCondition) {
-    var applicationType =
+    ApplicationType applicationType =
         applicationTypeRepository
             .findById(applicationTypeId)
             .orElseThrow(() -> new ApplicationTypeNotFoundException(applicationTypeId));
@@ -85,32 +94,35 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
     }
 
     try {
-      String optionsJson = serializeOptions(options);
+      List<FieldOption> domainOptions = MasterDtoMapper.toFieldOptionDomainList(options);
+      String optionsJson = serializeOptions(domainOptions);
       Long id =
           formFieldDefinitionRepository.insert(
               applicationType.id(),
               fieldName,
               label,
-              fieldType,
+              MasterDtoMapper.toDomain(fieldType),
               required,
               optionsJson,
               usedForCondition);
-      return formFieldDefinitionRepository
-          .findById(id)
-          .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+      FormFieldDefinition created =
+          formFieldDefinitionRepository
+              .findById(id)
+              .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+      return MasterDtoMapper.toDto(created);
     } catch (DuplicateKeyException e) {
       throw new FormFieldNameAlreadyExistsException(fieldName);
     }
   }
 
   @Override
-  public FormFieldDefinition update(
+  public FormFieldDefinitionDto update(
       Long id,
       String fieldName,
       String label,
-      FieldType fieldType,
+      FieldTypeDto fieldType,
       boolean required,
-      List<FieldOption> options,
+      List<FieldOptionDto> options,
       boolean usedForCondition) {
     FormFieldDefinition existing =
         formFieldDefinitionRepository
@@ -123,16 +135,25 @@ public class FormFieldDefinitionApplicationService implements FormFieldDefinitio
     }
 
     try {
-      String optionsJson = serializeOptions(options);
+      List<FieldOption> domainOptions = MasterDtoMapper.toFieldOptionDomainList(options);
+      String optionsJson = serializeOptions(domainOptions);
       int affected =
           formFieldDefinitionRepository.update(
-              id, fieldName, label, fieldType, required, optionsJson, usedForCondition);
+              id,
+              fieldName,
+              label,
+              MasterDtoMapper.toDomain(fieldType),
+              required,
+              optionsJson,
+              usedForCondition);
       if (affected == 0) {
         throw new FormFieldDefinitionNotFoundException(id);
       }
-      return formFieldDefinitionRepository
-          .findById(id)
-          .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+      FormFieldDefinition updated =
+          formFieldDefinitionRepository
+              .findById(id)
+              .orElseThrow(() -> new FormFieldDefinitionNotFoundException(id));
+      return MasterDtoMapper.toDto(updated);
     } catch (DuplicateKeyException e) {
       throw new FormFieldNameAlreadyExistsException(fieldName);
     }

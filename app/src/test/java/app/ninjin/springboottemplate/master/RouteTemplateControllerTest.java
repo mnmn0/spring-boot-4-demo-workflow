@@ -13,12 +13,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.master.adapter.in.web.RouteTemplateController;
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase.RouteTemplateIndexData;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
-import app.ninjin.springboottemplate.master.domain.ApprovalType;
-import app.ninjin.springboottemplate.master.domain.RouteTemplate;
-import app.ninjin.springboottemplate.master.domain.RouteTemplateStep;
-import app.ninjin.springboottemplate.master.domain.StepType;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -43,9 +43,9 @@ class RouteTemplateControllerTest {
   @Test
   @DisplayName("ルートテンプレート未作成時にページが表示されること")
   void index_shows_create_button_when_no_template() throws Exception {
-    var applicationType = new ApplicationType(1L, "経費精算", null, true, NOW, NOW);
+    var applicationType = new ApplicationTypeDto(1L, "経費精算", null, true, NOW, NOW);
     var data =
-        new RouteTemplateIndexData(
+        new RouteTemplateIndexDataDto(
             applicationType,
             null,
             List.of(),
@@ -67,22 +67,22 @@ class RouteTemplateControllerTest {
   @Test
   @DisplayName("ルートテンプレート作成済み時にステップ一覧が表示されること")
   void index_shows_steps_when_template_exists() throws Exception {
-    var applicationType = new ApplicationType(1L, "経費精算", null, true, NOW, NOW);
-    var template = new RouteTemplate(1L, 1L, NOW, NOW);
+    var applicationType = new ApplicationTypeDto(1L, "経費精算", null, true, NOW, NOW);
+    var template = new RouteTemplateDto(1L, 1L, NOW, NOW);
     var step =
-        new RouteTemplateStep(
+        new RouteTemplateStepDto(
             10L,
             1L,
             0,
-            StepType.APPLICANT_MANAGER,
-            ApprovalType.APPROVE,
+            StepTypeDto.APPLICANT_MANAGER,
+            ApprovalTypeDto.APPROVE,
             null,
             null,
             null,
             NOW,
             NOW);
     var data =
-        new RouteTemplateIndexData(
+        new RouteTemplateIndexDataDto(
             applicationType,
             template,
             List.of(step),
@@ -104,7 +104,7 @@ class RouteTemplateControllerTest {
   @Test
   @DisplayName("ルートテンプレートを作成してリダイレクトされること")
   void create_redirects_with_success() throws Exception {
-    given(routeTemplateUseCase.create(1L)).willReturn(new RouteTemplate(1L, 1L, NOW, NOW));
+    given(routeTemplateUseCase.create(1L)).willReturn(new RouteTemplateDto(1L, 1L, NOW, NOW));
 
     mockMvc
         .perform(post("/application-types/1/route-template").with(csrf()))
@@ -117,12 +117,12 @@ class RouteTemplateControllerTest {
   @DisplayName("ステップを追加してリダイレクトされること")
   void addStep_redirects_with_success() throws Exception {
     var step =
-        new RouteTemplateStep(
+        new RouteTemplateStepDto(
             10L,
             1L,
             0,
-            StepType.APPLICANT_MANAGER,
-            ApprovalType.APPROVE,
+            StepTypeDto.APPLICANT_MANAGER,
+            ApprovalTypeDto.APPROVE,
             null,
             null,
             null,
@@ -130,7 +130,7 @@ class RouteTemplateControllerTest {
             NOW);
     given(
             routeTemplateUseCase.addStep(
-                1L, StepType.APPLICANT_MANAGER, ApprovalType.APPROVE, null, null, null))
+                1L, StepTypeDto.APPLICANT_MANAGER, ApprovalTypeDto.APPROVE, null, null, null))
         .willReturn(step);
 
     mockMvc
@@ -148,12 +148,12 @@ class RouteTemplateControllerTest {
   @DisplayName("ステップを更新してリダイレクトされること")
   void updateStep_redirects_with_success() throws Exception {
     var step =
-        new RouteTemplateStep(
+        new RouteTemplateStepDto(
             10L,
             1L,
             0,
-            StepType.DEPARTMENT_MANAGER,
-            ApprovalType.CIRCULATION,
+            StepTypeDto.DEPARTMENT_MANAGER,
+            ApprovalTypeDto.CIRCULATION,
             null,
             null,
             null,
@@ -161,7 +161,13 @@ class RouteTemplateControllerTest {
             NOW);
     given(
             routeTemplateUseCase.updateStep(
-                1L, 10L, StepType.DEPARTMENT_MANAGER, ApprovalType.CIRCULATION, null, null, null))
+                1L,
+                10L,
+                StepTypeDto.DEPARTMENT_MANAGER,
+                ApprovalTypeDto.CIRCULATION,
+                null,
+                null,
+                null))
         .willReturn(step);
 
     mockMvc

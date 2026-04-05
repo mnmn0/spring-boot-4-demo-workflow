@@ -1,6 +1,7 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
@@ -23,39 +24,41 @@ public class ApplicationTypeApplicationService implements ApplicationTypeUseCase
 
   @Override
   @Transactional(readOnly = true)
-  public List<ApplicationType> findAll() {
-    return applicationTypeRepository.findAll();
+  public List<ApplicationTypeDto> findAll() {
+    return MasterDtoMapper.toApplicationTypeDtoList(applicationTypeRepository.findAll());
   }
 
   @Override
   @Transactional(readOnly = true)
-  public List<ApplicationType> findAllEnabled() {
-    return applicationTypeRepository.findAllEnabled();
+  public List<ApplicationTypeDto> findAllEnabled() {
+    return MasterDtoMapper.toApplicationTypeDtoList(applicationTypeRepository.findAllEnabled());
   }
 
   @Override
   @Transactional(readOnly = true)
-  public Optional<ApplicationType> findById(Long id) {
-    return applicationTypeRepository.findById(id);
+  public Optional<ApplicationTypeDto> findById(Long id) {
+    return applicationTypeRepository.findById(id).map(MasterDtoMapper::toDto);
   }
 
   @Override
-  public ApplicationType create(String name, @Nullable String description) {
+  public ApplicationTypeDto create(String name, @Nullable String description) {
     if (applicationTypeRepository.existsByName(name)) {
       throw new ApplicationTypeNameAlreadyExistsException(name);
     }
     try {
       Long id = applicationTypeRepository.insert(name, description);
-      return applicationTypeRepository
-          .findById(id)
-          .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+      ApplicationType created =
+          applicationTypeRepository
+              .findById(id)
+              .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+      return MasterDtoMapper.toDto(created);
     } catch (DuplicateKeyException e) {
       throw new ApplicationTypeNameAlreadyExistsException(name);
     }
   }
 
   @Override
-  public ApplicationType update(Long id, String name, @Nullable String description) {
+  public ApplicationTypeDto update(Long id, String name, @Nullable String description) {
     if (applicationTypeRepository.existsByNameExcludingId(name, id)) {
       throw new ApplicationTypeNameAlreadyExistsException(name);
     }
@@ -64,16 +67,18 @@ public class ApplicationTypeApplicationService implements ApplicationTypeUseCase
       if (affected == 0) {
         throw new ApplicationTypeNotFoundException(id);
       }
-      return applicationTypeRepository
-          .findById(id)
-          .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+      ApplicationType updated =
+          applicationTypeRepository
+              .findById(id)
+              .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+      return MasterDtoMapper.toDto(updated);
     } catch (DuplicateKeyException e) {
       throw new ApplicationTypeNameAlreadyExistsException(name);
     }
   }
 
   @Override
-  public ApplicationType toggleEnabled(Long id) {
+  public ApplicationTypeDto toggleEnabled(Long id) {
     ApplicationType current =
         applicationTypeRepository
             .findById(id)
@@ -82,8 +87,10 @@ public class ApplicationTypeApplicationService implements ApplicationTypeUseCase
     if (affected == 0) {
       throw new ApplicationTypeNotFoundException(id);
     }
-    return applicationTypeRepository
-        .findById(id)
-        .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+    ApplicationType updated =
+        applicationTypeRepository
+            .findById(id)
+            .orElseThrow(() -> new ApplicationTypeNotFoundException(id));
+    return MasterDtoMapper.toDto(updated);
   }
 }

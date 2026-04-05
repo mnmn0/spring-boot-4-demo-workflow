@@ -1,11 +1,10 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
-import app.ninjin.springboottemplate.master.domain.FieldOption;
-import app.ninjin.springboottemplate.master.domain.FieldType;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
 import java.util.List;
-import java.util.Map;
 
 /** フォームフィールド定義に関するユースケースを定義するインターフェース。 */
 public interface FormFieldDefinitionUseCase {
@@ -18,19 +17,7 @@ public interface FormFieldDefinitionUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException
    *     申請種別が見つからない場合
    */
-  FormFieldIndexData loadIndexData(Long applicationTypeId);
-
-  /**
-   * フォームフィールド定義管理画面の一覧表示データ。
-   *
-   * @param applicationType 申請種別
-   * @param formFields フォームフィールド定義のリスト
-   * @param optionsJsonMap フィールド ID → オプション JSON 文字列のマップ
-   */
-  record FormFieldIndexData(
-      ApplicationType applicationType,
-      List<FormFieldDefinition> formFields,
-      Map<Long, String> optionsJsonMap) {}
+  FormFieldIndexDataDto loadIndexData(Long applicationTypeId);
 
   /**
    * 指定された申請種別のフォームフィールド定義を取得する（論理削除済みを除く）。
@@ -38,7 +25,7 @@ public interface FormFieldDefinitionUseCase {
    * @param applicationTypeId 申請種別 ID
    * @return フォームフィールド定義のリスト（field_order 昇順）
    */
-  List<FormFieldDefinition> findByApplicationTypeId(Long applicationTypeId);
+  List<FormFieldDefinitionDto> findByApplicationTypeId(Long applicationTypeId);
 
   /**
    * 指定された ID のフォームフィールド定義を取得する。
@@ -48,7 +35,7 @@ public interface FormFieldDefinitionUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException
    *     フィールドが見つからない場合
    */
-  FormFieldDefinition findById(Long id);
+  FormFieldDefinitionDto findById(Long id);
 
   /**
    * 新しいフォームフィールド定義を作成する。
@@ -66,13 +53,13 @@ public interface FormFieldDefinitionUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException
    *     同名のフィールドが既に存在する場合
    */
-  FormFieldDefinition create(
+  FormFieldDefinitionDto create(
       Long applicationTypeId,
       String fieldName,
       String label,
-      FieldType fieldType,
+      FieldTypeDto fieldType,
       boolean required,
-      List<FieldOption> options,
+      List<FieldOptionDto> options,
       boolean usedForCondition);
 
   /**
@@ -91,13 +78,13 @@ public interface FormFieldDefinitionUseCase {
    * @throws app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException
    *     同名のフィールドが既に存在する場合
    */
-  FormFieldDefinition update(
+  FormFieldDefinitionDto update(
       Long id,
       String fieldName,
       String label,
-      FieldType fieldType,
+      FieldTypeDto fieldType,
       boolean required,
-      List<FieldOption> options,
+      List<FieldOptionDto> options,
       boolean usedForCondition);
 
   /**

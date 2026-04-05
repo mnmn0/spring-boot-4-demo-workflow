@@ -14,10 +14,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase.FormFieldIndexData;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
-import app.ninjin.springboottemplate.master.domain.FieldType;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
 import app.ninjin.springboottemplate.master.domain.FormFieldDefinitionNotFoundException;
 import app.ninjin.springboottemplate.master.domain.FormFieldNameAlreadyExistsException;
 import java.time.OffsetDateTime;
@@ -41,20 +41,31 @@ class FormFieldDefinitionControllerTest {
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
-  private ApplicationType appType() {
-    return new ApplicationType(5L, "経費精算", "経費の精算申請", true, NOW, NOW);
+  private ApplicationTypeDto appType() {
+    return new ApplicationTypeDto(5L, "経費精算", "経費の精算申請", true, NOW, NOW);
   }
 
-  private FormFieldDefinition field(Long id, String fieldName) {
-    return new FormFieldDefinition(
-        id, 5L, 0, fieldName, fieldName, FieldType.TEXT, false, List.of(), false, false, NOW, NOW);
+  private FormFieldDefinitionDto field(Long id, String fieldName) {
+    return new FormFieldDefinitionDto(
+        id,
+        5L,
+        0,
+        fieldName,
+        fieldName,
+        FieldTypeDto.TEXT,
+        false,
+        List.of(),
+        false,
+        false,
+        NOW,
+        NOW);
   }
 
   @Test
   @WithMockUser
   @DisplayName("フォームフィールド一覧ページが表示されること")
   void index_returns_view() throws Exception {
-    var data = new FormFieldIndexData(appType(), List.of(field(1L, "amount")), Map.of());
+    var data = new FormFieldIndexDataDto(appType(), List.of(field(1L, "amount")), Map.of());
     given(formFieldDefinitionUseCase.loadIndexData(5L)).willReturn(data);
 
     mockMvc
@@ -73,15 +84,21 @@ class FormFieldDefinitionControllerTest {
     given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.create(
-                eq(5L), eq("amount"), eq("金額"), eq(FieldType.NUMBER), eq(true), any(), eq(false)))
+                eq(5L),
+                eq("amount"),
+                eq("金額"),
+                eq(FieldTypeDto.NUMBER),
+                eq(true),
+                any(),
+                eq(false)))
         .willReturn(
-            new FormFieldDefinition(
+            new FormFieldDefinitionDto(
                 1L,
                 5L,
                 0,
                 "amount",
                 "金額",
-                FieldType.NUMBER,
+                FieldTypeDto.NUMBER,
                 true,
                 List.of(),
                 false,
@@ -126,7 +143,13 @@ class FormFieldDefinitionControllerTest {
     given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.create(
-                eq(5L), eq("amount"), eq("金額"), eq(FieldType.NUMBER), eq(false), any(), eq(false)))
+                eq(5L),
+                eq("amount"),
+                eq("金額"),
+                eq(FieldTypeDto.NUMBER),
+                eq(false),
+                any(),
+                eq(false)))
         .willThrow(new FormFieldNameAlreadyExistsException("amount"));
 
     mockMvc
@@ -151,18 +174,18 @@ class FormFieldDefinitionControllerTest {
                 eq(1L),
                 eq("new_name"),
                 eq("新ラベル"),
-                eq(FieldType.TEXTAREA),
+                eq(FieldTypeDto.TEXTAREA),
                 eq(false),
                 any(),
                 eq(false)))
         .willReturn(
-            new FormFieldDefinition(
+            new FormFieldDefinitionDto(
                 1L,
                 5L,
                 0,
                 "new_name",
                 "新ラベル",
-                FieldType.TEXTAREA,
+                FieldTypeDto.TEXTAREA,
                 false,
                 List.of(),
                 false,
@@ -191,7 +214,7 @@ class FormFieldDefinitionControllerTest {
     given(optionsJsonParser.parse(any())).willReturn(List.of());
     given(
             formFieldDefinitionUseCase.update(
-                eq(99L), eq("name"), eq("ラベル"), eq(FieldType.TEXT), eq(false), any(), eq(false)))
+                eq(99L), eq("name"), eq("ラベル"), eq(FieldTypeDto.TEXT), eq(false), any(), eq(false)))
         .willThrow(new FormFieldDefinitionNotFoundException(99L));
 
     mockMvc

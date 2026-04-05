@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.master.adapter.in.web;
 
 import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.domain.FormFieldDefinition;
+import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,11 +27,11 @@ public class FormFieldPreviewApiController {
    * @return フォームフィールド定義のリスト（申請種別が存在しない場合は 404）
    */
   @GetMapping("/preview")
-  ResponseEntity<List<FormFieldDefinition>> preview(@PathVariable Long applicationTypeId) {
+  ResponseEntity<List<FormFieldDefinitionDto>> preview(@PathVariable Long applicationTypeId) {
     if (applicationTypeUseCase.findById(applicationTypeId).isEmpty()) {
       return ResponseEntity.notFound().build();
     }
-    List<FormFieldDefinition> fields =
+    List<FormFieldDefinitionDto> fields =
         formFieldDefinitionUseCase.findByApplicationTypeId(applicationTypeId);
     return ResponseEntity.ok(fields);
   }

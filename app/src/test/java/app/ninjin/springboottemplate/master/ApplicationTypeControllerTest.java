@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.master.adapter.in.web.ApplicationTypeController;
 import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
-import app.ninjin.springboottemplate.master.domain.ApplicationType;
+import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNotFoundException;
 import java.time.OffsetDateTime;
@@ -40,7 +40,7 @@ class ApplicationTypeControllerTest {
   @DisplayName("申請種別一覧ページが表示されること")
   void index_returns_view() throws Exception {
     given(applicationTypeUseCase.findAll())
-        .willReturn(List.of(new ApplicationType(1L, "経費精算", "経費の精算申請", true, NOW, NOW)));
+        .willReturn(List.of(new ApplicationTypeDto(1L, "経費精算", "経費の精算申請", true, NOW, NOW)));
 
     mockMvc
         .perform(get("/application-types"))
@@ -54,7 +54,7 @@ class ApplicationTypeControllerTest {
   @DisplayName("申請種別を作成してリダイレクトされること")
   void create_redirects() throws Exception {
     given(applicationTypeUseCase.create("経費精算", "経費の精算申請"))
-        .willReturn(new ApplicationType(1L, "経費精算", "経費の精算申請", true, NOW, NOW));
+        .willReturn(new ApplicationTypeDto(1L, "経費精算", "経費の精算申請", true, NOW, NOW));
 
     mockMvc
         .perform(
@@ -97,7 +97,7 @@ class ApplicationTypeControllerTest {
   @DisplayName("申請種別を更新してリダイレクトされること")
   void update_redirects() throws Exception {
     given(applicationTypeUseCase.update(1L, "稟議", "稟議申請"))
-        .willReturn(new ApplicationType(1L, "稟議", "稟議申請", true, NOW, NOW));
+        .willReturn(new ApplicationTypeDto(1L, "稟議", "稟議申請", true, NOW, NOW));
 
     mockMvc
         .perform(
@@ -133,7 +133,7 @@ class ApplicationTypeControllerTest {
   @DisplayName("申請種別の有効/無効を切り替えてリダイレクトされること")
   void toggle_enabled_redirects() throws Exception {
     given(applicationTypeUseCase.toggleEnabled(1L))
-        .willReturn(new ApplicationType(1L, "経費精算", "経費の精算申請", false, NOW, NOW));
+        .willReturn(new ApplicationTypeDto(1L, "経費精算", "経費の精算申請", false, NOW, NOW));
 
     mockMvc
         .perform(post("/application-types/1/toggle-enabled").with(csrf()))
