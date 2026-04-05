@@ -47,7 +47,7 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
   @Override
   public ApplicationDto create(
       Long applicationTypeId, Long applicantId, String title, Map<Long, String> formValues) {
-    var applicationType =
+    ApplicationTypeReferenceRepository.ApplicationTypeReference applicationType =
         applicationTypeReferenceRepository
             .findById(applicationTypeId)
             .filter(t -> t.enabled())
