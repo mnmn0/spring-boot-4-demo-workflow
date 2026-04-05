@@ -26,9 +26,9 @@ sidebar_position: 1
 
 | ファイル | 内容 | Phase |
 |---|---|---|
-| `V1__init.sql` | departments, positions, users（初期スキーマ） | Phase 1: 基盤 |
+| `V1__init.sql` | users（初期スキーマ） | Phase 1: 基盤 |
 | `V2__add_password_hash_to_users.sql` | users.password_hash 追加 | Phase 1: 基盤 |
-| `V3__create_departments_and_positions.sql` | departments / positions の拡張 | Phase 1: 基盤 |
+| `V3__create_departments_and_positions.sql` | departments, positions | Phase 1: 基盤 |
 | `V4__extend_users_for_management.sql` | users のユーザー管理向け拡張 | Phase 1: 基盤 |
 | `V5__add_users_position_index_and_role_check.sql` | インデックス・ロール制約 | Phase 1: 基盤 |
 | `V6__create_application_types.sql` | application_types | Phase 2: ワークフロー定義 |
