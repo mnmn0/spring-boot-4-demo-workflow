@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.application.adapter.in.web;
 
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase.ProxyApprovalListData;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
 import app.ninjin.springboottemplate.application.domain.CircularProxyException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
@@ -33,7 +33,7 @@ class ProxyApprovalController {
   @GetMapping
   String list(Model model, Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    ProxyApprovalListData data = proxyApprovalUseCase.loadListData(userId);
+    ProxyApprovalListDataDto data = proxyApprovalUseCase.loadListData(userId);
 
     model.addAttribute("proxyApprovals", data.proxyApprovals());
     model.addAttribute("userNames", data.userNames());

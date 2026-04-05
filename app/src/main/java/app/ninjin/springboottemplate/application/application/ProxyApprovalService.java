@@ -1,6 +1,9 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.UserOptionDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ProxyApprovalRepository;
 import app.ninjin.springboottemplate.application.domain.CircularProxyException;
@@ -28,7 +31,7 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public ProxyApprovalListData loadListData(Long currentUserId) {
+  public ProxyApprovalListDataDto loadListData(Long currentUserId) {
     List<ProxyApproval> proxyApprovals =
         proxyApprovalRepository.findByOriginalUserId(currentUserId);
     List<ApplicantReferenceRepository.UserReference> allUsers =
@@ -50,18 +53,25 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
       }
     }
 
-    return new ProxyApprovalListData(proxyApprovals, userNames, currentUserId, allUsers);
+    List<ProxyApprovalDto> proxyApprovalDtos =
+        proxyApprovals.stream().map(ApplicationDtoMappers::toDto).toList();
+    List<UserOptionDto> userOptionDtos =
+        allUsers.stream().map(ApplicationDtoMappers::toDto).toList();
+
+    return new ProxyApprovalListDataDto(
+        proxyApprovalDtos, userNames, currentUserId, userOptionDtos);
   }
 
   @Override
-  public ProxyApproval create(
+  public ProxyApprovalDto create(
       Long originalUserId, Long proxyUserId, LocalDate startDate, LocalDate endDate) {
     validateProxy(originalUserId, proxyUserId, startDate, endDate, null);
 
     Long id = proxyApprovalRepository.insert(originalUserId, proxyUserId, startDate, endDate);
-    return proxyApprovalRepository
-        .findById(id)
-        .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+    return ApplicationDtoMappers.toDto(
+        proxyApprovalRepository
+            .findById(id)
+            .orElseThrow(() -> new ProxyApprovalNotFoundException(id)));
   }
 
   @Override
@@ -95,16 +105,19 @@ public class ProxyApprovalService implements ProxyApprovalUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public List<ProxyApproval> findByOriginalUserId(Long originalUserId) {
-    return proxyApprovalRepository.findByOriginalUserId(originalUserId);
+  public List<ProxyApprovalDto> findByOriginalUserId(Long originalUserId) {
+    return proxyApprovalRepository.findByOriginalUserId(originalUserId).stream()
+        .map(ApplicationDtoMappers::toDto)
+        .toList();
   }
 
   @Override
   @Transactional(readOnly = true)
-  public ProxyApproval findById(Long id) {
-    return proxyApprovalRepository
-        .findById(id)
-        .orElseThrow(() -> new ProxyApprovalNotFoundException(id));
+  public ProxyApprovalDto findById(Long id) {
+    return ApplicationDtoMappers.toDto(
+        proxyApprovalRepository
+            .findById(id)
+            .orElseThrow(() -> new ProxyApprovalNotFoundException(id)));
   }
 
   private void validateProxy(

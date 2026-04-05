@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase.ProxyApprovalListData;
-import app.ninjin.springboottemplate.application.domain.ProxyApproval;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -48,7 +48,7 @@ class ProxyApprovalControllerTest {
   @Test
   @DisplayName("代理承認設定一覧ページが表示されること")
   void list_returns_view_with_list_data() throws Exception {
-    var data = new ProxyApprovalListData(List.of(), Map.of(), TEST_USER_ID, List.of());
+    var data = new ProxyApprovalListDataDto(List.of(), Map.of(), TEST_USER_ID, List.of());
     given(proxyApprovalUseCase.loadListData(TEST_USER_ID)).willReturn(data);
 
     mockMvc
@@ -63,7 +63,7 @@ class ProxyApprovalControllerTest {
   @DisplayName("代理承認設定を作成してリダイレクトされること")
   void create_redirects_on_success() throws Exception {
     var proxy =
-        new ProxyApproval(
+        new ProxyApprovalDto(
             1L, TEST_USER_ID, 2L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30), NOW, NOW);
     given(
             proxyApprovalUseCase.create(

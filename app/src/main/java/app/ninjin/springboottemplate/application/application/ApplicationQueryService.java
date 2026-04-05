@@ -1,8 +1,20 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalActionDisplay;
-import app.ninjin.springboottemplate.application.application.port.in.FormValueDisplay;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalActionDisplayDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalRouteDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.FormFieldInfoDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.FormValueDisplayDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository;
@@ -18,6 +30,7 @@ import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
 import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +57,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
   private final ApplicantReferenceRepository applicantReferenceRepository;
 
   @Override
-  public ApplicationDetail findDetailById(Long applicationId) {
+  public ApplicationDetailDto findDetailById(Long applicationId) {
     Application app =
         applicationRepository
             .findById(applicationId)
@@ -59,7 +72,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     String applicantName =
         applicantReferenceRepository.findUserNameById(app.applicantId()).orElse("不明");
 
-    List<FormValueDisplay> formValues =
+    List<FormValueDisplayDto> formValues =
         buildFormValueDisplays(applicationId, app.applicationTypeId());
 
     @Nullable ApprovalRoute approvalRoute =
@@ -77,29 +90,38 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
           .ifPresent(name -> stepAssigneeNames.put(step.id(), name));
     }
 
-    List<ApprovalActionDisplay> approvalActions =
+    List<ApprovalActionDisplayDto> approvalActions =
         approvalActionRepository.findByApplicationId(applicationId).stream()
             .map(
                 s ->
-                    new ApprovalActionDisplay(
-                        s.stepOrder(), s.actorName(), s.actionType(), s.comment(), s.actedAt()))
+                    new ApprovalActionDisplayDto(
+                        s.stepOrder(),
+                        s.actorName(),
+                        ApplicationDtoMappers.toDto(s.actionType()),
+                        s.comment(),
+                        s.actedAt()))
             .toList();
 
-    return new ApplicationDetail(
-        app,
+    @Nullable ApprovalRouteDto approvalRouteDto =
+        approvalRoute != null ? ApplicationDtoMappers.toDto(approvalRoute) : null;
+    List<ApprovalStepDto> approvalStepDtos =
+        approvalSteps.stream().map(ApplicationDtoMappers::toDto).toList();
+
+    return new ApplicationDetailDto(
+        ApplicationDtoMappers.toDto(app),
         applicationTypeName,
         applicantName,
         formValues,
-        approvalRoute,
-        approvalSteps,
+        approvalRouteDto,
+        approvalStepDtos,
         stepAssigneeNames,
         approvalActions);
   }
 
   @Override
-  public ApplicationPage listByApplicant(
+  public ApplicationPageDto listByApplicant(
       Long applicantId,
-      Set<ApplicationStatus> statuses,
+      Set<ApplicationStatusDto> statuses,
       @Nullable Long applicationTypeId,
       @Nullable LocalDate dateFrom,
       @Nullable LocalDate dateTo,
@@ -107,77 +129,84 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     int safePage = Math.max(1, page);
     int offset = (safePage - 1) * PAGE_SIZE;
 
+    Set<ApplicationStatus> domainStatuses =
+        statuses.stream().map(ApplicationDtoMappers::toDomain).collect(Collectors.toSet());
+
     List<ApplicationRepository.ApplicationSummaryRow> rows =
         applicationRepository.findByApplicantIdFiltered(
-            applicantId, statuses, applicationTypeId, dateFrom, dateTo, offset, PAGE_SIZE);
+            applicantId, domainStatuses, applicationTypeId, dateFrom, dateTo, offset, PAGE_SIZE);
     long totalCount =
         applicationRepository.countByApplicantIdFiltered(
-            applicantId, statuses, applicationTypeId, dateFrom, dateTo);
+            applicantId, domainStatuses, applicationTypeId, dateFrom, dateTo);
     int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
 
-    List<ApplicationSummary> items =
+    List<ApplicationSummaryDto> items =
         rows.stream()
             .map(
                 r ->
-                    new ApplicationSummary(
+                    new ApplicationSummaryDto(
                         r.id(),
                         r.title(),
                         r.applicationTypeName(),
-                        ApplicationStatus.valueOf(r.status()),
+                        ApplicationDtoMappers.toDto(ApplicationStatus.valueOf(r.status())),
                         r.createdAt()))
             .toList();
 
-    return new ApplicationPage(items, totalCount, safePage, Math.max(1, totalPages));
+    return new ApplicationPageDto(items, totalCount, safePage, Math.max(1, totalPages));
   }
 
   @Override
-  public List<ApplicationTypeInfo> listApplicationTypes() {
+  public List<ApplicationTypeInfoSummaryDto> listApplicationTypes() {
     return applicationTypeReferenceRepository.findAllEnabled().stream()
-        .map(t -> new ApplicationTypeInfo(t.id(), t.name()))
+        .map(t -> new ApplicationTypeInfoSummaryDto(t.id(), t.name()))
         .toList();
   }
 
   @Override
-  public Map<ApplicationStatus, Long> countByApplicantGroupedByStatus(Long applicantId) {
+  public Map<ApplicationStatusDto, Long> countByApplicantGroupedByStatus(Long applicantId) {
     Map<String, Long> raw = applicationRepository.countByApplicantIdGroupedByStatus(applicantId);
-    Map<ApplicationStatus, Long> result = new HashMap<>();
+    Map<ApplicationStatusDto, Long> result = new EnumMap<>(ApplicationStatusDto.class);
     for (ApplicationStatus status : ApplicationStatus.values()) {
-      result.put(status, raw.getOrDefault(status.name(), 0L));
+      result.put(ApplicationDtoMappers.toDto(status), raw.getOrDefault(status.name(), 0L));
     }
     return result;
   }
 
   @Override
-  public List<ApplicationSummary> listRecentByApplicant(Long applicantId, int limit) {
+  public List<ApplicationSummaryDto> listRecentByApplicant(Long applicantId, int limit) {
     return applicationRepository.findRecentByApplicantId(applicantId, limit).stream()
         .map(
             r ->
-                new ApplicationSummary(
+                new ApplicationSummaryDto(
                     r.id(),
                     r.title(),
                     r.applicationTypeName(),
-                    ApplicationStatus.valueOf(r.status()),
+                    ApplicationDtoMappers.toDto(ApplicationStatus.valueOf(r.status())),
                     r.createdAt()))
         .toList();
   }
 
   @Override
-  public NewFormData getNewFormData(@Nullable Long applicationTypeId) {
+  public NewFormDataDto getNewFormData(@Nullable Long applicationTypeId) {
     List<ApplicationTypeReference> types = applicationTypeReferenceRepository.findAllEnabled();
 
     if (types.isEmpty()) {
-      return new NewFormData(types, List.of(), null);
+      return new NewFormDataDto(List.of(), List.of(), null);
     }
 
     Long selectedTypeId = applicationTypeId != null ? applicationTypeId : types.getFirst().id();
     List<FormFieldReference> fields =
         formFieldReferenceRepository.findByApplicationTypeId(selectedTypeId);
 
-    return new NewFormData(types, fields, selectedTypeId);
+    List<ApplicationTypeInfoDto> typeDtos =
+        types.stream().map(ApplicationDtoMappers::toDto).toList();
+    List<FormFieldInfoDto> fieldDtos = fields.stream().map(ApplicationDtoMappers::toDto).toList();
+
+    return new NewFormDataDto(typeDtos, fieldDtos, selectedTypeId);
   }
 
   @Override
-  public EditFormData getEditFormData(Long applicationId, Long applicantId) {
+  public EditFormDataDto getEditFormData(Long applicationId, Long applicantId) {
     Application app =
         applicationRepository
             .findById(applicationId)
@@ -205,10 +234,13 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
       }
     }
 
-    return new EditFormData(app, applicationTypeName, fields, formValueMap);
+    ApplicationDto appDto = ApplicationDtoMappers.toDto(app);
+    List<FormFieldInfoDto> fieldDtos = fields.stream().map(ApplicationDtoMappers::toDto).toList();
+
+    return new EditFormDataDto(appDto, applicationTypeName, fieldDtos, formValueMap);
   }
 
-  private List<FormValueDisplay> buildFormValueDisplays(
+  private List<FormValueDisplayDto> buildFormValueDisplays(
       Long applicationId, Long applicationTypeId) {
     List<ApplicationFormValue> formValues =
         applicationRepository.findFormValuesByApplicationId(applicationId);
@@ -224,7 +256,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
             field -> {
               ApplicationFormValue fv = valueMap.get(field.id());
               String value = fv != null ? fv.value() : null;
-              return new FormValueDisplay(field.id(), field.fieldName(), field.label(), value);
+              return new FormValueDisplayDto(field.id(), field.fieldName(), field.label(), value);
             })
         .toList();
   }

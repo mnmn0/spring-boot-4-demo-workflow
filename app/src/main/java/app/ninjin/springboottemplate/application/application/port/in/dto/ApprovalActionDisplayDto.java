@@ -1,11 +1,10 @@
-package app.ninjin.springboottemplate.application.application.port.in;
+package app.ninjin.springboottemplate.application.application.port.in.dto;
 
-import app.ninjin.springboottemplate.application.domain.ApprovalActionType;
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 承認操作履歴の表示用レコード。
+ * 承認操作履歴の表示用 DTO。
  *
  * @param stepOrder ステップ順序
  * @param actorName 操作者名
@@ -13,9 +12,9 @@ import org.jspecify.annotations.Nullable;
  * @param comment コメント
  * @param actedAt 操作日時
  */
-public record ApprovalActionDisplay(
+public record ApprovalActionDisplayDto(
     int stepOrder,
     String actorName,
-    ApprovalActionType actionType,
+    ApprovalActionTypeDto actionType,
     @Nullable String comment,
     OffsetDateTime actedAt) {}

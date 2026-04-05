@@ -2,7 +2,7 @@ package app.ninjin.springboottemplate.application.adapter.in.web;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotApprovableException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
@@ -43,7 +43,7 @@ class ApprovalController {
       Model model,
       Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    PendingApprovalPage pendingPage =
+    PendingApprovalPageDto pendingPage =
         approvalUseCase.listPendingApprovals(userId, applicationTypeId, applicantName, page);
 
     model.addAttribute("page", pendingPage);
@@ -218,7 +218,7 @@ class ApprovalController {
   @GetMapping("/circulations")
   String circulationList(@RequestParam(defaultValue = "1") int page, Model model, Locale locale) {
     Long userId = authenticatedUserHolder.getCurrentUserId();
-    PendingApprovalPage pendingPage = approvalUseCase.listPendingCirculations(userId, page);
+    PendingApprovalPageDto pendingPage = approvalUseCase.listPendingCirculations(userId, page);
 
     model.addAttribute("page", pendingPage);
     model.addAttribute("activeMenu", "circulations");

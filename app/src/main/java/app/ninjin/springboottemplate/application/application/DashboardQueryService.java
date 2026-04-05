@@ -1,12 +1,14 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase.ApplicationSummary;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalSummary;
 import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.DashboardSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.out.NotificationCountReferenceRepository;
-import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -26,28 +28,26 @@ public class DashboardQueryService implements DashboardQueryUseCase {
   private final NotificationCountReferenceRepository notificationCountReferenceRepository;
 
   @Override
-  public DashboardSummary getDashboardSummary(Long userId) {
-    Map<ApplicationStatus, Long> countByStatus =
+  public DashboardSummaryDto getDashboardSummary(Long userId) {
+    Map<ApplicationStatusDto, Long> countByStatus =
         applicationQueryUseCase.countByApplicantGroupedByStatus(userId);
 
     long totalApplicationCount = countByStatus.values().stream().mapToLong(Long::longValue).sum();
 
-    ApprovalUseCase.PendingApprovalPage approvalPage =
-        approvalUseCase.listPendingApprovals(userId, 1);
-    ApprovalUseCase.PendingApprovalPage circulationPage =
-        approvalUseCase.listPendingCirculations(userId, 1);
+    PendingApprovalPageDto approvalPage = approvalUseCase.listPendingApprovals(userId, 1);
+    PendingApprovalPageDto circulationPage = approvalUseCase.listPendingCirculations(userId, 1);
 
     long unreadCount = notificationCountReferenceRepository.countUnreadByUserId(userId);
 
-    List<ApplicationSummary> recentApplications =
+    List<ApplicationSummaryDto> recentApplications =
         applicationQueryUseCase.listRecentByApplicant(userId, RECENT_LIMIT);
 
-    List<PendingApprovalSummary> recentApprovals =
+    List<PendingApprovalSummaryDto> recentApprovals =
         approvalPage.items().stream().limit(RECENT_LIMIT).toList();
-    List<PendingApprovalSummary> recentCirculations =
+    List<PendingApprovalSummaryDto> recentCirculations =
         circulationPage.items().stream().limit(RECENT_LIMIT).toList();
 
-    return new DashboardSummary(
+    return new DashboardSummaryDto(
         countByStatus,
         totalApplicationCount,
         approvalPage.totalCount(),

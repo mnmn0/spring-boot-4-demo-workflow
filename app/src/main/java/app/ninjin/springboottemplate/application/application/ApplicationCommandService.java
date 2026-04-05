@@ -2,6 +2,7 @@ package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository.UserReference;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
@@ -44,7 +45,7 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
   private final ApplicationEventPublisher eventPublisher;
 
   @Override
-  public Application create(
+  public ApplicationDto create(
       Long applicationTypeId, Long applicantId, String title, Map<Long, String> formValues) {
     var applicationType =
         applicationTypeReferenceRepository
@@ -56,9 +57,10 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
     Long applicationId = applicationRepository.insert(applicationType.id(), applicantId, title);
     saveFormValues(applicationId, applicationType.id(), formValues);
 
-    return applicationRepository
-        .findById(applicationId)
-        .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+    return ApplicationDtoMappers.toDto(
+        applicationRepository
+            .findById(applicationId)
+            .orElseThrow(() -> new ApplicationNotFoundException(applicationId)));
   }
 
   @Override

@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +47,7 @@ class ApprovalControllerTest {
   @Test
   @DisplayName("承認待ち一覧ページが表示されること")
   void pendingList_returns_view_with_page_data() throws Exception {
-    var page = new PendingApprovalPage(List.of(), 0L, 1, 0);
+    var page = new PendingApprovalPageDto(List.of(), 0L, 1, 0);
     given(approvalUseCase.listPendingApprovals(eq(TEST_USER_ID), any(), any(), eq(1)))
         .willReturn(page);
     given(applicationQueryUseCase.listApplicationTypes()).willReturn(List.of());
@@ -137,7 +137,7 @@ class ApprovalControllerTest {
   @Test
   @DisplayName("回覧待ち一覧ページが表示されること")
   void circulationList_returns_view_with_page_data() throws Exception {
-    var page = new PendingApprovalPage(List.of(), 0L, 1, 0);
+    var page = new PendingApprovalPageDto(List.of(), 0L, 1, 0);
     given(approvalUseCase.listPendingCirculations(TEST_USER_ID, 1)).willReturn(page);
 
     mockMvc

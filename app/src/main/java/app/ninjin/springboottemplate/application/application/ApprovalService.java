@@ -7,6 +7,8 @@ import app.ninjin.springboottemplate.application.application.event.ApplicationSe
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.event.ProxyApprovedEvent;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
@@ -243,18 +245,18 @@ public class ApprovalService implements ApprovalUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public PendingApprovalPage listPendingApprovals(
+  public PendingApprovalPageDto listPendingApprovals(
       Long userId, @Nullable Long applicationTypeId, @Nullable String applicantName, int page) {
     return listPending(userId, ApprovalStepType.APPROVE, applicationTypeId, applicantName, page);
   }
 
   @Override
   @Transactional(readOnly = true)
-  public PendingApprovalPage listPendingCirculations(Long userId, int page) {
+  public PendingApprovalPageDto listPendingCirculations(Long userId, int page) {
     return listPending(userId, ApprovalStepType.CIRCULATION, null, null, page);
   }
 
-  private PendingApprovalPage listPending(
+  private PendingApprovalPageDto listPending(
       Long userId,
       ApprovalStepType approvalType,
       @Nullable Long applicationTypeId,
@@ -276,7 +278,7 @@ public class ApprovalService implements ApprovalUseCase {
     Set<Long> proxyOriginalUserIds =
         assigneeIds.stream().filter(id -> !id.equals(userId)).collect(Collectors.toSet());
 
-    List<PendingApprovalSummary> items =
+    List<PendingApprovalSummaryDto> items =
         rows.stream()
             .map(
                 row -> {
@@ -287,7 +289,7 @@ public class ApprovalService implements ApprovalUseCase {
                               .findUserNameById(row.assigneeId())
                               .orElse("不明")
                           : null;
-                  return new PendingApprovalSummary(
+                  return new PendingApprovalSummaryDto(
                       row.stepId(),
                       row.applicationId(),
                       row.title(),
@@ -300,7 +302,7 @@ public class ApprovalService implements ApprovalUseCase {
                 })
             .toList();
 
-    return new PendingApprovalPage(items, totalCount, safePage, Math.max(1, totalPages));
+    return new PendingApprovalPageDto(items, totalCount, safePage, Math.max(1, totalPages));
   }
 
   private List<Long> buildAssigneeIds(Long userId) {
