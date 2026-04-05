@@ -79,14 +79,14 @@ CREATE TABLE positions (
 
 ### users（ユーザー）
 
-システムのユーザーを管理する。認証情報（email + password）と組織上の所属（department + position）を持つ。
+システムのユーザーを管理する。認証はマジックリンク（パスワードレス）を採用しており、`password_hash` は NULL 許容で残している（V14）。組織上の所属（department + position）を持つ。
 
 | カラム名 | 型 | NOT NULL | デフォルト | 説明 |
 |---|---|---|---|---|
 | id | BIGSERIAL | ○ | auto | 主キー |
 | name | VARCHAR(255) | ○ | - | 表示名 |
 | email | VARCHAR(255) | ○ | - | メールアドレス（ログイン ID） |
-| password | VARCHAR(255) | ○ | - | BCrypt ハッシュ済みパスワード |
+| password_hash | VARCHAR(255) | - | NULL | BCrypt ハッシュ（マジックリンク移行後は未使用。V14 で NULL 許容に変更） |
 | department_id | BIGINT | - | NULL | 所属部署 |
 | position_id | BIGINT | - | NULL | 役職 |
 | role | VARCHAR(50) | ○ | 'USER' | ロール（ADMIN / USER） |
@@ -110,7 +110,7 @@ CREATE TABLE users (
     id            BIGSERIAL PRIMARY KEY,
     name          VARCHAR(255) NOT NULL,
     email         VARCHAR(255) NOT NULL UNIQUE,
-    password      VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255),                 -- V14 で NULL 許容に変更
     department_id BIGINT REFERENCES departments(id),
     position_id   BIGINT REFERENCES positions(id),
     role          VARCHAR(50) NOT NULL DEFAULT 'USER',
@@ -543,24 +543,65 @@ CREATE INDEX idx_proxy_approvals_proxy ON proxy_approvals(proxy_user_id, start_d
 
 ---
 
-## Phase 4: UX
+## Phase 4: 認証強化（パスワードレス）
 
-### notifications（通知）
+### magic_link_tokens（マジックリンクトークン）
 
-アプリ内通知を管理する。ワークフローイベント発生時に Spring Modulith のイベントリスナー経由で生成される。
+メール宛に発行する 1 回限りの認証トークン。V13 で追加。
 
 | カラム名 | 型 | NOT NULL | デフォルト | 説明 |
 |---|---|---|---|---|
-| id | BIGSERIAL | ○ | auto | 主キー |
-| user_id | BIGINT | ○ | - | 通知先ユーザー |
-| title | VARCHAR(255) | ○ | - | 通知タイトル |
-| message | TEXT | ○ | - | 通知メッセージ |
-| notification_type | VARCHAR(50) | ○ | - | 通知種別 |
-| reference_id | BIGINT | - | NULL | 関連する申請 ID |
-| is_read | BOOLEAN | ○ | FALSE | 既読フラグ |
+| id | BIGINT | ○ | GENERATED ALWAYS | 主キー |
+| email | VARCHAR(255) | ○ | - | 発行先メールアドレス |
+| token_hash | VARCHAR(64) | ○ | - | トークンの SHA-256 ハッシュ（UNIQUE） |
+| expires_at | TIMESTAMPTZ | ○ | - | 有効期限 |
+| used_at | TIMESTAMPTZ | - | NULL | 使用済み日時（NULL = 未使用） |
 | created_at | TIMESTAMPTZ | ○ | NOW() | 作成日時 |
 
-**`notification_type` の値:**
+**制約:**
+
+- `PK`: id
+- `UNIQUE`: token_hash
+
+**インデックス:**
+
+- `idx_magic_link_tokens_email` ON (email)
+- `idx_magic_link_tokens_expires_at` ON (expires_at)
+
+```sql
+CREATE TABLE magic_link_tokens (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email      VARCHAR(255) NOT NULL,
+    token_hash VARCHAR(64)  NOT NULL UNIQUE,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    used_at    TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_magic_link_tokens_email ON magic_link_tokens(email);
+CREATE INDEX idx_magic_link_tokens_expires_at ON magic_link_tokens(expires_at);
+```
+
+---
+
+## Phase 5: UX
+
+### notifications（通知）
+
+アプリ内通知を管理する。ワークフローイベント発生時に Spring Modulith の `@ApplicationModuleListener` 経由で生成される。V16 で追加。
+
+| カラム名 | 型 | NOT NULL | デフォルト | 説明 |
+|---|---|---|---|---|
+| id | BIGINT | ○ | GENERATED ALWAYS | 主キー |
+| recipient_user_id | BIGINT | ○ | - | 通知先ユーザー |
+| type | VARCHAR(30) | ○ | - | 通知種別（CHECK 制約あり） |
+| application_id | BIGINT | - | NULL | 関連する申請 ID |
+| title | VARCHAR(255) | ○ | - | 通知タイトル |
+| message | TEXT | ○ | - | 通知メッセージ |
+| read | BOOLEAN | ○ | FALSE | 既読フラグ |
+| created_at | TIMESTAMPTZ | ○ | NOW() | 作成日時 |
+
+**`type` の値:**
 
 | 値 | 説明 |
 |---|---|
@@ -574,23 +615,32 @@ CREATE INDEX idx_proxy_approvals_proxy ON proxy_approvals(proxy_user_id, start_d
 **制約:**
 
 - `PK`: id
-- `FK`: user_id → users(id)
+- `FK`: recipient_user_id → users(id)
+- `FK`: application_id → applications(id)
+- `CHECK`: type IN (上記 6 値)
 
 **インデックス:**
 
-- `idx_notifications_user_unread` ON (user_id, is_read) WHERE is_read = FALSE — 未読通知の高速取得用部分インデックス
+- `idx_notifications_recipient` ON (recipient_user_id)
+- `idx_notifications_recipient_unread` ON (recipient_user_id, read) WHERE read = FALSE — 未読通知の高速取得用部分インデックス
 
 ```sql
 CREATE TABLE notifications (
-    id                BIGSERIAL PRIMARY KEY,
-    user_id           BIGINT NOT NULL REFERENCES users(id),
+    id                BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    recipient_user_id BIGINT NOT NULL REFERENCES users(id),
+    type              VARCHAR(30) NOT NULL,
+    application_id    BIGINT REFERENCES applications(id),
     title             VARCHAR(255) NOT NULL,
     message           TEXT NOT NULL,
-    notification_type VARCHAR(50) NOT NULL,
-    reference_id      BIGINT,
-    is_read           BOOLEAN NOT NULL DEFAULT FALSE,
+    read              BOOLEAN NOT NULL DEFAULT FALSE,
     created_at        TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_notifications_user_unread ON notifications(user_id, is_read) WHERE is_read = FALSE;
+CREATE INDEX idx_notifications_recipient ON notifications (recipient_user_id);
+CREATE INDEX idx_notifications_recipient_unread ON notifications (recipient_user_id, read) WHERE read = FALSE;
+
+ALTER TABLE notifications
+    ADD CONSTRAINT chk_notification_type CHECK (
+        type IN ('APPROVAL_REQUEST', 'APPROVED', 'REJECTED', 'SENT_BACK', 'CIRCULATION', 'PROXY_APPROVED')
+    );
 ```

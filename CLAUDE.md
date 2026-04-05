@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a monorepo with three sub-projects:
 
-- `app/` — Spring Boot application (Java 25, Spring Boot 4.0.4, Gradle)
+- `app/` — Spring Boot application (Java 25, Spring Boot 4.0.5, Gradle)
 - `docs/` — Docusaurus documentation site (Node.js)
 - `e2e/` — End-to-end tests (Playwright + TypeScript)
 

@@ -151,7 +151,7 @@ application/
 
 ### モジュール依存
 
-`application` モジュールの `allowedDependencies` に `"notification"` を追加（ダッシュボードでの未読通知件数取得のため、読み取り専用）。
+ダッシュボードでの未読通知件数取得は Reference Repository パターンを使い、`application` モジュール内の `NotificationCountReferenceRepository` から SQL で `notifications` テーブルを直接参照する（Java 型依存を増やさず読み取り専用参照のみ）。
 
 ## DB 仕様
 

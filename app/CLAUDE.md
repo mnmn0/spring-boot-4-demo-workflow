@@ -4,7 +4,7 @@
 
 ## Stack
 
-- **Java 25**, Spring Boot 4.0.4, Gradle
+- **Java 25**, Spring Boot 4.0.5, Gradle
 - **Database**: PostgreSQL / MyBatis / Flyway
 - **Web**: Spring MVC / Thymeleaf / Spring Security
 - **Modulith**: Spring Modulith（モジュール境界の強制）
@@ -19,7 +19,7 @@ Spring Modulith による **6 モジュール構成**。モジュール間の依
 
 | モジュール | 内部構造 | 説明 |
 |---|---|---|
-| `auth` | Flat | 認証（Spring Security に直結） |
+| `auth` | Flat | 認証（Spring Security + マジックリンク / パスワードレス） |
 | `organization` | Hexagonal | 組織管理（部署・役職） |
 | `user` | Hexagonal | ユーザー管理 |
 | `master` | Hexagonal | ワークフロー定義（申請種別・フォーム・承認ルート） |

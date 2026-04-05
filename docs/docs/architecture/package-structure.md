@@ -14,14 +14,14 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 
 | 内部構造 | 適用基準 | 適用モジュール |
 |---|---|---|
-| **Hexagonal**（Template A） | ドメインロジックが複雑、または他モジュールから参照される API を持つ | `organization`, `master`, `application`, `user` |
+| **Hexagonal**（Template A） | ドメインロジックが複雑、または他モジュールから参照される API を持つ | `organization`, `user`, `master`, `application`, `notification` |
 | **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth` |
 
 ---
 
 ## Template A: Hexagonal Architecture
 
-`organization`・`master`・`application`・`user` モジュールが採用する 5 層構造。
+`organization`・`user`・`master`・`application`・`notification` モジュールが採用する 5 層構造。
 
 ```
 {module}/
@@ -133,24 +133,37 @@ app/src/main/java/app/ninjin/springboottemplate/
 │       │   ├── UserApiController.java
 │       │   ├── UserResponse.java
 │       │   ├── CreateUserCommand.java
-│       │   ├── UpdateUserCommand.java
-│       │   └── ResetPasswordCommand.java
+│       │   └── UpdateUserCommand.java
 │       └── out/persistence/
 │           ├── MyBatisUserRepository.java
 │           └── UserMapper.java
 ```
 
-### auth（Template C — 認証）
+### auth（Template C — 認証 / パスワードレス）
+
+マジックリンクによるパスワードレス認証を提供する Flat モジュール。
 
 ```
 ├── auth/
 │   ├── package-info.java
 │   ├── SecurityConfig.java
+│   ├── AuthConfig.java
+│   ├── ActiveUserCheckFilter.java
 │   ├── AuthUser.java
+│   ├── AuthUserDetails.java
 │   ├── AuthUserMapper.java
-│   ├── CustomUserDetailsService.java
 │   ├── AuthenticatedUserHolder.java
 │   ├── LoginController.java
+│   ├── MagicLinkService.java
+│   ├── MagicLinkToken.java
+│   ├── MagicLinkTokenMapper.java
+│   ├── MagicLinkProperties.java
+│   ├── MagicLinkRequestCommand.java
+│   ├── InvalidTokenException.java
+│   ├── EmailSender.java
+│   ├── LogEmailSender.java
+│   ├── SesEmailSender.java
+│   ├── DevLoginController.java
 │   └── DevDataInitializer.java
 ```
 
@@ -174,7 +187,11 @@ app/src/main/resources/
 │   ├── V9__create_route_templates.sql
 │   ├── V10__create_applications.sql
 │   ├── V11__create_approval_actions.sql
-│   └── V12__create_proxy_approvals.sql
+│   ├── V12__create_proxy_approvals.sql
+│   ├── V13__create_magic_link_tokens.sql        # auth: マジックリンク認証
+│   ├── V14__make_password_hash_nullable.sql     # auth: パスワード欄の廃止準備
+│   ├── V15__create_event_publication.sql        # Spring Modulith JDBC 永続イベント
+│   └── V16__create_notifications.sql            # notification: アプリ内通知
 └── mapper/
     ├── DepartmentMapper.xml
     ├── PositionMapper.xml
@@ -182,18 +199,23 @@ app/src/main/resources/
     ├── UserMapper.xml
     ├── UserReferenceMapper.xml
     ├── AuthUserMapper.xml
+    ├── MagicLinkTokenMapper.xml
     ├── ApplicationTypeMapper.xml
     ├── FormFieldDefinitionMapper.xml
     ├── RouteTemplateMapper.xml
-    └── application/                     # application モジュールのみサブディレクトリ
-        ├── ApplicationMapper.xml
-        ├── ApplicantRefMapper.xml
-        ├── ApplicationTypeRefMapper.xml
-        ├── ApprovalActionMapper.xml
-        ├── ApprovalRouteMapper.xml
-        ├── FormFieldRefMapper.xml
-        ├── ProxyApprovalMapper.xml
-        └── RouteTemplateRefMapper.xml
+    ├── application/                     # application モジュールのサブディレクトリ
+    │   ├── ApplicationMapper.xml
+    │   ├── ApplicantRefMapper.xml
+    │   ├── ApplicationTypeRefMapper.xml
+    │   ├── ApprovalActionMapper.xml
+    │   ├── ApprovalRouteMapper.xml
+    │   ├── FormFieldRefMapper.xml
+    │   ├── NotificationCountMapper.xml
+    │   ├── ProxyApprovalMapper.xml
+    │   └── RouteTemplateRefMapper.xml
+    └── notification/                    # notification モジュールのサブディレクトリ
+        ├── NotificationMapper.xml
+        └── NotificationUserRefMapper.xml
 ```
 
 ---
@@ -205,9 +227,10 @@ app/src/test/java/app/ninjin/springboottemplate/
 ├── ArchitectureTest.java          # ArchUnit: Hexagonal 依存方向の検証
 ├── ModuleStructureTest.java       # Spring Modulith: モジュール境界の検証
 ├── organization/
+├── user/
 ├── master/
 ├── application/
-├── user/
+├── notification/
 └── auth/
 ```
 
@@ -230,9 +253,8 @@ app/src/test/java/app/ninjin/springboottemplate/
 | マッパー | `Mapper` | `adapter/out/persistence/` | `UserMapper` |
 | DB 行マッピング | `Row` | `adapter/out/persistence/` | `ApplicationRow` |
 | 参照ポート（他モジュール DB） | `*ReferenceRepository` | `application/port/out/` | `ApplicantReferenceRepository` |
-| ドメインイベント | `Event` | `application/event/` | `ApplicationSubmittedEvent` |
+| ドメインイベント | `Event` | `application/event/` | `ApprovalRequestedEvent` |
 | イベントリスナー | `Listener` | `adapter/in/events/` | `ApprovalRequestedListener` |
-| イベント発行アダプタ | `Spring*EventPublisher` | `adapter/out/events/` | `SpringApplicationEventPublisher` |
 
 ---
 
@@ -245,7 +267,6 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | モジュール | Named Interface | パッケージ | 公開する型 |
 |---|---|---|---|
 | `organization` | `api` | `application/port/in/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
-| `organization` | `events` | `application/event/` | （ドメインイベント用、将来利用） |
 | `user` | `api` | `application/port/in/` | `UserUseCase`, `UserListItem` |
 | `master` | `api` | `application/port/in/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase` |
 | `application` | `api` | `application/port/in/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `ProxyApprovalUseCase` 等 |
@@ -325,18 +346,6 @@ master/application/port/out/UserReferenceRepository             → users テー
 - **master**: Reference Repository パターンで `user`・`organization` のテーブルを参照
 - **application**: `auth` に依存。`master`・`user`・`organization` のデータを Reference Repository 経由で参照。`@NamedInterface("events")` でワークフローイベントを公開
 - **notification**: `auth` と `application :: events` に依存。ワークフローイベントを受信して通知を生成。ユーザー情報は Reference Repository パターンで参照
-
----
-
-## 既知の逸脱事項
-
-### Controller が出力ポートを直接参照している
-
-`application` モジュールの Controller（`ApplicationController`・`ApprovalController`・`ProxyApprovalController`）は、画面表示用の参照データ取得のため UseCase を経由せず `*ReferenceRepository`（`port/out`）を直接注入している。
-
-`master` モジュールの `RouteTemplateController` も同様に `UserReferenceRepository`・`PositionReferenceRepository` を直接注入している。
-
-これは読み取り専用の参照データに対する実用上の判断だが、Hexagonal の原則（Controller は `port/in` のみ参照）からは逸脱している。クエリユースケースの導入による改善を予定している。
 
 ---
 

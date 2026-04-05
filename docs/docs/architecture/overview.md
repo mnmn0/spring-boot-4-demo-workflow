@@ -72,7 +72,7 @@ graph LR
 
 モジュールの複雑度に応じて内部構造が異なる（[パッケージ構成](./package-structure)参照）。
 
-主要モジュール（`organization`・`master`・`application`）は **Hexagonal Architecture（Template A）** を採用している。
+主要モジュール（`organization`・`user`・`master`・`application`・`notification`）は **Hexagonal Architecture（Template A）** を採用している。
 
 ```mermaid
 flowchart LR
