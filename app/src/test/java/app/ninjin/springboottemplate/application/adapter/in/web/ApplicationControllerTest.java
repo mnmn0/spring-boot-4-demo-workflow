@@ -22,6 +22,8 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.Applica
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
+import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter;
+import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter.ApplicationDetailView;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -43,6 +45,7 @@ class ApplicationControllerTest {
 
   @MockitoBean ApplicationCommandUseCase applicationCommandUseCase;
   @MockitoBean ApplicationQueryUseCase applicationQueryUseCase;
+  @MockitoBean ApplicationDetailPresenter applicationDetailPresenter;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -130,12 +133,14 @@ class ApplicationControllerTest {
         new ApplicationDetailDto(
             app, "経費精算", "テストユーザー", List.of(), null, List.of(), Map.of(), List.of());
     given(applicationQueryUseCase.findDetailById(10L)).willReturn(detail);
+    var detailView = new ApplicationDetailView(detail, false, false, null, -1);
+    given(applicationDetailPresenter.toView(detail)).willReturn(detailView);
 
     mockMvc
         .perform(get("/applications/10"))
         .andExpect(status().isOk())
         .andExpect(view().name("applications/detail"))
-        .andExpect(model().attributeExists("detail", "canApprove", "canResubmit"))
+        .andExpect(model().attributeExists("view"))
         .andExpect(model().attribute("activeMenu", "applications"));
   }
 

@@ -86,8 +86,6 @@ class ProxyApprovalControllerTest {
   @Test
   @DisplayName("代理承認設定を更新してリダイレクトされること")
   void update_redirects_on_success() throws Exception {
-    given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
-
     mockMvc
         .perform(
             post("/proxy-approvals/1/update")
@@ -101,21 +99,19 @@ class ProxyApprovalControllerTest {
 
     then(proxyApprovalUseCase)
         .should()
-        .update(1L, 3L, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), TEST_USER_ID, false);
+        .update(1L, 3L, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31));
   }
 
   @Test
   @DisplayName("代理承認設定を削除してリダイレクトされること")
   void delete_redirects_on_success() throws Exception {
-    given(authenticatedUserHolder.isCurrentUserAdmin()).willReturn(false);
-
     mockMvc
         .perform(post("/proxy-approvals/1/delete").with(csrf()))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/proxy-approvals"))
         .andExpect(flash().attributeExists("success"));
 
-    then(proxyApprovalUseCase).should().delete(1L, TEST_USER_ID, false);
+    then(proxyApprovalUseCase).should().delete(1L);
   }
 
   @Test

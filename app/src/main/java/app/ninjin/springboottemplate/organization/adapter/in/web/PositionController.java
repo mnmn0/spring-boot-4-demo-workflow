@@ -30,7 +30,6 @@ public class PositionController {
   @GetMapping
   String index(Model model) {
     model.addAttribute("positions", positionUseCase.findAll());
-    model.addAttribute("activeMenu", "positions");
     return "positions";
   }
 

@@ -15,7 +15,7 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 | 内部構造 | 適用基準 | 適用モジュール |
 |---|---|---|
 | **Hexagonal**（Template A） | ドメインロジックが複雑、または他モジュールから参照される API を持つ | `organization`, `user`, `master`, `application`, `notification` |
-| **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth` |
+| **Flat**（Template C） | ドメインロジックを持たない横断的関心事 | `auth`, `web` |
 
 ---
 
@@ -29,8 +29,10 @@ Spring Modulith により、機能ごとにモジュール（トップレベル�
 ├── domain/                              # ドメインモデル（Record）・例外
 ├── application/                         # アプリケーション層
 │   ├── {Name}ApplicationService.java    # ビジネスロジック実装
+│   ├── presenter/                       # （任意）画面向けView組立コンポーネント
 │   └── port/
 │       ├── in/                          # 駆動ポート（UseCase インターフェース）
+│       ├── in/dto/                      # 公開DTO（port.in で使う値オブジェクト）
 │       └── out/                         # 被駆動ポート（Repository インターフェース）
 └── adapter/
     ├── in/web/                          # Controller・Command DTO
@@ -179,6 +181,14 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   └── DevDataInitializer.java
 ```
 
+### web（Template C — Web 横断的関心事）
+
+```
+├── web/
+│   ├── package-info.java                   # @NullMarked @ApplicationModule
+│   └── ActiveMenuAdvice.java               # 全Controller共通のactiveMenu自動設定（@ControllerAdvice）
+```
+
 ---
 
 ## リソース構成
@@ -303,6 +313,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `user` | `allowedDependencies = {"organization :: api"}` | `organization` の公開 API のみ参照 |
 | `application` | `allowedDependencies = {"auth :: api"}` | `auth` の公開 API のみ Java 依存。`user` / `master` / `organization` のデータは Reference Repository で参照 |
 | `notification` | `allowedDependencies = {"auth :: api", "application :: events"}` | `auth` の公開 API とワークフローイベントのみ参照 |
+| `web` | `allowedDependencies = {}` | 他モジュールへの Java 依存を一切持たない（横断的 Web 関心事、`@ControllerAdvice` 等） |
 
 `allowedDependencies` を宣言しない場合 Modulith は全依存を許可する（センチネル値）。基盤・横断モジュールでは `{}` を明示して「依存ゼロ」を意図として固定する。
 

@@ -247,6 +247,15 @@ public class RouteTemplateApplicationService implements RouteTemplateUseCase {
     }
   }
 
+  @Override
+  public void reorderStepsByApplicationTypeId(Long applicationTypeId, List<Long> orderedStepIds) {
+    var template =
+        routeTemplateRepository
+            .findByApplicationTypeId(applicationTypeId)
+            .orElseThrow(() -> new RouteTemplateNotFoundException(applicationTypeId));
+    reorderSteps(template.id(), orderedStepIds);
+  }
+
   private void validateAssignee(
       StepType stepType, @Nullable Long assigneeUserId, @Nullable Long assigneePositionId) {
     if (stepType == StepType.SPECIFIC_USER) {

@@ -10,7 +10,6 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.NewForm
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,23 +30,10 @@ public interface ApplicationQueryUseCase {
   ApplicationDetailDto findDetailById(Long applicationId);
 
   /**
-   * 指定ユーザーの申請一覧をページネーション付きで取得する。
-   *
-   * @param applicantId 申請者のユーザー ID
-   * @param statuses フィルタするステータスの集合
-   * @param page ページ番号（1始まり）
-   * @return ページネーション付き申請一覧
-   */
-  default ApplicationPageDto listByApplicant(
-      Long applicantId, Set<ApplicationStatusDto> statuses, int page) {
-    return listByApplicant(applicantId, statuses, null, null, null, page);
-  }
-
-  /**
    * 指定ユーザーの申請一覧をフィルタ・ページネーション付きで取得する。
    *
    * @param applicantId 申請者のユーザー ID
-   * @param statuses フィルタするステータスの集合
+   * @param status ステータス名（null・空文字・無効値の場合は DRAFT/IN_PROGRESS）
    * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
    * @param dateFrom 申請日(From)（null の場合はフィルタなし）
    * @param dateTo 申請日(To)（null の場合はフィルタなし）
@@ -56,7 +42,7 @@ public interface ApplicationQueryUseCase {
    */
   ApplicationPageDto listByApplicant(
       Long applicantId,
-      Set<ApplicationStatusDto> statuses,
+      @Nullable String status,
       @Nullable Long applicationTypeId,
       @Nullable LocalDate dateFrom,
       @Nullable LocalDate dateTo,

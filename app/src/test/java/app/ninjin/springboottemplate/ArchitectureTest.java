@@ -383,6 +383,16 @@ class ArchitectureTest {
           .should()
           .dependOnClassesThat(notificationInternals);
 
+  /** Presenter クラスは application/presenter/ 配下にのみ配置すること。 */
+  @ArchTest
+  static final ArchRule presenters_should_reside_in_application_presenter_package =
+      classes()
+          .that()
+          .haveSimpleNameEndingWith("Presenter")
+          .should()
+          .resideInAPackage("..application.presenter..")
+          .allowEmptyShould(true);
+
   /**
    * Hexagonal モジュールの内部実装（domain / adapter / application のうち port.in 以外）を表す述語を生成する。
    *

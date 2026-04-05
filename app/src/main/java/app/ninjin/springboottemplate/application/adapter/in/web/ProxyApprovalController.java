@@ -39,7 +39,6 @@ class ProxyApprovalController {
     model.addAttribute("userNames", data.userNames());
     model.addAttribute("currentUserId", data.currentUserId());
     model.addAttribute("users", data.users());
-    model.addAttribute("activeMenu", "proxyApprovals");
     return "proxy-approvals/list";
   }
 
@@ -87,10 +86,8 @@ class ProxyApprovalController {
     }
 
     try {
-      Long requesterId = authenticatedUserHolder.getCurrentUserId();
-      boolean isAdmin = authenticatedUserHolder.isCurrentUserAdmin();
       proxyApprovalUseCase.update(
-          id, command.proxyUserId(), command.startDate(), command.endDate(), requesterId, isAdmin);
+          id, command.proxyUserId(), command.startDate(), command.endDate());
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.updated", null, locale));
     } catch (ProxyApprovalNotFoundException e) {
@@ -112,9 +109,7 @@ class ProxyApprovalController {
   @PostMapping("/{id}/delete")
   String delete(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
     try {
-      Long requesterId = authenticatedUserHolder.getCurrentUserId();
-      boolean isAdmin = authenticatedUserHolder.isCurrentUserAdmin();
-      proxyApprovalUseCase.delete(id, requesterId, isAdmin);
+      proxyApprovalUseCase.delete(id);
       redirectAttributes.addFlashAttribute(
           "success", messageSource.getMessage("proxyApproval.deleted", null, locale));
     } catch (ProxyApprovalNotFoundException e) {

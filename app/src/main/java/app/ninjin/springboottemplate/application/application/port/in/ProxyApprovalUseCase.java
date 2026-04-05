@@ -29,31 +29,21 @@ public interface ProxyApprovalUseCase {
       Long originalUserId, Long proxyUserId, LocalDate startDate, LocalDate endDate);
 
   /**
-   * 代理承認設定を更新する。
+   * 代理承認設定を更新する。権限チェック(自身のものか管理者か)は実装内部で行う。
    *
    * @param id 代理承認設定 ID
    * @param proxyUserId 代理者のユーザー ID
    * @param startDate 有効期間開始日
    * @param endDate 有効期間終了日
-   * @param requesterId リクエスト元のユーザー ID（権限チェック用）
-   * @param isAdmin 管理者かどうか
    */
-  void update(
-      Long id,
-      Long proxyUserId,
-      LocalDate startDate,
-      LocalDate endDate,
-      Long requesterId,
-      boolean isAdmin);
+  void update(Long id, Long proxyUserId, LocalDate startDate, LocalDate endDate);
 
   /**
-   * 代理承認設定を削除する。
+   * 代理承認設定を削除する。権限チェック(自身のものか管理者か)は実装内部で行う。
    *
    * @param id 代理承認設定 ID
-   * @param requesterId リクエスト元のユーザー ID（権限チェック用）
-   * @param isAdmin 管理者かどうか
    */
-  void delete(Long id, Long requesterId, boolean isAdmin);
+  void delete(Long id);
 
   /**
    * 指定されたユーザーの代理承認設定一覧を取得する。

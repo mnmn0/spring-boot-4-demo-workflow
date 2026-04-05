@@ -21,4 +21,10 @@ public record EditFormDataDto(
     formFields = List.copyOf(formFields);
     formValueMap = Map.copyOf(formValueMap);
   }
+
+  /** 申請が編集可能なステータス（DRAFT または SENT_BACK）かどうかを判定する。 */
+  public boolean canEdit() {
+    return application.status() == ApplicationStatusDto.DRAFT
+        || application.status() == ApplicationStatusDto.SENT_BACK;
+  }
 }
