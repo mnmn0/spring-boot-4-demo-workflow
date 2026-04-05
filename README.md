@@ -12,7 +12,7 @@ Spring Boot 4 を使った Web アプリケーションのテンプレートリ�
 
 ## 技術スタック
 
-- **Java 25** + **Spring Boot 4.0.4**
+- **Java 25** + **Spring Boot 4.0.5**
 - **PostgreSQL**（ローカルは Docker Compose で自動起動）
 - **MyBatis** + **Flyway**
 - **Spring Security** + **Thymeleaf**
@@ -67,17 +67,18 @@ bun run start
 
 ---
 
-## Claude Code スキルの使い方
+## Claude Code スキル・コマンドの使い方
 
-このプロジェクトには Claude Code 向けのスキルが用意されています。機能開発では以下のスキルを組み合わせて使います。
+このリポジトリには Claude Code 向けのスキルと slash コマンドが用意されています。
 
-| スキル | 用途 |
-|---|---|
-| `/feature-dev` | 機能開発の全フロー（Issue 起票〜PR まで）をガイドする |
-| `/new-module` | 新しいモジュール（パッケージ）の雛形を生成する |
-| `/add-domain-event` | ドメインイベントを追加する |
-| `/frontend-design` | 画面デザインの設計・実装を行う |
-| `/playwright-skill` | 実装した UI/UX が SaaS レベルの品質を満たしているか確認する |
+| 種類 | 名前 | 用途 |
+|---|---|---|
+| skill | `architecture-guard` | 構造変更・新規モジュール追加時に守るべき観点をチェックリスト化 |
+| command | `/new-module` | 新しいモジュール（Spring Modulith + Hexagonal）の雛形を生成する |
+| command | `/add-domain-event` | ドメインイベントを追加する |
+| command | `/verify-modules` | Spring Modulith のモジュール境界を検証する |
+
+追加の開発ガイドラインは `.claude/rules/` 配下（`architecture.md`・`java.md`・`development-flow.md` 等）を参照してください。
 
 ### context7 による最新ドキュメントの参照
 

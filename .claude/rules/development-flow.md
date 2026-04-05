@@ -56,12 +56,13 @@ Issue と仕様ドキュメントをユーザーに確認してもらい、**明
 - ドメインイベントが必要な場合は `/add-domain-event` で追加する
 - Spring Modulith モジュール境界を変える場合は `/verify-modules` で検証する
 - モジュール構造や責務分割に触る場合は `.claude/skills/architecture-guard/SKILL.md` のチェックリストに従う
+  （上記スキル／コマンドは `.claude/skills/` および `.claude/commands/` に実装があるもの）
 
 **TDD サイクル（Red → Green → Refactor）を厳守する：**
 
 1. **Red**：まず失敗するテストを書く（実装は書かない）
 2. **Green**：テストが通る最小限のコードを書く
-3. **Refactor**：重複を除去し、コードをきれいにする。`/simplify` スキルで DRY・可読性・設計品質をレビューさせる
+3. **Refactor**：重複を除去し、コードをきれいにする
 
 このサイクルを小さく回す。大きく実装してからテストを書かない。
 
@@ -83,8 +84,7 @@ Issue と仕様ドキュメントをユーザーに確認してもらい、**明
 
 **画面実装がある場合：**
 
-- `/frontend-design` で画面設計・実装を行う
-- `/playwright-skill` で UI/UX が SaaS レベルの品質を満たしているか確認する（正式な動作検証は E2E テストで行う）
+- UI/UX 品質の確認は目視レビュー + E2E テストで行う
 
 ## 5. E2E テスト
 
