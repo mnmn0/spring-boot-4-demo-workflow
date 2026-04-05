@@ -6,7 +6,7 @@ import app.ninjin.springboottemplate.application.domain.CircularProxyException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ProxyApprovalOverlapException;
 import app.ninjin.springboottemplate.application.domain.SelfProxyException;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;

@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase.PendingApprovalPage;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

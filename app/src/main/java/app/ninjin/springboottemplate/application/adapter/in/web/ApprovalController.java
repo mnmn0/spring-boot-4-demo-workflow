@@ -9,7 +9,7 @@ import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackEx
 import app.ninjin.springboottemplate.application.domain.InvalidSendBackTargetException;
 import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
 import app.ninjin.springboottemplate.application.domain.NotCurrentStepAssigneeException;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Map;

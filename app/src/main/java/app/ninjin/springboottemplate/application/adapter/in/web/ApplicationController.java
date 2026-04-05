@@ -12,7 +12,7 @@ import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftExc
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedException;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;

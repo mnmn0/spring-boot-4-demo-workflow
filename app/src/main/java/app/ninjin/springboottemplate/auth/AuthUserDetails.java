@@ -10,11 +10,11 @@ import org.springframework.security.core.userdetails.User;
  * <p>Spring Security の標準 {@link User} を拡張し、DB 上のユーザー ID をプリンシパルに載せる。 Controller が認証情報から直接ユーザー ID
  * を取得できるようにすることで、email → ID の再検索を不要にする。
  */
-class AuthUserDetails extends User {
+public class AuthUserDetails extends User {
 
   private final Long userId;
 
-  AuthUserDetails(
+  public AuthUserDetails(
       Long userId,
       String email,
       String password,
@@ -29,7 +29,7 @@ class AuthUserDetails extends User {
    *
    * @return ユーザー ID
    */
-  Long getUserId() {
+  public Long getUserId() {
     return userId;
   }
 }

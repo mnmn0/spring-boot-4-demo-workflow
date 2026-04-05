@@ -1,5 +1,5 @@
 @NullMarked
-@ApplicationModule(allowedDependencies = {"auth", "application :: events"})
+@ApplicationModule(allowedDependencies = {"auth :: api", "application :: events"})
 package app.ninjin.springboottemplate.notification;
 
 import org.jspecify.annotations.NullMarked;

@@ -22,7 +22,7 @@ import app.ninjin.springboottemplate.application.application.port.in.Application
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationTypeReferenceRepository.ApplicationTypeReference;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;

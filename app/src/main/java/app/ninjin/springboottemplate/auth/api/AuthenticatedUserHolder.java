@@ -1,5 +1,6 @@
-package app.ninjin.springboottemplate.auth;
+package app.ninjin.springboottemplate.auth.api;
 
+import app.ninjin.springboottemplate.auth.AuthUserDetails;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,7 +27,7 @@ public class AuthenticatedUserHolder {
   /**
    * 現在ログイン中のユーザーの DB 上の ID を返す。
    *
-   * <p>無効化ユーザーの拒否は {@link ActiveUserCheckFilter} が担うため、ここでは enabled チェックを行わない。
+   * <p>無効化ユーザーの拒否は {@code ActiveUserCheckFilter} が担うため、ここでは enabled チェックを行わない。
    *
    * @return ユーザー ID
    * @throws IllegalStateException 未認証、匿名ユーザー、またはプリンシパルが AuthUserDetails でない場合

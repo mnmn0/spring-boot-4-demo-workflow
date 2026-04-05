@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase.DashboardSummary;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;

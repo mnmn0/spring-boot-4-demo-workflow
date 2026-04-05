@@ -1,8 +1,9 @@
-package app.ninjin.springboottemplate.auth;
+package app.ninjin.springboottemplate.auth.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import app.ninjin.springboottemplate.auth.AuthUserDetails;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

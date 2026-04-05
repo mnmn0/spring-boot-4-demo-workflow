@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.notification.adapter.in.web;
 
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationCommandUseCase;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase;
 import app.ninjin.springboottemplate.notification.application.port.in.NotificationQueryUseCase.NotificationPage;

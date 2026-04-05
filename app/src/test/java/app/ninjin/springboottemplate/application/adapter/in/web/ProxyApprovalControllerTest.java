@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase.ProxyApprovalListData;
 import app.ninjin.springboottemplate.application.domain.ProxyApproval;
-import app.ninjin.springboottemplate.auth.AuthenticatedUserHolder;
+import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
