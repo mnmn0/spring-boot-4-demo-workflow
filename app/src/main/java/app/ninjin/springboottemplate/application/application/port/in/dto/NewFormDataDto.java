@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  * @param selectedTypeId 選択された申請種別 ID
  */
 public record NewFormDataDto(
-    List<ApplicationTypeInfoDto> applicationTypes,
+    List<ApplicationTypeReferenceDto> applicationTypes,
     List<FormFieldInfoDto> formFields,
     @Nullable Long selectedTypeId) {
 

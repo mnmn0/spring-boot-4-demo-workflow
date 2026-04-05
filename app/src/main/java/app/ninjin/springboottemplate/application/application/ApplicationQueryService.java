@@ -6,8 +6,8 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.Applica
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalActionDisplayDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalRouteDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApprovalStepDto;
@@ -198,7 +198,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     List<FormFieldReference> fields =
         formFieldReferenceRepository.findByApplicationTypeId(selectedTypeId);
 
-    List<ApplicationTypeInfoDto> typeDtos =
+    List<ApplicationTypeReferenceDto> typeDtos =
         types.stream().map(ApplicationDtoMappers::toDto).toList();
     List<FormFieldInfoDto> fieldDtos = fields.stream().map(ApplicationDtoMappers::toDto).toList();
 

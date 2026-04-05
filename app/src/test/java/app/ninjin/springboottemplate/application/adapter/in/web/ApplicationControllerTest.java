@@ -19,7 +19,7 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.Applica
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationPageDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeInfoDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationTypeReferenceDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.EditFormDataDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.NewFormDataDto;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
@@ -74,7 +74,7 @@ class ApplicationControllerTest {
   @Test
   @DisplayName("新規申請フォームが表示されること")
   void newForm_returns_view_with_form_data() throws Exception {
-    var types = List.of(new ApplicationTypeInfoDto(1L, "経費精算", null, true));
+    var types = List.of(new ApplicationTypeReferenceDto(1L, "経費精算", null, true));
     var data = new NewFormDataDto(types, List.of(), 1L);
     given(applicationQueryUseCase.getNewFormData(1L)).willReturn(data);
 
