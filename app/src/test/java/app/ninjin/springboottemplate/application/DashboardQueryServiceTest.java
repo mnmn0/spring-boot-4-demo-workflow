@@ -5,7 +5,7 @@ import static org.mockito.BDDMockito.given;
 
 import app.ninjin.springboottemplate.application.application.DashboardQueryService;
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.DashboardSummaryDto;
@@ -27,7 +27,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DashboardQueryServiceTest {
 
   @Mock ApplicationQueryUseCase applicationQueryUseCase;
-  @Mock ApprovalUseCase approvalUseCase;
+  @Mock ApprovalQueryUseCase approvalQueryUseCase;
   @Mock NotificationCountReferenceRepository notificationCountReferenceRepository;
 
   @InjectMocks DashboardQueryService service;
@@ -54,10 +54,10 @@ class DashboardQueryServiceTest {
 
     var pendingApproval =
         new PendingApprovalSummaryDto(50L, 10L, "テスト申請", "経費精算", "申請者太郎", 0, false, null, NOW);
-    given(approvalUseCase.listPendingApprovals(USER_ID, 1))
+    given(approvalQueryUseCase.listPendingApprovals(USER_ID, 1))
         .willReturn(new PendingApprovalPageDto(List.of(pendingApproval), 1L, 1, 1));
 
-    given(approvalUseCase.listPendingCirculations(USER_ID, 1))
+    given(approvalQueryUseCase.listPendingCirculations(USER_ID, 1))
         .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
 
     given(notificationCountReferenceRepository.countUnreadByUserId(USER_ID)).willReturn(5L);
@@ -87,9 +87,9 @@ class DashboardQueryServiceTest {
     given(applicationQueryUseCase.countByApplicantGroupedByStatus(USER_ID))
         .willReturn(emptyCountByStatus);
     given(applicationQueryUseCase.listRecentByApplicant(USER_ID, 5)).willReturn(List.of());
-    given(approvalUseCase.listPendingApprovals(USER_ID, 1))
+    given(approvalQueryUseCase.listPendingApprovals(USER_ID, 1))
         .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
-    given(approvalUseCase.listPendingCirculations(USER_ID, 1))
+    given(approvalQueryUseCase.listPendingCirculations(USER_ID, 1))
         .willReturn(new PendingApprovalPageDto(List.of(), 0L, 1, 1));
     given(notificationCountReferenceRepository.countUnreadByUserId(USER_ID)).willReturn(0L);
 

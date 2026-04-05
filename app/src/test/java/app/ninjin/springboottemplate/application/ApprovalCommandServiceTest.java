@@ -1,25 +1,20 @@
 package app.ninjin.springboottemplate.application;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-import app.ninjin.springboottemplate.application.application.ApprovalService;
+import app.ninjin.springboottemplate.application.application.ApprovalCommandService;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
 import app.ninjin.springboottemplate.application.application.port.out.ProxyApprovalRepository;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotApprovableException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
-import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalActionType;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
@@ -29,8 +24,6 @@ import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
 import app.ninjin.springboottemplate.application.domain.InvalidSendBackTargetException;
 import app.ninjin.springboottemplate.application.domain.NotCurrentStepAssigneeException;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -42,17 +35,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
 @ExtendWith(MockitoExtension.class)
-class ApprovalServiceTest {
+@DisplayName("承認コマンドサービス")
+class ApprovalCommandServiceTest {
 
   @Mock ApplicationRepository applicationRepository;
   @Mock ApprovalRouteRepository approvalRouteRepository;
   @Mock ApprovalActionRepository approvalActionRepository;
   @Mock ApplicantReferenceRepository applicantReferenceRepository;
-  @Mock FormFieldReferenceRepository formFieldReferenceRepository;
   @Mock ProxyApprovalRepository proxyApprovalRepository;
   @Mock ApplicationEventPublisher eventPublisher;
 
-  @InjectMocks ApprovalService service;
+  @InjectMocks ApprovalCommandService service;
 
   private static final OffsetDateTime NOW = OffsetDateTime.now();
 
@@ -273,73 +266,6 @@ class ApprovalServiceTest {
   }
 
   @Nested
-  @DisplayName("再申請")
-  class Resubmit {
-
-    @Test
-    @DisplayName("差し戻された申請を再申請できること")
-    void resubmits_sent_back_application() {
-      given(applicationRepository.findById(1L)).willReturn(Optional.of(sentBackApp(1L, 100L)));
-      given(approvalRouteRepository.findRouteByApplicationId(1L))
-          .willReturn(Optional.of(route(10L, 1L)));
-      given(approvalRouteRepository.findStepsByRouteId(10L))
-          .willReturn(
-              List.of(
-                  new ApprovalStep(
-                      50L,
-                      10L,
-                      0,
-                      200L,
-                      ApprovalStepType.APPROVE,
-                      ApprovalStepStatus.SENT_BACK,
-                      NOW,
-                      NOW),
-                  new ApprovalStep(
-                      51L,
-                      10L,
-                      1,
-                      201L,
-                      ApprovalStepType.APPROVE,
-                      ApprovalStepStatus.WAITING,
-                      NOW,
-                      NOW)));
-      given(formFieldReferenceRepository.findByApplicationTypeId(1L))
-          .willReturn(
-              List.of(new FormFieldReference(10L, "field1", "フィールド1", "TEXT", false, null, false)));
-
-      service.resubmit(1L, 100L, "修正タイトル", Map.of(10L, "修正値"));
-
-      then(applicationRepository)
-          .should()
-          .updateTitleAndStatus(1L, "修正タイトル", ApplicationStatus.DRAFT);
-      then(applicationRepository).should().upsertFormValue(1L, 10L, "修正値");
-      then(approvalRouteRepository)
-          .should()
-          .updateStepsStatusBetween(eq(10L), eq(0), anyInt(), eq(ApprovalStepStatus.WAITING));
-      then(approvalRouteRepository).should().updateStepStatus(50L, ApprovalStepStatus.CURRENT);
-      then(applicationRepository).should().updateStatus(1L, ApplicationStatus.IN_PROGRESS);
-    }
-
-    @Test
-    @DisplayName("差し戻し状態でない申請の再申請で例外がスローされること")
-    void throws_when_not_sent_back() {
-      given(applicationRepository.findById(1L)).willReturn(Optional.of(inProgressApp(1L, 100L)));
-
-      assertThatThrownBy(() -> service.resubmit(1L, 100L, "タイトル", Map.of()))
-          .isInstanceOf(ApplicationNotSentBackException.class);
-    }
-
-    @Test
-    @DisplayName("他人の申請を再申請しようとすると例外がスローされること")
-    void throws_when_not_owner() {
-      given(applicationRepository.findById(1L)).willReturn(Optional.of(sentBackApp(1L, 100L)));
-
-      assertThatThrownBy(() -> service.resubmit(1L, 999L, "タイトル", Map.of()))
-          .isInstanceOf(IllegalArgumentException.class);
-    }
-  }
-
-  @Nested
   @DisplayName("回覧確認")
   class Circulate {
 
@@ -361,34 +287,6 @@ class ApprovalServiceTest {
       then(approvalActionRepository)
           .should()
           .insert(50L, 200L, null, ApprovalActionType.CIRCULATE, null, null);
-    }
-  }
-
-  @Nested
-  @DisplayName("承認待ち一覧")
-  class ListPendingApprovals {
-
-    @Test
-    @DisplayName("承認待ち一覧をページネーション付きで取得できること")
-    void returns_pending_approvals() {
-      var row =
-          new ApprovalRouteRepository.PendingApprovalRow(
-              50L, 1L, "テスト申請", "経費精算", "申請者", 0, 200L, NOW);
-      given(proxyApprovalRepository.findActiveByProxyUserId(eq(200L), any())).willReturn(List.of());
-      given(
-              approvalRouteRepository.findPendingApprovalsFiltered(
-                  List.of(200L), ApprovalStepType.APPROVE, null, null, 0, 20))
-          .willReturn(List.of(row));
-      given(
-              approvalRouteRepository.countPendingApprovalsFiltered(
-                  List.of(200L), ApprovalStepType.APPROVE, null, null))
-          .willReturn(1L);
-
-      var result = service.listPendingApprovals(200L, 1);
-
-      assertThat(result.items()).hasSize(1);
-      assertThat(result.items().getFirst().applicationId()).isEqualTo(1L);
-      assertThat(result.items().getFirst().isProxy()).isFalse();
     }
   }
 }

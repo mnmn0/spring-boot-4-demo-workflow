@@ -47,4 +47,19 @@ public interface ApplicationCommandUseCase {
    *     動的ステップの担当者を解決できない場合
    */
   void submit(Long applicationId, Long applicantId);
+
+  /**
+   * 差し戻された申請を再申請する。フォーム値を更新し、承認ルートを最初から進め直す。
+   *
+   * @param applicationId 申請 ID
+   * @param applicantId 申請者のユーザー ID（所有権チェック用）
+   * @param title 申請タイトル
+   * @param formValues フォーム入力値（フォームフィールド定義 ID → 値）
+   * @throws app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException
+   *     申請が見つからない場合
+   * @throws app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException
+   *     申請が差し戻し状態でない場合
+   * @throws app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException 申請者でない場合
+   */
+  void resubmit(Long applicationId, Long applicantId, String title, Map<Long, String> formValues);
 }

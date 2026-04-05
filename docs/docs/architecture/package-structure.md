@@ -73,38 +73,45 @@ app/src/main/java/app/ninjin/springboottemplate/
 │   │   ├── ApprovalActionType.java          # Enum
 │   │   ├── ProxyApproval.java
 │   │   ├── ResolvedStep.java
-│   │   └── *Exception.java                  # ドメイン例外（13 クラス）
+│   │   └── *Exception.java                  # ドメイン例外（14 クラス）
 │   │
 │   ├── application/
-│   │   ├── ApplicationCommandService.java   # 更新系ユースケース
-│   │   ├── ApplicationQueryService.java     # 参照系ユースケース
-│   │   ├── ApprovalService.java
-│   │   ├── ProxyApprovalService.java
+│   │   ├── ApplicationCommandService.java   # 申請の更新系ユースケース
+│   │   ├── ApplicationQueryService.java     # 申請の参照系ユースケース
+│   │   ├── ApprovalCommandService.java      # 承認操作の更新系ユースケース
+│   │   ├── ApprovalQueryService.java        # 承認操作の参照系ユースケース
+│   │   ├── ProxyApprovalCommandService.java # 代理承認設定の更新系ユースケース
+│   │   ├── ProxyApprovalQueryService.java   # 代理承認設定の参照系ユースケース
+│   │   ├── DashboardQueryService.java
 │   │   ├── RouteResolutionService.java
-│   │   ├── port/
-│   │   │   ├── in/                          # @NamedInterface("api")
-│   │   │   │   ├── ApplicationCommandUseCase.java
-│   │   │   │   ├── ApplicationQueryUseCase.java
-│   │   │   │   ├── ApprovalUseCase.java
-│   │   │   │   ├── DashboardQueryUseCase.java
-│   │   │   │   ├── ProxyApprovalUseCase.java
-│   │   │   │   └── dto/                     # @NamedInterface("api")
-│   │   │   │       ├── ApplicationDto.java
-│   │   │   │       ├── ApplicationDetailDto.java
-│   │   │   │       ├── ApplicationStatusDto.java  # Enum（domain Enum の DTO コピー）
-│   │   │   │       ├── ApprovalRouteDto.java
-│   │   │   │       ├── ApprovalStepDto.java
-│   │   │   │       ├── ProxyApprovalDto.java
-│   │   │   │       └── ... (公開 DTO 群)
-│   │   │   └── out/
-│   │   │       ├── ApplicationRepository.java
-│   │   │       ├── ApprovalRouteRepository.java
-│   │   │       ├── ApprovalActionRepository.java
-│   │   │       ├── ProxyApprovalRepository.java
-│   │   │       ├── ApplicantReferenceRepository.java
-│   │   │       ├── ApplicationTypeReferenceRepository.java
-│   │   │       ├── FormFieldReferenceRepository.java
-│   │   │       └── RouteTemplateReferenceRepository.java
+│   │   ├── presenter/
+│   │   │   └── ApplicationDetailPresenter.java
+│   │   └── port/
+│   │       ├── in/                          # @NamedInterface("api")
+│   │       │   ├── ApplicationCommandUseCase.java
+│   │       │   ├── ApplicationQueryUseCase.java
+│   │       │   ├── ApprovalCommandUseCase.java
+│   │       │   ├── ApprovalQueryUseCase.java
+│   │       │   ├── DashboardQueryUseCase.java
+│   │       │   ├── ProxyApprovalCommandUseCase.java
+│   │       │   ├── ProxyApprovalQueryUseCase.java
+│   │       │   └── dto/                     # @NamedInterface("api")
+│   │       │       ├── ApplicationDto.java
+│   │       │       ├── ApplicationDetailDto.java
+│   │       │       ├── ApplicationStatusDto.java  # Enum（domain Enum の DTO コピー）
+│   │       │       ├── ApprovalRouteDto.java
+│   │       │       ├── ApprovalStepDto.java
+│   │       │       ├── ProxyApprovalDto.java
+│   │       │       └── ... (公開 DTO 群)
+│   │       └── out/
+│   │           ├── ApplicationRepository.java
+│   │           ├── ApprovalRouteRepository.java
+│   │           ├── ApprovalActionRepository.java
+│   │           ├── ProxyApprovalRepository.java
+│   │           ├── ApplicantReferenceRepository.java
+│   │           ├── ApplicationTypeReferenceRepository.java
+│   │           ├── FormFieldReferenceRepository.java
+│   │           └── RouteTemplateReferenceRepository.java
 │   │
 │   └── adapter/
 │       ├── in/web/
@@ -295,7 +302,7 @@ Spring Modulith の `@NamedInterface` により、各モジュールの公開 AP
 | `organization` | `api` | `application/port/in/` + `application/port/in/dto/` | `DepartmentUseCase`, `PositionUseCase`, `DepartmentDto`, `PositionDto`, `DepartmentTreeNode` |
 | `user` | `api` | `application/port/in/` + `application/port/in/dto/` | `UserUseCase`, `UserDto`, `UserListItem` |
 | `master` | `api` | `application/port/in/` + `application/port/in/dto/` | `ApplicationTypeUseCase`, `FormFieldDefinitionUseCase`, `RouteTemplateUseCase`, `*Dto` 群（`ApplicationTypeDto`, `FormFieldDefinitionDto`, `RouteTemplateDto`, `RouteTemplateStepDto` 等 + enum DTO） |
-| `application` | `api` | `application/port/in/` + `application/port/in/dto/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalUseCase`, `DashboardQueryUseCase`, `ProxyApprovalUseCase` + `*Dto` 群 |
+| `application` | `api` | `application/port/in/` + `application/port/in/dto/` | `ApplicationCommandUseCase`, `ApplicationQueryUseCase`, `ApprovalCommandUseCase`, `ApprovalQueryUseCase`, `DashboardQueryUseCase`, `ProxyApprovalCommandUseCase`, `ProxyApprovalQueryUseCase` + `*Dto` 群 |
 | `application` | `events` | `application/event/` | ワークフローイベント（`ApprovalRequestedEvent` 等） |
 | `notification` | `api` | `application/port/in/` + `application/port/in/dto/` | `NotificationCommandUseCase`, `NotificationQueryUseCase`, `NotificationSummary`, `NotificationPage`, `NotificationTypeDto` |
 

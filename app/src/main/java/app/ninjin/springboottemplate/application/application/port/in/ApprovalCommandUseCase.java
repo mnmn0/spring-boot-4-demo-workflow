@@ -1,11 +1,9 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
-import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/** 承認操作に関するユースケースを定義するインターフェース。 */
-public interface ApprovalUseCase {
+/** 承認操作の更新系ユースケースを定義するインターフェース。 */
+public interface ApprovalCommandUseCase {
 
   /**
    * 申請を承認する。現在のステップを APPROVED にし、次のステップに進める。
@@ -48,16 +46,6 @@ public interface ApprovalUseCase {
       String comment);
 
   /**
-   * 差し戻された申請を再申請する。フォーム値を更新し、全ステップを最初からやり直す。
-   *
-   * @param applicationId 申請 ID
-   * @param applicantId 申請者のユーザー ID
-   * @param title 申請タイトル
-   * @param formValues フォーム入力値（フォームフィールド定義 ID → 値）
-   */
-  void resubmit(Long applicationId, Long applicantId, String title, Map<Long, String> formValues);
-
-  /**
    * 回覧ステップを確認する。ステップを APPROVED にし、次のステップに進める。
    *
    * @param applicationId 申請 ID
@@ -65,36 +53,4 @@ public interface ApprovalUseCase {
    * @param proxyOriginalUserId 代理元のユーザー ID（代理承認でない場合は null）
    */
   void circulate(Long applicationId, Long actorId, @Nullable Long proxyOriginalUserId);
-
-  /**
-   * 承認待ち一覧をページネーション付きで取得する（代理分を含む）。
-   *
-   * @param userId ユーザー ID
-   * @param page ページ番号（1始まり）
-   * @return ページネーション付き承認待ち一覧
-   */
-  default PendingApprovalPageDto listPendingApprovals(Long userId, int page) {
-    return listPendingApprovals(userId, null, null, page);
-  }
-
-  /**
-   * 承認待ち一覧をフィルタ・ページネーション付きで取得する（代理分を含む）。
-   *
-   * @param userId ユーザー ID
-   * @param applicationTypeId 申請種別 ID（null の場合はフィルタなし）
-   * @param applicantName 申請者名（部分一致、null の場合はフィルタなし）
-   * @param page ページ番号（1始まり）
-   * @return ページネーション付き承認待ち一覧
-   */
-  PendingApprovalPageDto listPendingApprovals(
-      Long userId, @Nullable Long applicationTypeId, @Nullable String applicantName, int page);
-
-  /**
-   * 回覧待ち一覧をページネーション付きで取得する（代理分を含む）。
-   *
-   * @param userId ユーザー ID
-   * @param page ページ番号（1始まり）
-   * @return ページネーション付き回覧待ち一覧
-   */
-  PendingApprovalPageDto listPendingCirculations(Long userId, int page);
 }
