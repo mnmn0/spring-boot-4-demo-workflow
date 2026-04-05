@@ -390,9 +390,10 @@ HTTP コントローラー（`adapter/in/web/`）と対称的に、ドメイン�
 ### 新規イベント追加の流れ
 
 1. 発行元モジュールの `application/event/` に `record` を追加（`@NamedInterface("events")` 配下）
-2. `application/package-info.java` の `allowedDependencies` を確認（受信側モジュールの依存宣言が必要なら更新）
+2. 発行元モジュールの Service から `ApplicationEventPublisher#publishEvent` で発行する
 3. 受信側モジュールの `adapter/in/events/` に `@ApplicationModuleListener` 実装を追加
-4. 受信側モジュールの `allowedDependencies` に `"<発行元> :: events"` を追加
+4. 受信側モジュールの `package-info.java` の `allowedDependencies` に `"<発行元> :: events"` を追加
+   （依存宣言は常に受信側モジュール側で行う。発行元は宣言を必要としない）
 
 ---
 
