@@ -1,4 +1,4 @@
-package app.ninjin.springboottemplate.user.application.port.in;
+package app.ninjin.springboottemplate.user.application.port.in.dto;
 
 import java.time.OffsetDateTime;
 import org.jspecify.annotations.Nullable;

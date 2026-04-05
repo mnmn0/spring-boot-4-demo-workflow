@@ -1,7 +1,8 @@
 package app.ninjin.springboottemplate.user.application;
 
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserDto;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.out.UserRepository;
 import app.ninjin.springboottemplate.user.domain.EmailAlreadyExistsException;
 import app.ninjin.springboottemplate.user.domain.User;
@@ -30,8 +31,8 @@ public class UserApplicationService implements UserUseCase {
 
   @Override
   @Transactional(readOnly = true)
-  public Optional<User> findById(Long id) {
-    return userRepository.findById(id);
+  public Optional<UserDto> findById(Long id) {
+    return userRepository.findById(id).map(UserApplicationService::toDto);
   }
 
   /**
@@ -41,7 +42,7 @@ public class UserApplicationService implements UserUseCase {
    * {@link DuplicateKeyException} もキャッチしてフォールバックとする。
    */
   @Override
-  public User create(
+  public UserDto create(
       String name,
       String email,
       @Nullable Long departmentId,
@@ -52,7 +53,7 @@ public class UserApplicationService implements UserUseCase {
     }
     try {
       Long id = userRepository.insert(name, email, departmentId, positionId, role);
-      return requireUser(id);
+      return toDto(requireUser(id));
     } catch (DuplicateKeyException e) {
       throw new EmailAlreadyExistsException(email);
     }
@@ -65,7 +66,7 @@ public class UserApplicationService implements UserUseCase {
    * の間にレースコンディションが発生する可能性があるため、 {@link DuplicateKeyException} もキャッチしてフォールバックとする。
    */
   @Override
-  public User update(
+  public UserDto update(
       Long id,
       String name,
       String email,
@@ -81,7 +82,7 @@ public class UserApplicationService implements UserUseCase {
     } catch (DuplicateKeyException e) {
       throw new EmailAlreadyExistsException(email);
     }
-    return requireUser(id);
+    return toDto(requireUser(id));
   }
 
   @Override
@@ -98,5 +99,18 @@ public class UserApplicationService implements UserUseCase {
     return userRepository
         .findById(id)
         .orElseThrow(() -> new IllegalStateException("ユーザーの取得に失敗しました: id=" + id));
+  }
+
+  private static UserDto toDto(User user) {
+    return new UserDto(
+        user.id(),
+        user.name(),
+        user.email(),
+        user.departmentId(),
+        user.positionId(),
+        user.role(),
+        user.enabled(),
+        user.createdAt(),
+        user.updatedAt());
   }
 }

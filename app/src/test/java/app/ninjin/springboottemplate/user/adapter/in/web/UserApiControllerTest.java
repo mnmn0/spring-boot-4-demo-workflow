@@ -7,9 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.ninjin.springboottemplate.auth.AuthUserMapper;
 import app.ninjin.springboottemplate.auth.SecurityConfig;
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.in.UserUseCase;
-import app.ninjin.springboottemplate.user.domain.User;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserDto;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +56,7 @@ class UserApiControllerTest {
     given(userUseCase.findById(1L))
         .willReturn(
             Optional.of(
-                new User(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW)));
+                new UserDto(1L, "Alice", "alice@example.com", null, null, "USER", true, NOW, NOW)));
 
     mockMvc
         .perform(get("/api/users/1"))

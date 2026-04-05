@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
-import app.ninjin.springboottemplate.user.application.port.in.UserListItem;
+import app.ninjin.springboottemplate.user.application.port.in.dto.UserListItem;
 import app.ninjin.springboottemplate.user.application.port.out.UserRepository;
 import app.ninjin.springboottemplate.user.domain.EmailAlreadyExistsException;
 import app.ninjin.springboottemplate.user.domain.User;
@@ -51,12 +51,18 @@ class UserApplicationServiceTest {
   // ---------- findById ----------
 
   @Test
-  @DisplayName("ユーザーが存在する場合、Optionalに包んで返すこと")
+  @DisplayName("ユーザーが存在する場合、DTO を Optional に包んで返すこと")
   void findById_returns_user_when_found() {
     var u = user(1L, "Alice", "alice@example.com");
     given(userRepository.findById(1L)).willReturn(Optional.of(u));
 
-    assertThat(userApplicationService.findById(1L)).hasValue(u);
+    assertThat(userApplicationService.findById(1L))
+        .hasValueSatisfying(
+            dto -> {
+              assertThat(dto.id()).isEqualTo(1L);
+              assertThat(dto.name()).isEqualTo("Alice");
+              assertThat(dto.email()).isEqualTo("alice@example.com");
+            });
   }
 
   @Test
@@ -70,7 +76,7 @@ class UserApplicationServiceTest {
   // ---------- create ----------
 
   @Test
-  @DisplayName("ユーザーを作成して返すこと")
+  @DisplayName("ユーザーを作成して DTO を返すこと")
   void create_returns_user() {
     given(userRepository.existsByEmail("alice@example.com")).willReturn(false);
     given(userRepository.insert("Alice", "alice@example.com", null, null, "USER")).willReturn(1L);
@@ -79,7 +85,9 @@ class UserApplicationServiceTest {
 
     var result = userApplicationService.create("Alice", "alice@example.com", null, null, "USER");
 
-    assertThat(result).isEqualTo(created);
+    assertThat(result.id()).isEqualTo(1L);
+    assertThat(result.name()).isEqualTo("Alice");
+    assertThat(result.email()).isEqualTo("alice@example.com");
     then(userRepository).should().insert("Alice", "alice@example.com", null, null, "USER");
   }
 
@@ -96,7 +104,7 @@ class UserApplicationServiceTest {
   // ---------- update ----------
 
   @Test
-  @DisplayName("ユーザー情報を更新して返すこと")
+  @DisplayName("ユーザー情報を更新して DTO を返すこと")
   void update_returns_updated_user() {
     var existing = user(1L, "Alice", "alice@example.com");
     var updated = user(1L, "Alice Updated", "newalice@example.com");
@@ -110,7 +118,9 @@ class UserApplicationServiceTest {
         userApplicationService.update(
             1L, "Alice Updated", "newalice@example.com", null, null, "USER");
 
-    assertThat(result).isEqualTo(updated);
+    assertThat(result.id()).isEqualTo(1L);
+    assertThat(result.name()).isEqualTo("Alice Updated");
+    assertThat(result.email()).isEqualTo("newalice@example.com");
     then(userRepository)
         .should()
         .update(1L, "Alice Updated", "newalice@example.com", null, null, "USER");
