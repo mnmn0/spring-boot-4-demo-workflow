@@ -211,10 +211,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
         applicationRepository
             .findById(applicationId)
             .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
-
-    if (!app.applicantId().equals(applicantId)) {
-      throw new IllegalArgumentException("この申請を操作する権限がありません");
-    }
+    app.assertOwnedBy(applicantId);
 
     String applicationTypeName =
         applicationTypeReferenceRepository

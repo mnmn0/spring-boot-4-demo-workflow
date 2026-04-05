@@ -14,6 +14,7 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.forms.N
 import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
+import app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException;
 import app.ninjin.springboottemplate.application.domain.RouteResolutionFailedException;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
@@ -135,7 +136,7 @@ class ApplicationController {
       return "applications/edit";
     } catch (ApplicationNotFoundException e) {
       return "redirect:/applications";
-    } catch (IllegalArgumentException e) {
+    } catch (NotApplicationOwnerException e) {
       return "redirect:/applications";
     }
   }
@@ -165,6 +166,10 @@ class ApplicationController {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/applications";
+    } catch (NotApplicationOwnerException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notFound", null, locale));
+      return "redirect:/applications";
     } catch (ApplicationNotInDraftException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notDraft", null, locale));
@@ -181,6 +186,10 @@ class ApplicationController {
           "success", messageSource.getMessage("application.submitted", null, locale));
       return "redirect:/applications/" + id;
     } catch (ApplicationNotFoundException e) {
+      redirectAttributes.addFlashAttribute(
+          "error", messageSource.getMessage("application.notFound", null, locale));
+      return "redirect:/applications";
+    } catch (NotApplicationOwnerException e) {
       redirectAttributes.addFlashAttribute(
           "error", messageSource.getMessage("application.notFound", null, locale));
       return "redirect:/applications";

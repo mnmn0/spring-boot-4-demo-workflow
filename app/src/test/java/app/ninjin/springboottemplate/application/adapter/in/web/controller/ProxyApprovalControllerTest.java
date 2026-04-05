@@ -11,7 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalCommandUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ProxyApprovalQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalListDataDto;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
@@ -34,7 +35,8 @@ class ProxyApprovalControllerTest {
 
   @Autowired MockMvc mockMvc;
 
-  @MockitoBean ProxyApprovalUseCase proxyApprovalUseCase;
+  @MockitoBean ProxyApprovalCommandUseCase proxyApprovalCommandUseCase;
+  @MockitoBean ProxyApprovalQueryUseCase proxyApprovalQueryUseCase;
   @MockitoBean AuthenticatedUserHolder authenticatedUserHolder;
 
   private static final Long TEST_USER_ID = 1L;
@@ -49,7 +51,7 @@ class ProxyApprovalControllerTest {
   @DisplayName("代理承認設定一覧ページが表示されること")
   void list_returns_view_with_list_data() throws Exception {
     var data = new ProxyApprovalListDataDto(List.of(), Map.of(), TEST_USER_ID, List.of());
-    given(proxyApprovalUseCase.loadListData(TEST_USER_ID)).willReturn(data);
+    given(proxyApprovalQueryUseCase.loadListData(TEST_USER_ID)).willReturn(data);
 
     mockMvc
         .perform(get("/proxy-approvals"))
@@ -66,7 +68,7 @@ class ProxyApprovalControllerTest {
         new ProxyApprovalDto(
             1L, TEST_USER_ID, 2L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30), NOW, NOW);
     given(
-            proxyApprovalUseCase.create(
+            proxyApprovalCommandUseCase.create(
                 TEST_USER_ID, 2L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30)))
         .willReturn(proxy);
 
@@ -97,7 +99,7 @@ class ProxyApprovalControllerTest {
         .andExpect(redirectedUrl("/proxy-approvals"))
         .andExpect(flash().attributeExists("success"));
 
-    then(proxyApprovalUseCase)
+    then(proxyApprovalCommandUseCase)
         .should()
         .update(1L, 3L, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31));
   }
@@ -111,7 +113,7 @@ class ProxyApprovalControllerTest {
         .andExpect(redirectedUrl("/proxy-approvals"))
         .andExpect(flash().attributeExists("success"));
 
-    then(proxyApprovalUseCase).should().delete(1L);
+    then(proxyApprovalCommandUseCase).should().delete(1L);
   }
 
   @Test

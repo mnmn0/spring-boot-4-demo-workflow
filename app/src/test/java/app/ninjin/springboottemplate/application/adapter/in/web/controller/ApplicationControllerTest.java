@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.willThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -24,6 +25,7 @@ import app.ninjin.springboottemplate.application.application.port.in.dto.forms.N
 import app.ninjin.springboottemplate.application.application.port.in.dto.shared.ApplicationTypeReferenceDto;
 import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter;
 import app.ninjin.springboottemplate.application.application.presenter.ApplicationDetailPresenter.ApplicationDetailView;
+import app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -171,10 +173,38 @@ class ApplicationControllerTest {
   }
 
   @Test
+  @DisplayName("他のユーザーの申請を下書き保存しようとすると一覧にリダイレクトされること")
+  void saveDraft_redirects_when_not_owner() throws Exception {
+    willThrow(new NotApplicationOwnerException(10L, TEST_USER_ID))
+        .given(applicationCommandUseCase)
+        .saveDraft(eq(10L), eq(TEST_USER_ID), any(), any());
+
+    mockMvc
+        .perform(post("/applications/10/save-draft").with(csrf()).param("title", "更新タイトル"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications"))
+        .andExpect(flash().attributeExists("error"));
+  }
+
+  @Test
+  @DisplayName("他のユーザーの申請を提出しようとすると一覧にリダイレクトされること")
+  void submit_redirects_when_not_owner() throws Exception {
+    willThrow(new NotApplicationOwnerException(10L, TEST_USER_ID))
+        .given(applicationCommandUseCase)
+        .submit(10L, TEST_USER_ID);
+
+    mockMvc
+        .perform(post("/applications/10/submit").with(csrf()))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/applications"))
+        .andExpect(flash().attributeExists("error"));
+  }
+
+  @Test
   @DisplayName("他のユーザーの申請を編集しようとすると一覧にリダイレクトされること")
   void editForm_redirects_when_not_owner() throws Exception {
     given(applicationQueryUseCase.getEditFormData(10L, TEST_USER_ID))
-        .willThrow(new IllegalArgumentException("この申請を操作する権限がありません"));
+        .willThrow(new NotApplicationOwnerException(10L, TEST_USER_ID));
 
     mockMvc
         .perform(get("/applications/10/edit"))

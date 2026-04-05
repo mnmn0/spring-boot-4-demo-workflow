@@ -10,4 +10,17 @@ public record Application(
     String title,
     ApplicationStatus status,
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt) {}
+    OffsetDateTime updatedAt) {
+
+  /**
+   * 指定ユーザーがこの申請の所有者（申請者）であることを表明する。
+   *
+   * @param actorId 操作者のユーザー ID
+   * @throws NotApplicationOwnerException 申請者でない場合
+   */
+  public void assertOwnedBy(Long actorId) {
+    if (!applicantId.equals(actorId)) {
+      throw new NotApplicationOwnerException(id, actorId);
+    }
+  }
+}

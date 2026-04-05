@@ -3,6 +3,8 @@ package app.ninjin.springboottemplate.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
@@ -22,9 +24,14 @@ import app.ninjin.springboottemplate.application.application.port.out.RouteTempl
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
+import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
+import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
+import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
+import app.ninjin.springboottemplate.application.domain.NotApplicationOwnerException;
 import app.ninjin.springboottemplate.application.domain.ResolvedStep;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
 import java.time.OffsetDateTime;
@@ -63,6 +70,10 @@ class ApplicationCommandServiceTest {
 
   private Application inProgressApp(Long id, Long applicantId) {
     return new Application(id, 1L, applicantId, "テスト申請", ApplicationStatus.IN_PROGRESS, NOW, NOW);
+  }
+
+  private Application sentBackApp(Long id, Long applicantId) {
+    return new Application(id, 1L, applicantId, "テスト申請", ApplicationStatus.SENT_BACK, NOW, NOW);
   }
 
   @Nested
@@ -123,7 +134,7 @@ class ApplicationCommandServiceTest {
       given(applicationRepository.findById(1L)).willReturn(Optional.of(draftApp(1L, 100L)));
 
       assertThatThrownBy(() -> service.saveDraft(1L, 999L, "タイトル", Map.of()))
-          .isInstanceOf(IllegalArgumentException.class);
+          .isInstanceOf(NotApplicationOwnerException.class);
     }
   }
 
@@ -187,6 +198,95 @@ class ApplicationCommandServiceTest {
 
       assertThatThrownBy(() -> service.submit(99L, 100L))
           .isInstanceOf(ApplicationNotFoundException.class);
+    }
+  }
+
+  @Nested
+  @DisplayName("再申請")
+  class Resubmit {
+
+    @Test
+    @DisplayName("差し戻された申請を再申請できること")
+    void resubmits_sent_back_application() {
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(sentBackApp(1L, 100L)));
+      given(approvalRouteRepository.findRouteByApplicationId(1L))
+          .willReturn(Optional.of(new ApprovalRoute(10L, 1L, NOW)));
+      given(approvalRouteRepository.findStepsByRouteId(10L))
+          .willReturn(
+              List.of(
+                  new ApprovalStep(
+                      50L,
+                      10L,
+                      0,
+                      200L,
+                      ApprovalStepType.APPROVE,
+                      ApprovalStepStatus.SENT_BACK,
+                      NOW,
+                      NOW),
+                  new ApprovalStep(
+                      51L,
+                      10L,
+                      1,
+                      201L,
+                      ApprovalStepType.APPROVE,
+                      ApprovalStepStatus.WAITING,
+                      NOW,
+                      NOW)));
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L))
+          .willReturn(
+              List.of(new FormFieldReference(10L, "field1", "フィールド1", "TEXT", false, null, false)));
+
+      service.resubmit(1L, 100L, "修正タイトル", Map.of(10L, "修正値"));
+
+      then(applicationRepository)
+          .should()
+          .updateTitleAndStatus(1L, "修正タイトル", ApplicationStatus.DRAFT);
+      then(applicationRepository).should().upsertFormValue(1L, 10L, "修正値");
+      then(approvalRouteRepository)
+          .should()
+          .updateStepsStatusBetween(eq(10L), eq(0), anyInt(), eq(ApprovalStepStatus.WAITING));
+      then(approvalRouteRepository).should().updateStepStatus(50L, ApprovalStepStatus.CURRENT);
+      then(applicationRepository).should().updateStatus(1L, ApplicationStatus.IN_PROGRESS);
+    }
+
+    @Test
+    @DisplayName("差し戻し状態でない申請の再申請で例外がスローされること")
+    void throws_when_not_sent_back() {
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(inProgressApp(1L, 100L)));
+
+      assertThatThrownBy(() -> service.resubmit(1L, 100L, "タイトル", Map.of()))
+          .isInstanceOf(ApplicationNotSentBackException.class);
+    }
+
+    @Test
+    @DisplayName("他人の申請を再申請しようとすると例外がスローされること")
+    void throws_when_not_owner() {
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(sentBackApp(1L, 100L)));
+
+      assertThatThrownBy(() -> service.resubmit(1L, 999L, "タイトル", Map.of()))
+          .isInstanceOf(NotApplicationOwnerException.class);
+    }
+
+    @Test
+    @DisplayName("申請が見つからない場合、例外がスローされること")
+    void throws_when_not_found() {
+      given(applicationRepository.findById(99L)).willReturn(Optional.empty());
+
+      assertThatThrownBy(() -> service.resubmit(99L, 100L, "タイトル", Map.of()))
+          .isInstanceOf(ApplicationNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("承認ステップが 1 件も無い場合、NoCurrentStepException がスローされること")
+    void throws_when_route_has_no_steps() {
+      given(applicationRepository.findById(1L)).willReturn(Optional.of(sentBackApp(1L, 100L)));
+      given(formFieldReferenceRepository.findByApplicationTypeId(1L)).willReturn(List.of());
+      given(approvalRouteRepository.findRouteByApplicationId(1L))
+          .willReturn(Optional.of(new ApprovalRoute(10L, 1L, NOW)));
+      given(approvalRouteRepository.findStepsByRouteId(10L)).willReturn(List.of());
+
+      assertThatThrownBy(() -> service.resubmit(1L, 100L, "タイトル", Map.of()))
+          .isInstanceOf(NoCurrentStepException.class);
     }
   }
 }

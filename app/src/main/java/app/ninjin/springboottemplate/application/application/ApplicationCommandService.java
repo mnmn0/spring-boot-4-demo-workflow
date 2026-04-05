@@ -15,10 +15,15 @@ import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationFormValue;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotInDraftException;
+import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
+import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
+import app.ninjin.springboottemplate.application.domain.ApprovalStep;
 import app.ninjin.springboottemplate.application.domain.ApprovalStepStatus;
+import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
 import app.ninjin.springboottemplate.application.domain.ResolvedStep;
 import app.ninjin.springboottemplate.application.domain.RouteTemplateNotConfiguredException;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -124,14 +129,46 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
                         Set.of(firstStep.assigneeId()))));
   }
 
+  @Override
+  public void resubmit(
+      Long applicationId, Long applicantId, String title, Map<Long, String> formValues) {
+    Application app =
+        applicationRepository
+            .findById(applicationId)
+            .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
+    if (app.status() != ApplicationStatus.SENT_BACK) {
+      throw new ApplicationNotSentBackException(applicationId);
+    }
+    app.assertOwnedBy(applicantId);
+
+    applicationRepository.updateTitleAndStatus(applicationId, title, ApplicationStatus.DRAFT);
+    saveFormValues(applicationId, app.applicationTypeId(), formValues);
+
+    ApprovalRoute route = findRoute(applicationId);
+    approvalRouteRepository.updateStepsStatusBetween(
+        route.id(), 0, Integer.MAX_VALUE, ApprovalStepStatus.WAITING);
+
+    List<ApprovalStep> steps = approvalRouteRepository.findStepsByRouteId(route.id());
+    ApprovalStep firstStep =
+        steps.stream()
+            .min(Comparator.comparingInt(ApprovalStep::stepOrder))
+            .orElseThrow(() -> new NoCurrentStepException(applicationId));
+
+    approvalRouteRepository.updateStepStatus(firstStep.id(), ApprovalStepStatus.CURRENT);
+    applicationRepository.updateStatus(applicationId, ApplicationStatus.IN_PROGRESS);
+
+    String applicantName = applicantReferenceRepository.findUserNameById(applicantId).orElse("不明");
+    eventPublisher.publishEvent(
+        new ApprovalRequestedEvent(
+            applicationId, title, applicantName, Set.of(firstStep.assigneeId())));
+  }
+
   private Application findOwnedApplication(Long applicationId, Long applicantId) {
     Application app =
         applicationRepository
             .findById(applicationId)
             .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
-    if (!app.applicantId().equals(applicantId)) {
-      throw new IllegalArgumentException("この申請を操作する権限がありません");
-    }
+    app.assertOwnedBy(applicantId);
     return app;
   }
 
@@ -139,6 +176,12 @@ public class ApplicationCommandService implements ApplicationCommandUseCase {
     if (app.status() != ApplicationStatus.DRAFT) {
       throw new ApplicationNotInDraftException(app.id());
     }
+  }
+
+  private ApprovalRoute findRoute(Long applicationId) {
+    return approvalRouteRepository
+        .findRouteByApplicationId(applicationId)
+        .orElseThrow(() -> new NoCurrentStepException(applicationId));
   }
 
   private void saveFormValues(

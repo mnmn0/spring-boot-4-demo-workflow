@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApplicationQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.DashboardQueryUseCase;
 import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto;
 import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationSummaryDto;
@@ -24,7 +24,7 @@ public class DashboardQueryService implements DashboardQueryUseCase {
   private static final int RECENT_LIMIT = 5;
 
   private final ApplicationQueryUseCase applicationQueryUseCase;
-  private final ApprovalUseCase approvalUseCase;
+  private final ApprovalQueryUseCase approvalQueryUseCase;
   private final NotificationCountReferenceRepository notificationCountReferenceRepository;
 
   @Override
@@ -34,8 +34,9 @@ public class DashboardQueryService implements DashboardQueryUseCase {
 
     long totalApplicationCount = countByStatus.values().stream().mapToLong(Long::longValue).sum();
 
-    PendingApprovalPageDto approvalPage = approvalUseCase.listPendingApprovals(userId, 1);
-    PendingApprovalPageDto circulationPage = approvalUseCase.listPendingCirculations(userId, 1);
+    PendingApprovalPageDto approvalPage = approvalQueryUseCase.listPendingApprovals(userId, 1);
+    PendingApprovalPageDto circulationPage =
+        approvalQueryUseCase.listPendingCirculations(userId, 1);
 
     long unreadCount = notificationCountReferenceRepository.countUnreadByUserId(userId);
 

@@ -6,21 +6,15 @@ import app.ninjin.springboottemplate.application.application.event.ApplicationRe
 import app.ninjin.springboottemplate.application.application.event.ApplicationSentBackEvent;
 import app.ninjin.springboottemplate.application.application.event.ApprovalRequestedEvent;
 import app.ninjin.springboottemplate.application.application.event.ProxyApprovedEvent;
-import app.ninjin.springboottemplate.application.application.port.in.ApprovalUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalPageDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.ApprovalCommandUseCase;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicationRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalActionRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
-import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository.PendingApprovalRow;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository;
-import app.ninjin.springboottemplate.application.application.port.out.FormFieldReferenceRepository.FormFieldReference;
 import app.ninjin.springboottemplate.application.application.port.out.ProxyApprovalRepository;
 import app.ninjin.springboottemplate.application.domain.Application;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotApprovableException;
 import app.ninjin.springboottemplate.application.domain.ApplicationNotFoundException;
-import app.ninjin.springboottemplate.application.domain.ApplicationNotSentBackException;
 import app.ninjin.springboottemplate.application.domain.ApplicationStatus;
 import app.ninjin.springboottemplate.application.domain.ApprovalActionType;
 import app.ninjin.springboottemplate.application.domain.ApprovalRoute;
@@ -30,37 +24,29 @@ import app.ninjin.springboottemplate.application.domain.ApprovalStepType;
 import app.ninjin.springboottemplate.application.domain.InvalidSendBackTargetException;
 import app.ninjin.springboottemplate.application.domain.NoCurrentStepException;
 import app.ninjin.springboottemplate.application.domain.NotCurrentStepAssigneeException;
-import app.ninjin.springboottemplate.application.domain.ProxyApproval;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 承認操作に関するユースケースを実装するアプリケーションサービス。 */
+/** 承認操作の更新系ユースケースを実装するアプリケーションサービス。 */
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class ApprovalService implements ApprovalUseCase {
+public class ApprovalCommandService implements ApprovalCommandUseCase {
 
   private static final int SEND_BACK_TO_APPLICANT = -1;
-  private static final int PAGE_SIZE = 20;
   private static final ZoneId DEFAULT_ZONE_ID = ZoneId.systemDefault();
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
   private final ApprovalActionRepository approvalActionRepository;
   private final ApplicantReferenceRepository applicantReferenceRepository;
-  private final FormFieldReferenceRepository formFieldReferenceRepository;
   private final ProxyApprovalRepository proxyApprovalRepository;
   private final ApplicationEventPublisher eventPublisher;
 
@@ -174,44 +160,6 @@ public class ApprovalService implements ApprovalUseCase {
   }
 
   @Override
-  public void resubmit(
-      Long applicationId, Long applicantId, String title, Map<Long, String> formValues) {
-    Application app =
-        applicationRepository
-            .findById(applicationId)
-            .orElseThrow(() -> new ApplicationNotFoundException(applicationId));
-
-    if (app.status() != ApplicationStatus.SENT_BACK) {
-      throw new ApplicationNotSentBackException(applicationId);
-    }
-    if (!app.applicantId().equals(applicantId)) {
-      throw new IllegalArgumentException("この申請を操作する権限がありません");
-    }
-
-    applicationRepository.updateTitleAndStatus(applicationId, title, ApplicationStatus.DRAFT);
-    saveFormValues(applicationId, app.applicationTypeId(), formValues);
-
-    ApprovalRoute route = findRoute(applicationId);
-    approvalRouteRepository.updateStepsStatusBetween(
-        route.id(), 0, Integer.MAX_VALUE, ApprovalStepStatus.WAITING);
-
-    List<ApprovalStep> steps = approvalRouteRepository.findStepsByRouteId(route.id());
-    steps.stream()
-        .min(Comparator.comparingInt(ApprovalStep::stepOrder))
-        .ifPresent(
-            first -> {
-              approvalRouteRepository.updateStepStatus(first.id(), ApprovalStepStatus.CURRENT);
-              String applicantName =
-                  applicantReferenceRepository.findUserNameById(applicantId).orElse("不明");
-              eventPublisher.publishEvent(
-                  new ApprovalRequestedEvent(
-                      applicationId, title, applicantName, Set.of(first.assigneeId())));
-            });
-
-    applicationRepository.updateStatus(applicationId, ApplicationStatus.IN_PROGRESS);
-  }
-
-  @Override
   public void circulate(Long applicationId, Long actorId, @Nullable Long proxyOriginalUserId) {
     Application app = findInProgressApplication(applicationId);
     ApprovalRoute route = findRoute(applicationId);
@@ -241,81 +189,6 @@ public class ApprovalService implements ApprovalUseCase {
 
     approvalActionRepository.insert(
         currentStep.id(), actorId, proxyOriginalUserId, ApprovalActionType.CIRCULATE, null, null);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public PendingApprovalPageDto listPendingApprovals(
-      Long userId, @Nullable Long applicationTypeId, @Nullable String applicantName, int page) {
-    return listPending(userId, ApprovalStepType.APPROVE, applicationTypeId, applicantName, page);
-  }
-
-  @Override
-  @Transactional(readOnly = true)
-  public PendingApprovalPageDto listPendingCirculations(Long userId, int page) {
-    return listPending(userId, ApprovalStepType.CIRCULATION, null, null, page);
-  }
-
-  private PendingApprovalPageDto listPending(
-      Long userId,
-      ApprovalStepType approvalType,
-      @Nullable Long applicationTypeId,
-      @Nullable String applicantName,
-      int page) {
-    int safePage = Math.max(1, page);
-    int offset = (safePage - 1) * PAGE_SIZE;
-
-    List<Long> assigneeIds = buildAssigneeIds(userId);
-
-    List<PendingApprovalRow> rows =
-        approvalRouteRepository.findPendingApprovalsFiltered(
-            assigneeIds, approvalType, applicationTypeId, applicantName, offset, PAGE_SIZE);
-    long totalCount =
-        approvalRouteRepository.countPendingApprovalsFiltered(
-            assigneeIds, approvalType, applicationTypeId, applicantName);
-    int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
-
-    Set<Long> proxyOriginalUserIds =
-        assigneeIds.stream().filter(id -> !id.equals(userId)).collect(Collectors.toSet());
-
-    List<PendingApprovalSummaryDto> items =
-        rows.stream()
-            .map(
-                row -> {
-                  boolean isProxy = proxyOriginalUserIds.contains(row.assigneeId());
-                  String originalAssigneeName =
-                      isProxy
-                          ? applicantReferenceRepository
-                              .findUserNameById(row.assigneeId())
-                              .orElse("不明")
-                          : null;
-                  return new PendingApprovalSummaryDto(
-                      row.stepId(),
-                      row.applicationId(),
-                      row.title(),
-                      row.applicationTypeName(),
-                      row.applicantName(),
-                      row.stepOrder(),
-                      isProxy,
-                      originalAssigneeName,
-                      row.createdAt());
-                })
-            .toList();
-
-    return new PendingApprovalPageDto(items, totalCount, safePage, Math.max(1, totalPages));
-  }
-
-  private List<Long> buildAssigneeIds(Long userId) {
-    List<Long> assigneeIds = new ArrayList<>();
-    assigneeIds.add(userId);
-
-    List<ProxyApproval> activeProxies =
-        proxyApprovalRepository.findActiveByProxyUserId(userId, LocalDate.now(DEFAULT_ZONE_ID));
-    for (ProxyApproval proxy : activeProxies) {
-      assigneeIds.add(proxy.originalUserId());
-    }
-
-    return assigneeIds;
   }
 
   private Application findInProgressApplication(Long applicationId) {
@@ -357,19 +230,5 @@ public class ApprovalService implements ApprovalUseCase {
       }
     }
     throw new NotCurrentStepAssigneeException(applicationId, actorId);
-  }
-
-  private void saveFormValues(
-      Long applicationId, Long applicationTypeId, Map<Long, String> formValues) {
-    List<FormFieldReference> fields =
-        formFieldReferenceRepository.findByApplicationTypeId(applicationTypeId);
-    Set<Long> validFieldIds =
-        fields.stream().map(FormFieldReference::id).collect(Collectors.toSet());
-
-    for (Map.Entry<Long, String> entry : formValues.entrySet()) {
-      if (validFieldIds.contains(entry.getKey())) {
-        applicationRepository.upsertFormValue(applicationId, entry.getKey(), entry.getValue());
-      }
-    }
   }
 }
