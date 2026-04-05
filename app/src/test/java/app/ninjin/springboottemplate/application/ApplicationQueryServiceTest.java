@@ -299,8 +299,9 @@ class ApplicationQueryServiceTest {
   class ListByApplicant {
 
     @Test
-    @DisplayName("statusがnullの場合、デフォルトのDRAFT/IN_PROGRESSでページネーション付き一覧を取得できること")
-    void returns_paginated_list_with_default_statuses_when_null() {
+    @DisplayName("ページネーション付きで申請一覧を取得できること")
+    void returns_paginated_list() {
+      var dtoStatuses = Set.of(ApplicationStatusDto.DRAFT, ApplicationStatusDto.IN_PROGRESS);
       var domainStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
       var summaryRow =
           new ApplicationRepository.ApplicationSummaryRow(1L, "テスト申請", "経費精算", "DRAFT", NOW);
@@ -313,47 +314,11 @@ class ApplicationQueryServiceTest {
                   100L, domainStatuses, null, null, null))
           .willReturn(1L);
 
-      var result = service.listByApplicant(100L, null, null, null, null, 1);
+      var result = service.listByApplicant(100L, dtoStatuses, null, null, null, 1);
 
       assertThat(result.items()).hasSize(1);
       assertThat(result.currentPage()).isEqualTo(1);
       assertThat(result.totalPages()).isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("status名が指定された場合、そのステータスのみでフィルタすること")
-    void uses_specified_status() {
-      var domainStatuses = Set.of(ApplicationStatus.APPROVED);
-      given(
-              applicationRepository.findByApplicantIdFiltered(
-                  100L, domainStatuses, null, null, null, 0, 20))
-          .willReturn(List.of());
-      given(
-              applicationRepository.countByApplicantIdFiltered(
-                  100L, domainStatuses, null, null, null))
-          .willReturn(0L);
-
-      var result = service.listByApplicant(100L, "APPROVED", null, null, null, 1);
-
-      assertThat(result.items()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("statusが無効な値の場合、デフォルトステータスでフィルタすること")
-    void falls_back_to_default_when_invalid_status() {
-      var domainStatuses = Set.of(ApplicationStatus.DRAFT, ApplicationStatus.IN_PROGRESS);
-      given(
-              applicationRepository.findByApplicantIdFiltered(
-                  100L, domainStatuses, null, null, null, 0, 20))
-          .willReturn(List.of());
-      given(
-              applicationRepository.countByApplicantIdFiltered(
-                  100L, domainStatuses, null, null, null))
-          .willReturn(0L);
-
-      var result = service.listByApplicant(100L, "INVALID", null, null, null, 1);
-
-      assertThat(result.items()).isEmpty();
     }
   }
 

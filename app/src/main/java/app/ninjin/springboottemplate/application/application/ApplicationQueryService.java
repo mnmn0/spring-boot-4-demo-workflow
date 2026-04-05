@@ -48,8 +48,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class ApplicationQueryService implements ApplicationQueryUseCase {
 
   private static final int PAGE_SIZE = 20;
-  private static final Set<ApplicationStatusDto> DEFAULT_STATUSES =
-      Set.of(ApplicationStatusDto.DRAFT, ApplicationStatusDto.IN_PROGRESS);
 
   private final ApplicationRepository applicationRepository;
   private final ApprovalRouteRepository approvalRouteRepository;
@@ -123,7 +121,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
   @Override
   public ApplicationPageDto listByApplicant(
       Long applicantId,
-      @Nullable String status,
+      Set<ApplicationStatusDto> statuses,
       @Nullable Long applicationTypeId,
       @Nullable LocalDate dateFrom,
       @Nullable LocalDate dateTo,
@@ -132,9 +130,7 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     int offset = (safePage - 1) * PAGE_SIZE;
 
     Set<ApplicationStatus> domainStatuses =
-        parseStatuses(status).stream()
-            .map(ApplicationDtoMappers::toDomain)
-            .collect(Collectors.toSet());
+        statuses.stream().map(ApplicationDtoMappers::toDomain).collect(Collectors.toSet());
 
     List<ApplicationRepository.ApplicationSummaryRow> rows =
         applicationRepository.findByApplicantIdFiltered(
@@ -242,17 +238,6 @@ public class ApplicationQueryService implements ApplicationQueryUseCase {
     List<FormFieldInfoDto> fieldDtos = fields.stream().map(ApplicationDtoMappers::toDto).toList();
 
     return new EditFormDataDto(appDto, applicationTypeName, fieldDtos, formValueMap);
-  }
-
-  private static Set<ApplicationStatusDto> parseStatuses(@Nullable String status) {
-    if (status == null || status.isBlank()) {
-      return DEFAULT_STATUSES;
-    }
-    try {
-      return Set.of(ApplicationStatusDto.valueOf(status));
-    } catch (IllegalArgumentException e) {
-      return DEFAULT_STATUSES;
-    }
   }
 
   private List<FormValueDisplayDto> buildFormValueDisplays(

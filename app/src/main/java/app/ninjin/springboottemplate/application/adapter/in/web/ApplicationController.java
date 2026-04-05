@@ -56,10 +56,11 @@ class ApplicationController {
 
     LocalDate parsedDateFrom = parseDate(dateFrom);
     LocalDate parsedDateTo = parseDate(dateTo);
+    var statuses = ApplicationStatusQueryParser.parse(status);
 
     ApplicationPageDto appPage =
         applicationQueryUseCase.listByApplicant(
-            applicantId, status, applicationTypeId, parsedDateFrom, parsedDateTo, page);
+            applicantId, statuses, applicationTypeId, parsedDateFrom, parsedDateTo, page);
 
     model.addAttribute("page", appPage);
     model.addAttribute("currentStatus", status);
