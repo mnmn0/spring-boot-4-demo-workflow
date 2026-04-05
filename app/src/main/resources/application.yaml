@@ -1,6 +1,13 @@
 spring:
   application:
     name: spring-boot-template
+  modulith:
+    events:
+      jdbc:
+        # event_publication テーブルは Flyway（V15）で管理するため、
+        # Spring Modulith 側のスキーマ自動生成は明示的に無効化する。
+        schema-initialization:
+          enabled: false
 
 auth:
   magic-link:

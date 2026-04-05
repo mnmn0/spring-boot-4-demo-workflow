@@ -42,6 +42,7 @@ sidebar_position: 1
 | `V14__make_password_hash_nullable.sql` | users.password_hash を NULL 許容に変更 | Phase 4: 認証強化 |
 | `V15__create_event_publication.sql` | event_publication（Spring Modulith JDBC） | Phase 5: イベント基盤 |
 | `V16__create_notifications.sql` | notifications | Phase 5: UX |
+| `V17__upgrade_event_publication_to_v2_schema.sql` | event_publication に V2 スキーマの status・completion_attempts・last_resubmission_date を冪等に追加 | Phase 5: イベント基盤 |
 
 ## モジュールとテーブルの対応
 
