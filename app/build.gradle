@@ -68,7 +68,7 @@ dependencies {
     testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.2'
-    errorprone 'com.uber.nullaway:nullaway:0.13.4'
+    errorprone 'com.uber.nullaway:nullaway:0.13.6'
     errorprone 'com.google.errorprone:error_prone_core:2.49.0'
 }
 
