@@ -1,10 +1,10 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.FormFieldDefinitionUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FormFieldIndexDataDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;

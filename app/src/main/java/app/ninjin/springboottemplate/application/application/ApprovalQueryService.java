@@ -1,8 +1,8 @@
 package app.ninjin.springboottemplate.application.application;
 
 import app.ninjin.springboottemplate.application.application.port.in.ApprovalQueryUseCase;
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalSummaryDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalSummaryDto;
 import app.ninjin.springboottemplate.application.application.port.out.ApplicantReferenceRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository;
 import app.ninjin.springboottemplate.application.application.port.out.ApprovalRouteRepository.PendingApprovalRow;

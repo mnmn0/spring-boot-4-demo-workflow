@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalDto;
 import java.time.LocalDate;
 
 /** 代理承認設定の更新系ユースケースを定義するインターフェース。 */

@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.ApplicationTypeUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.applicationtype.ApplicationTypeDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApplicationTypeNameAlreadyExistsException;

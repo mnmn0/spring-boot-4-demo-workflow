@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationDto;
 import java.util.Map;
 
 /**

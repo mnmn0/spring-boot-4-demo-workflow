@@ -1,13 +1,13 @@
 package app.ninjin.springboottemplate.master.application;
 
 import app.ninjin.springboottemplate.master.application.port.in.RouteTemplateUseCase;
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.PositionOptionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateIndexDataDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.UserOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateIndexDataDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.StepTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.shared.PositionOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.shared.UserOptionDto;
 import app.ninjin.springboottemplate.master.application.port.out.ApplicationTypeRepository;
 import app.ninjin.springboottemplate.master.application.port.out.FormFieldDefinitionRepository;
 import app.ninjin.springboottemplate.master.application.port.out.PositionReferenceRepository;

@@ -1,7 +1,7 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalDto;
-import app.ninjin.springboottemplate.application.application.port.in.dto.ProxyApprovalListDataDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.proxy.ProxyApprovalListDataDto;
 import java.util.List;
 
 /** 代理承認設定の参照系ユースケースを定義するインターフェース。 */

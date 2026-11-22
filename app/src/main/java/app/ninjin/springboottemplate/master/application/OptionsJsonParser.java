@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.master.application;
 
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldOptionDto;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;

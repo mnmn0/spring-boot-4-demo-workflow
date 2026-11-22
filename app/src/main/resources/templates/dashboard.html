@@ -27,9 +27,9 @@
           <div class="summary-label">自分の申請</div>
           <div class="summary-value" th:text="${summary.totalApplicationCount()}">0</div>
           <div class="summary-sub">
-            <span th:text="'下書き ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto).DRAFT)}">0</span>
+            <span th:text="'下書き ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto).DRAFT)}">0</span>
             <span> / </span>
-            <span th:text="'承認待ち ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationStatusDto).IN_PROGRESS)}">0</span>
+            <span th:text="'承認待ち ' + ${summary.applicationCountByStatus().get(T(app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationStatusDto).IN_PROGRESS)}">0</span>
           </div>
         </a>
 

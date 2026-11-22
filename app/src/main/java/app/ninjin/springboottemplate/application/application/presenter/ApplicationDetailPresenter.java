@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.presenter;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.ApplicationDetailDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.applications.ApplicationDetailDto;
 import app.ninjin.springboottemplate.auth.api.AuthenticatedUserHolder;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;

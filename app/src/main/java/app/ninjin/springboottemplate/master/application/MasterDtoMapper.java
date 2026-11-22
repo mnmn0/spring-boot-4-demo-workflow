@@ -1,14 +1,14 @@
 package app.ninjin.springboottemplate.master.application;
 
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApprovalTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldOptionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FieldTypeDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.FormFieldDefinitionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.RouteTemplateStepDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.StepConditionDto;
-import app.ninjin.springboottemplate.master.application.port.in.dto.StepTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.applicationtype.ApplicationTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldOptionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FieldTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.formfield.FormFieldDefinitionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.ApprovalTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.RouteTemplateStepDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.StepConditionDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.routetemplate.StepTypeDto;
 import app.ninjin.springboottemplate.master.domain.ApplicationType;
 import app.ninjin.springboottemplate.master.domain.ApprovalType;
 import app.ninjin.springboottemplate.master.domain.FieldOption;

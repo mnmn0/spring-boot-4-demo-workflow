@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.master.application.port.in;
 
-import app.ninjin.springboottemplate.master.application.port.in.dto.ApplicationTypeDto;
+import app.ninjin.springboottemplate.master.application.port.in.dto.applicationtype.ApplicationTypeDto;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;

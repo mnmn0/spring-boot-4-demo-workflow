@@ -166,19 +166,19 @@ public class {Entity}ApplicationService implements {Entity}UseCase {
 
 ---
 
-### `{module}/adapter/in/web/package-info.java`
+### `{module}/adapter/in/web/controller/package-info.java`
 
 ```java
 @NullMarked
-package app.ninjin.springboottemplate.{module}.adapter.in.web;
+package app.ninjin.springboottemplate.{module}.adapter.in.web.controller;
 
 import org.jspecify.annotations.NullMarked;
 ```
 
-### `{module}/adapter/in/web/{Entity}Controller.java`（Controller skeleton）
+### `{module}/adapter/in/web/controller/{Entity}Controller.java`（Controller skeleton）
 
 ```java
-package app.ninjin.springboottemplate.{module}.adapter.in.web;
+package app.ninjin.springboottemplate.{module}.adapter.in.web.controller;
 
 import app.ninjin.springboottemplate.{module}.application.port.in.{Entity}UseCase;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -195,6 +195,8 @@ class {Entity}Controller {
     }
 }
 ```
+
+> `adapter/in/web/` は `controller/` / `command/` / `support/` の 3 サブパッケージに分割する（`docs/docs/architecture/package-structure.md` 参照）。入力 DTO を追加するときは `{module}/adapter/in/web/command/` に、画面用ヘルパー・View/Response DTO は `{module}/adapter/in/web/support/` に配置する（必要になった時点で `package-info.java` とサブパッケージを作成する）。
 
 ---
 

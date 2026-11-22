@@ -1,6 +1,6 @@
 package app.ninjin.springboottemplate.application.application.port.in;
 
-import app.ninjin.springboottemplate.application.application.port.in.dto.PendingApprovalPageDto;
+import app.ninjin.springboottemplate.application.application.port.in.dto.approvals.PendingApprovalPageDto;
 import org.jspecify.annotations.Nullable;
 
 /** 承認操作の参照系ユースケースを定義するインターフェース。 */
