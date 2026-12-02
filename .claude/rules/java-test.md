@@ -99,7 +99,7 @@ class UserRepositoryTest {
 }
 ```
 
-- 実DB（Testcontainers または Docker Compose 連携）を使うこと
+- 実DB（Testcontainers または Docker Compose 連携）を使う。DDL や制約の挙動はモックでは確かめられないため
 - `@Transactional` でテストごとにロールバックしてデータを独立させる
 
 ### 外部通信（`MockRestServiceServer` または Testcontainers）
@@ -111,7 +111,7 @@ class UserRepositoryTest {
 
 ### `@SpringBootTest` に統一する判断基準
 
-迷ったら **`@SpringBootTest` に統一する**（Auto Configuration の差異によるバグを防ぐ）。
+迷ったら `@SpringBootTest` に統一する（Auto Configuration の差異によるバグを防ぐ）。
 
 ---
 
@@ -155,7 +155,7 @@ class MessageControllerTest {
 
 `private` を直接テストしたい場合は、ロジックを別クラスに切り出すか `package-private` に変更する。
 
-- リフレクションによる `private` メソッドへのアクセスは**原則禁止**
+- リフレクションで `private` メソッドにアクセスしない。テストが実装の内部構造に結び付き、リファクタリングのたびに壊れるため
 - `private` メソッドを増やして対応するのではなく、まず責務分割で解決する
 - テストしたいロジックが `private` になっているなら設計を見直すサイン
 
@@ -213,4 +213,4 @@ static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17"
 - `adapter.out` は `adapter.in` に依存させない
 - 旧来の `service` / `repository` / `controller` 命名だけを前提にしたルールで満足しない
 
-構造変更時は、ArchUnit のルール自体がまだ有効かを見直すこと。
+構造変更時は、ArchUnit のルール自体がまだ有効かを見直す。

@@ -69,7 +69,22 @@ bun run start
 
 ## Claude Code スキル・コマンドの使い方
 
-このリポジトリには Claude Code 向けのスキルと slash コマンドが用意されています。
+### pstack（作業の進め方）
+
+エージェントの作業手順には [pstack](https://github.com/cursor/plugins/tree/main/pstack) を使います。`.claude/settings.json` でマーケットプレイス `cursor-plugins` とプラグイン `pstack` を有効化しています。
+
+1. リポジトリのフォルダを信頼した状態で Claude Code を起動します。「enabled in project settings but isn't installed」と表示された場合は、次を実行します。
+
+   ```sh
+   claude plugin install pstack@cursor-plugins --scope project
+   ```
+
+2. `/pstack:setup-pstack` を一度実行し、推論予算とモデルを選びます。設定は `~/.claude/rules/pstack-models.md` に書かれます。pstack の既定はコード作業を Opus 5.5 の `xhigh` に割り当てますが、Opus 5.5 の既定 effort は `medium` です。まず低い予算で試し、品質の差を確認できた作業だけ上げてください。
+3. 設計判断や検証が要る作業は `/pstack:poteto-mode` で始めます。迷ったら `/pstack:poteto-help` を使います。
+
+サードパーティのマーケットプレイスは自動更新が既定でオフです。更新するときは `claude plugin update pstack@cursor-plugins` を実行します。
+
+### このリポジトリ固有のスキルとコマンド
 
 | 種類 | 名前 | 用途 |
 |---|---|---|
@@ -78,11 +93,11 @@ bun run start
 | command | `/add-domain-event` | ドメインイベントを追加する |
 | command | `/verify-modules` | Spring Modulith のモジュール境界を検証する |
 
-追加の開発ガイドラインは `.claude/rules/` 配下（`architecture.md`・`java.md`・`development-flow.md` 等）を参照してください。
+pstack とこのリポジトリの決まりが食い違う場合の扱いと、その他の開発ガイドラインは `.claude/rules/` 配下（`development-flow.md`・`architecture.md`・`java.md` 等）を参照してください。
 
 ### context7 による最新ドキュメントの参照
 
-ライブラリの API を調べるときは **context7** MCP ツールを使い、公式ドキュメントを参照してから実装してください。古い情報に基づいた実装を防ぐためです。
+Spring Boot 4 / Spring Framework 7 / Jackson 3 のように近年 API が変わったライブラリを使うときは、**context7** MCP ツールで現行の公式ドキュメントを参照してから実装してください。古い情報に基づいた実装を防ぐためです。
 
 ---
 

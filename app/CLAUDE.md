@@ -64,7 +64,7 @@ Spring Modulith による **6 モジュール構成**。モジュール間の依
 
 ### その他
 
-- 新規パッケージは `package-info.java` に `@NullMarked` を必ず付ける
+- 新規パッケージは `package-info.java` に `@NullMarked` を付ける（サブパッケージには引き継がれない）
 - Virtual Threads：`spring.threads.virtual.enabled: true` — Virtual Thread をプールしない
 - Jackson 3：`tools.jackson` パッケージ / `JsonMapper` を使う（`ObjectMapper` は非推奨）
 - `RestTemplate` は非推奨 → `RestClient` または `@HttpExchange` + `@ImportHttpServices`

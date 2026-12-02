@@ -50,7 +50,7 @@ Flat モジュール `auth` はサブパッケージを持たないクラスも�
 
 ### サブセット subject のルールは親ルールに subsumed されうる
 
-`..adapter.in.events..` は `..adapter.in..` の strict subset。親ルールが十分広ければ子ルールは冗長。ルール追加前に「親ルールで捕捉できないか？」を必ず確認する。
+`..adapter.in.events..` は `..adapter.in..` の strict subset。親ルールが十分広ければ子ルールは冗長。ルールを追加する前に、親ルールで捕捉できないかを確認する。
 
 ## `allowEmptyShould` の使いどころ
 
@@ -86,11 +86,11 @@ classes().that().areMetaAnnotatedWith(Controller.class)
 | `@Service` | ヘキサゴナル 5 モジュールの `application` 層 または `auth` |
 | `@Repository` / `@Mapper` | `adapter.out.persistence` または `auth` |
 
-`auth` は Flat モジュールのため全 stereotype が直下に並ぶ。ルールの allowlist には `..auth..` を必ず含める。
+`auth` は Flat モジュールのため全 stereotype が直下に並ぶ。そのため、ルールの allowlist には `..auth..` を含める。
 
 ## スタイル統一
 
-- `resideOutsideOfPackage`（単数形）と `resideOutsideOfPackages`（複数形）は single argument で同値だが、ファイル内で混在させない。**複数形で統一**する。
+- `resideOutsideOfPackage`（単数形）と `resideOutsideOfPackages`（複数形）は single argument で同値だが、ファイル内で混在させない。複数形で統一する。
 - ルールは `static final ArchRule` フィールド + `@ArchTest` アノテーションで宣言する（クラス単位のグルーピング用に section コメント `// ===` で区切る）。
 - Javadoc は日本語で、ルールの「意図」を 1〜2 文で書く。
 
