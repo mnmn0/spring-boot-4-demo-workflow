@@ -7,7 +7,7 @@ paths:
 
 ## 型推論
 
-- **プロダクトコードで `var` は使用禁止**。明示的な型宣言を使うこと
+- プロダクトコードでは `var` を使わず、型を明示して宣言する
 - テストコードでは `var` を使用してよい
 
 ## メッセージ管理
@@ -24,11 +24,11 @@ paths:
 - `@NullMarked` が付いたパッケージ内では、**すべての型はデフォルトで non-null**
 - `null` になりえる型には明示的に `@Nullable` を付ける
 - `@NonNull` は基本的に使わない（`@NullMarked` 配下ではデフォルトが non-null）
-- `org.springframework.lang.Nullable` は Spring Framework 7 で非推奨 → **`org.jspecify.annotations.Nullable` を使うこと**
+- `org.springframework.lang.Nullable` は Spring Framework 7 で非推奨になったため、`org.jspecify.annotations.Nullable` を使う
 
 ### 新規パッケージ
 
-必ず `package-info.java` を作成する：
+`package-info.java` を作成する：
 
 ```java
 @NullMarked
@@ -117,7 +117,7 @@ public String search(@RequestParam(required = false) @Nullable String keyword) {
 ## 依存性注入（DI）
 
 - コンストラクタインジェクションを使う（`@Autowired` は使わない）
-- **Lombok `@RequiredArgsConstructor` でコンストラクタを省略する**（手書きのコンストラクタは書かない）
+- Lombok `@RequiredArgsConstructor` でコンストラクタを省略する（手書きのコンストラクタは書かない）
 - 依存が 1 つでも `@RequiredArgsConstructor` を使い、一貫性を保つ
 
 ```java
@@ -132,7 +132,7 @@ class UserService {
 
 ## Javadoc
 
-- **すべての public / package-private クラスに Javadoc を付ける**
+- すべての public / package-private クラスに Javadoc を付ける
 - メソッドレベルの Javadoc は public API や `@Override` で意図が不明な場合に付ける
 - `private` メソッドは原則追加しない
 - 抽出したいロジックがある場合は、まず package-private な別クラスや値オブジェクトへ切り出せないか検討する
@@ -257,7 +257,7 @@ public ResponseEntity<Dto> callExternalApi() { ... }
 public void checkout() { ... }
 ```
 
-- **リトライ対象の処理は必ず冪等にすること**
+- リトライ対象の処理は冪等にする。同じ処理が複数回実行されうるため
 - リトライしても無意味な例外（SQL文法エラー、認証エラー、404）は `excludes` で除外する
 
 ---
