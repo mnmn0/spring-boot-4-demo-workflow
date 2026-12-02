@@ -14,7 +14,7 @@ Closes #
 
 - [ ] `./gradlew build` が通る
 - [ ] E2E テスト（`npm test`）が通る
-- [ ] 画面がある場合は `/playwright-skill` で UI/UX を確認した
+- [ ] 画面がある場合は E2E テストと目視で UI/UX を確認した
 
 ## その他
 
