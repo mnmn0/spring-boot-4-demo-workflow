@@ -74,5 +74,5 @@ String create(@RequestParam String name, RedirectAttributes redirectAttributes) 
 
 ## JavaScript
 
-- `var` は使用禁止。`const` / `let` を使用すること
+- 変数宣言には `const` / `let` を使う（`var` は使わない）
 - Thymeleaf の変数を JavaScript に渡す場合は `data-*` 属性または `<meta>` タグを経由する

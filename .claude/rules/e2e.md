@@ -17,7 +17,7 @@ npx playwright test --debug     # ステップ実行デバッグ
 npx playwright show-report      # 最後のテスト結果レポートを表示
 ```
 
-テスト実行前に Spring Boot アプリを起動しておくこと（`app/` で `./gradlew bootRun`）。
+テストは起動済みのアプリに対して実行する。先に `app/` で `./gradlew bootRun` を実行しておく。
 
 ## テストの置き場所
 
@@ -85,7 +85,7 @@ test.describe('機能名', () => {
 
 ## JavaScript
 
-- `var` は使用禁止。`const` / `let` を使用すること
+- 変数宣言には `const` / `let` を使う（`var` は使わない）
 
 ## 注意
 

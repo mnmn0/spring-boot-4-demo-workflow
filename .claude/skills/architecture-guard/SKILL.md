@@ -5,7 +5,9 @@ description: Use when adding modules, moving packages, splitting services, or ch
 
 # Architecture Guard
 
-このスキルは、構造変更でリポジトリを壊さないための最小チェックリスト。
+このスキルは、構造変更でリポジトリを壊さないための最小チェックリスト。ルールの本体は `.claude/rules/architecture.md` と `docs/docs/architecture/` にあり、ここには構造変更のときに見落としやすい点だけをまとめる。
+
+pstack の `architect` で型・シグネチャ・モジュール構成を決めるときも、このチェックリストの範囲で決める。
 
 ## 使う場面
 
@@ -31,10 +33,10 @@ description: Use when adding modules, moving packages, splitting services, or ch
 
 ## 変更後チェック
 
-1. 空ディレクトリ、壊れたディレクトリ名、未使用パッケージが残っていないか確認する
+1. 空ディレクトリ、壊れたディレクトリ名、未使用パッケージが残っていないか確認する（ブレース展開の失敗でできた `{port` のようなディレクトリは `SourceTreeHygieneTest` が検出する）
 2. `docs/docs/architecture/` の該当文書を更新する
-3. `ModuleStructureTest` と ArchUnit の前提が崩れていないか確認する
-4. 変更が大きい場合は ADR 追記を検討する
+3. `/verify-modules` を実行し、`ModuleStructureTest` と `ArchitectureTest` が通ることを確認する。通っていても、ルールの前提（対象パッケージの列挙など）が新しい構成に合っているかを読んで確かめる
+4. 技術選定や設計パターンの採用・廃止を伴う場合は、`docs/docs/adr/` に ADR を追加する
 
 ArchUnit / Modulith テストを変更する場合は `.claude/rules/archunit.md` のルールに従う（`..application..` 名前衝突、`allowEmptyShould` の使い所、`areMetaAnnotatedWith` の活用、新モジュール追加時のチェックリスト）。
 
