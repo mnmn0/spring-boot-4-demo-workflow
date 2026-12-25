@@ -1,19 +1,28 @@
+---
+description: Spring Modulith のドメインイベント（record）と、受信側の @ApplicationModuleListener を追加する。モジュール間の連携をイベントで行うときに使う。
+argument-hint: "<発行元モジュール名> <イベント名>"
+---
+
 # Add Domain Event
 
-引数として `<モジュール名> <イベント名>` を受け取り、Domain Event の record と `@ApplicationModuleListener` の受信 skeleton を生成する。
+発行元モジュールにドメインイベントの record を追加し、受信側モジュールにリスナーの雛形を追加する。
 
-例: `/add-domain-event user UserRegistered`
+例: `/add-domain-event application ApplicationWithdrawnEvent`
 
-## 引数の解釈
+既存の実装（`application` モジュールが発行し、`notification` モジュールが受信する 6 イベント）と同じ形に揃える。迷ったら `application/application/event/` と `notification/adapter/in/events/` を読んで合わせる。設計上の決まりは `.claude/rules/domain-event.md` と `docs/docs/architecture/package-structure.md` にある。
 
-- 第1引数: モジュール名（全小文字、例: `user`）
-- 第2引数: イベント名（パスカルケース、例: `UserRegistered`）
+## 引数
 
-引数が不足している場合はユーザーに確認する。
+`$ARGUMENTS` を次のように解釈する。
+
+- 第 1 引数: 発行元モジュール名（全小文字、例: `application`）
+- 第 2 引数: イベント名（パスカルケース、例: `ApplicationWithdrawnEvent`）。接尾辞 `Event` がなければ付ける
+
+引数が足りない場合はユーザーに確認する。
 
 ## 手順
 
-### 1. イベント record の生成
+### 1. イベント record を追加する
 
 `app/src/main/java/app/ninjin/springboottemplate/{module}/application/event/{EventName}.java`:
 
@@ -21,17 +30,18 @@
 package app.ninjin.springboottemplate.{module}.application.event;
 
 /**
- * {module} モジュールが発行するドメインイベント。
- * TODO: フィールドを追加する（必要な情報のみを含める。Aggregate 本体は含めない）
+ * TODO: いつ発行されるイベントかを 1 文で書く。
+ *
+ * @param applicationId TODO: フィールドの説明
  */
-public record {EventName}(
-    // TODO: イベントに必要なフィールドを追加する
-    // 例: {Entity}Id {entityVar}Id
-) {
-}
+public record {EventName}(Long applicationId) {}
 ```
 
-`application/event/package-info.java` が存在しない場合は合わせて生成する:
+- フィールドは、受信側が処理に必要とする値に絞る。Aggregate 本体は含めない
+- 通知先のユーザー ID は発行元で解決して payload に入れる（1 人なら `Long recipientUserId`、複数なら `Set<Long> recipientUserIds`）
+- `Set` などのコレクションを持つ場合は、コンパクトコンストラクタで `Set.copyOf(...)` して不変にする
+
+`application/event/package-info.java` がまだない場合は作る。`@NamedInterface("events")` が、このパッケージを他モジュールへ公開する宣言になる。
 
 ```java
 @NullMarked
@@ -42,136 +52,75 @@ import org.jspecify.annotations.NullMarked;
 import org.springframework.modulith.NamedInterface;
 ```
 
----
+### 2. 発行元の Service から発行する
 
-### 2. イベント発行ポートの生成（まだ存在しない場合）
-
-`app/src/main/java/app/ninjin/springboottemplate/{module}/application/port/out/{Module}EventPublisher.java`:
+発行元の Service に Spring の `ApplicationEventPublisher` を注入し、ユースケースの状態更新が終わった位置で発行する。このリポジトリは発行用のポートやアダプターを挟まない。
 
 ```java
-package app.ninjin.springboottemplate.{module}.application.port.out;
+private final ApplicationEventPublisher eventPublisher;
+
+eventPublisher.publishEvent(new {EventName}(/* フィールド */));
+```
+
+既存のユースケースに発行処理を足す場合は、どのメソッドのどの位置で発行するかをユーザーに提案し、合意してから編集する。発行タイミングは業務上の判断を含むため。
+
+### 3. 受信側のリスナーを追加する
+
+どのモジュールが受信するかが引数や会話から分からない場合は、ユーザーに確認する。
+
+`app/src/main/java/app/ninjin/springboottemplate/{receiverModule}/adapter/in/events/{EventNameからEventを除いた名前}Listener.java`:
+
+```java
+package app.ninjin.springboottemplate.{receiverModule}.adapter.in.events;
 
 import app.ninjin.springboottemplate.{module}.application.event.{EventName};
-
-public interface {Module}EventPublisher {
-    void publish({EventName} event);
-}
-```
-
-> すでに `{Module}EventPublisher` が存在する場合は、既存インターフェースに `publish({EventName} event)` メソッドを追加する。
-
----
-
-### 3. イベント発行アダプターの生成（まだ存在しない場合）
-
-`app/src/main/java/app/ninjin/springboottemplate/{module}/adapter/out/events/Spring{Module}EventPublisher.java`:
-
-```java
-package app.ninjin.springboottemplate.{module}.adapter.out.events;
-
-import app.ninjin.springboottemplate.{module}.application.event.{EventName};
-import app.ninjin.springboottemplate.{module}.application.port.out.{Module}EventPublisher;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Component;
-
-@Component
-class Spring{Module}EventPublisher implements {Module}EventPublisher {
-
-    private final ApplicationEventPublisher publisher;
-
-    Spring{Module}EventPublisher(ApplicationEventPublisher publisher) {
-        this.publisher = publisher;
-    }
-
-    @Override
-    public void publish({EventName} event) {
-        publisher.publishEvent(event);
-    }
-}
-```
-
-`adapter/out/events/package-info.java` が存在しない場合は合わせて生成する:
-
-```java
-@NullMarked
-package app.ninjin.springboottemplate.{module}.adapter.out.events;
-
-import org.jspecify.annotations.NullMarked;
-```
-
----
-
-### 4. `ApplicationService` へのポート追加提案
-
-`{Module}ApplicationService` にまだ `{Module}EventPublisher` が注入されていない場合、以下の変更を提案する（自動適用はせずユーザーに確認を取る）:
-
-```java
-// コンストラクタ引数に追加
-{Module}EventPublisher eventPublisher;
-
-// ユースケースの最後でイベント発行
-eventPublisher.publish(new {EventName}(/* フィールド */));
-```
-
----
-
-### 5. 受信側 skeleton の生成
-
-ユーザーに「どのモジュールがこのイベントを受信しますか？」と確認する。
-
-受信モジュールが指定された場合、`{receiverModule}/` 内に以下を生成する:
-
-`app/src/main/java/app/ninjin/springboottemplate/{receiverModule}/.../{EventName}Listener.java`:
-
-```java
-package app.ninjin.springboottemplate.{receiverModule}.{適切なサブパッケージ};
-
-import app.ninjin.springboottemplate.{module}.application.event.{EventName};
+import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
+/** TODO: 何のイベントを受信して何をするリスナーかを 1 文で書く。 */
 @Component
-class {EventName}Listener {
+@RequiredArgsConstructor
+class {Name}Listener {
 
-    @ApplicationModuleListener
-    void on({EventName} event) {
-        // TODO: イベント受信時の処理を実装する
-        // このメソッドは {module} モジュールのトランザクションとは独立した
-        // 新規トランザクションで非同期実行される
-    }
+  // TODO: 呼び出す UseCase を private final フィールドで追加する
+
+  @ApplicationModuleListener
+  void on({EventName} event) {
+    // TODO: UseCase を呼び出す。ビジネスロジックはここに書かない
+  }
 }
 ```
 
-受信モジュールの `package-info.java` の `allowedDependencies` に `{module}::events` が含まれているか確認し、含まれていなければ追加する。
+- 1 リスナー = 1 イベント型にする
+- `@ApplicationModuleListener` は、発行元のトランザクションとは別の新規トランザクションで非同期に実行される
+- `adapter/in/events/package-info.java` がなければ `@NullMarked` 付きで作る
 
----
-
-### 6. テストコードの生成
-
-発行側モジュールのテストに `PublishedEvents` アサーションの例を追記することを提案する:
+受信側モジュールの `package-info.java` の `allowedDependencies` に `"{module} :: events"` がなければ追加する。依存の宣言は受信側だけに書く。
 
 ```java
-@Test
-void someAction_publishes{EventName}(PublishedEvents events) {
-    // TODO: アクションを実行
-
-    assertThat(events.ofType({EventName}.class))
-        .hasSize(1);
-}
+@ApplicationModule(allowedDependencies = {"auth :: api", "{module} :: events"})
 ```
 
----
+### 4. テストを追加する
 
-## 完了後にすること
+`.claude/rules/development-flow.md` の TDD に従い、発行・受信のコードより先にテストを書く。
 
-- 生成・変更したファイルの一覧を表示する
-- `event_publication` テーブルが Flyway マイグレーションで管理されているか確認し、なければ以下の設定を `application.yaml` に追加するよう提案する:
+- 発行側: Service の単体テストで `ApplicationEventPublisher` をモックし、期待する内容のイベントが `publishEvent` されることを検証する（モックの用意は `ApprovalCommandServiceTest` と同じ形にする）。`@ApplicationModuleTest` の `PublishedEvents` で検証してもよい
+- 受信側: リスナーの単体テストで、イベントを渡したときに UseCase が期待する引数で呼ばれることを検証する
 
-```yaml
-spring:
-  modulith:
-    events:
-      jdbc:
-        schema-initialization:
-          enabled: true
+### 5. 検証する
+
+```sh
+cd app && ./gradlew test \
+  --tests "app.ninjin.springboottemplate.ModuleStructureTest" \
+  --tests "app.ninjin.springboottemplate.ArchitectureTest"
 ```
+
+`event_publication` テーブルは Flyway（V15・V17）が管理しており、イベント型を追加してもマイグレーションは要らない。`spring.modulith.events.jdbc.schema-initialization.enabled` は `false` のままにする。
+
+## 完了時の報告
+
+- 追加・変更したファイルの一覧
+- 発行位置など、ユーザーの判断を待っている点があればその内容
+- `docs/docs/architecture/package-structure.md` のイベント一覧・依存関係の記述を更新したかどうか

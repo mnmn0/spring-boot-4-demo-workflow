@@ -10,6 +10,12 @@ This is a monorepo with three sub-projects:
 - `docs/` — Docusaurus documentation site (Node.js)
 - `e2e/` — End-to-end tests (Playwright + TypeScript)
 
+## How work is done here
+
+- Agent workflow comes from the pstack plugin, enabled in `.claude/settings.json`. Start work that needs design or verification with `/pstack:poteto-mode`.
+- This repository's own process (issue → spec → approval → TDD → E2E → PR) and its commit and PR formats are in `.claude/rules/development-flow.md`. Where pstack and those rules differ, follow the rules.
+- Coding rules are path-scoped files in `.claude/rules/`. Module scaffolding is in `/new-module`, `/add-domain-event`, `/verify-modules`, and the `architecture-guard` skill.
+
 ---
 
 ## app/ — Commands (run from `app/`)
